@@ -1,0 +1,466 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'l10n/app_localizations.dart';
+
+const names = {
+  'en': 'English',
+  'kn': 'ಕನ್ನಡ',
+  'hi': 'हिन्दी',
+  'te': 'తెలుగు',
+  'ta': 'தமிழ்',
+  'ml': 'മലയാളം',
+};
+const languages = [
+  'English',
+  'Kannada',
+  'Hindi',
+  'Telugu',
+  'Tamil',
+  'Malayalam',
+];
+const crops = ['rice', 'maize', 'wheat', 'soybean'];
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(Krishi(await SharedPreferences.getInstance()));
+}
+
+class Krishi extends StatefulWidget {
+  final SharedPreferences prefs;
+  const Krishi(this.prefs, {super.key});
+  @override
+  State<Krishi> createState() => _KrishiState();
+}
+
+class _KrishiState extends State<Krishi> {
+  late String code = widget.prefs.getString('lang') ?? 'en';
+  late final host = TextEditingController(
+    text: widget.prefs.getString('server') ?? 'http://127.0.0.1:8000',
+  );
+  late String page = widget.prefs.containsKey('lang') ? 'home' : 'intro';
+  final speech = SpeechToText();
+  final audio = FlutterTts();
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+  String crop = 'rice', back = 'home';
+  bool busy = false;
+  Map report = {};
+  List records = [], shops = [];
+  String forecast = '';
+  late AppLocalizations t;
+  List<String> get labels => [t.rice, t.maize, t.wheat, t.soybean];
+  String local(String key) =>
+      crops.contains(key) ? labels[crops.indexOf(key)] : key;
+  void go(String next) => setState(() => page = next);
+  void previous() => go(switch (page) {
+    'capture' => 'crop',
+    'report' => back,
+    'cam' => 'report',
+    _ => 'home',
+  });
+  void fail() =>
+      messenger.currentState?.showSnackBar(SnackBar(content: Text(t.failed)));
+  Future<void> run(Future<void> Function() task) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await task();
+    } catch (_) {
+      fail();
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  String get base => host.text.trim().replaceFirst(RegExp(r'/+$'), '');
+  Future<dynamic> getJson(Uri uri) async {
+    final r = await http
+        .get(uri, headers: {'User-Agent': 'KrishiAI/0.1 academic field demo'})
+        .timeout(const Duration(seconds: 30));
+    if (r.statusCode != 200) throw Exception();
+    return jsonDecode(utf8.decode(r.bodyBytes));
+  }
+
+  Future<void> capture(ImageSource source) => run(() async {
+    final image = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 92,
+    );
+    if (image == null) return;
+    final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
+    req.fields.addAll({
+      'crop': crop,
+      'language': languages[names.keys.toList().indexOf(code)],
+    });
+    req.files.add(await http.MultipartFile.fromPath('image', image.path));
+    final response = await req.send().timeout(const Duration(seconds: 60));
+    if (response.statusCode != 200) throw Exception();
+    report = jsonDecode(await response.stream.bytesToString());
+    back = 'home';
+    go('report');
+  });
+  Future<void> history() => run(() async {
+    records = await getJson(Uri.parse('$base/history/'));
+    go('history');
+  });
+  Future<void> nearby(bool weather) => run(() async {
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      await Geolocator.requestPermission();
+    }
+    final pos = await Geolocator.getCurrentPosition().timeout(
+      const Duration(seconds: 25),
+    );
+    final lat = pos.latitude.toStringAsFixed(3),
+        lon = pos.longitude.toStringAsFixed(3);
+    if (weather) {
+      final data = await getJson(
+        Uri.https('api.open-meteo.com', '/v1/forecast', {
+          'latitude': lat,
+          'longitude': lon,
+          'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
+          'timezone': 'auto',
+        }),
+      );
+      final c = data['current'];
+      forecast =
+          "${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
+      go('weather');
+    } else {
+      final query =
+          '[out:json][timeout:20];nwr["shop"~"^(agrarian|agricultural_supplies|pesticide)\$"](around:15000,$lat,$lon);out center 40;';
+      shops = (await getJson(
+        Uri.https('overpass-api.de', '/api/interpreter', {'data': query}),
+      ))['elements'];
+      go('shops');
+    }
+  });
+  String get summary {
+    final d = report['damage_type'];
+    final result = switch (report['status']) {
+      'completed' =>
+        '${t.probable}\n${d == "healthy"
+            ? t.healthy
+            : d == "non_insect"
+            ? t.other
+            : d} ${report["pest"] ?? ""}\n${(report["confidence"] * 100).toStringAsFixed(1)}%',
+      'uncertain' => t.uncertain,
+      _ => t.pending,
+    };
+    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n$result\n\n${t.advice}";
+  }
+
+  Future<void> speak(String text) => run(() async {
+    if (await audio.setLanguage('$code-IN') != 1) throw Exception();
+    await audio.speak(text);
+  });
+  Widget row(IconData icon, String title, VoidCallback action) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+    leading: Icon(icon, color: const Color(0xff236045)),
+    title: Text(title),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: action,
+  );
+  Widget primary(String text, VoidCallback action) => FilledButton(
+    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
+    onPressed: action,
+    child: Text(text),
+  );
+  Widget heading(String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 30,
+        height: 1.16,
+        fontWeight: FontWeight.w700,
+        color: Color(0xff173f31),
+      ),
+    ),
+  );
+  Widget get language => Wrap(
+    spacing: 10,
+    children: [
+      for (final n in names.entries)
+        ChoiceChip(
+          label: Text(n.value),
+          selected: code == n.key,
+          onSelected: (_) => setState(() => code = n.key),
+        ),
+    ],
+  );
+  Map<String, VoidCallback> get commands => {
+    t.scan: () => go('crop'),
+    t.history: history,
+    t.weather: () => nearby(true),
+    t.shops: () => nearby(false),
+    for (final key in crops)
+      local(key): () {
+        crop = key;
+        go('capture');
+      },
+    if (page == 'capture') t.camera: () => capture(ImageSource.camera),
+  };
+  Future<void> listen() => run(() async {
+    if (!await speech.initialize(onError: (_) => fail())) throw Exception();
+    final ids = await speech.locales();
+    final id = ids.firstWhere((e) => e.localeId.startsWith(code)).localeId;
+    await speech.listen(
+      listenOptions: SpeechListenOptions(localeId: id),
+      onResult: (r) {
+        if (!r.finalResult) return;
+        final words = r.recognizedWords.trim().toLowerCase();
+        for (final e in commands.entries) {
+          if (words == e.key.toLowerCase()) {
+            e.value();
+            return;
+          }
+        }
+        fail();
+      },
+    );
+  });
+
+  List<Widget> body() {
+    switch (page) {
+      case 'intro':
+        return [
+          const SizedBox(height: 48),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Icon(Icons.grass, size: 90, color: Color(0xff286449)),
+          ),
+          heading(t.intro),
+          language,
+          const SizedBox(height: 32),
+          primary(t.start, () {
+            widget.prefs.setString('lang', code);
+            go('home');
+          }),
+        ];
+      case 'crop':
+        return [
+          heading(t.crop),
+          for (final key in crops)
+            row(Icons.eco_outlined, local(key), commands[local(key)]!),
+        ];
+      case 'capture':
+        return [
+          heading(local(crop)),
+          Text(t.intro),
+          const SizedBox(height: 28),
+          primary(t.camera, () => capture(ImageSource.camera)),
+          row(
+            Icons.photo_library_outlined,
+            t.gallery,
+            () => capture(ImageSource.gallery),
+          ),
+          Text(base),
+        ];
+      case 'history':
+        return [
+          heading(t.history),
+          if (records.isEmpty) Text(t.empty),
+          for (final r in records)
+            row(
+              Icons.article_outlined,
+              "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
+              () {
+                report = r;
+                back = 'history';
+                go('report');
+              },
+            ),
+        ];
+      case 'report':
+        return [
+          heading(t.report),
+          SelectableText(
+            summary,
+            style: const TextStyle(fontSize: 20, height: 1.55),
+          ),
+          const Divider(height: 44),
+          if (report['status'] == 'completed')
+            row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
+          row(Icons.volume_up_outlined, t.report, () => speak(summary)),
+          row(
+            Icons.share_outlined,
+            t.share,
+            () => SharePlus.instance.share(
+              ShareParams(text: 'Krishi AI\n$summary'),
+            ),
+          ),
+        ];
+      case 'cam':
+        return [
+          heading('Grad-CAM'),
+          Image.network(
+            "$base/history/${report['id'] ?? report['scan_id']}/explanation",
+            errorBuilder: (_, e, s) => Text(t.failed),
+          ),
+          Text(t.focus),
+        ];
+      case 'settings':
+        return [
+          heading(t.settings),
+          language,
+          const SizedBox(height: 24),
+          TextField(
+            controller: host,
+            decoration: const InputDecoration(
+              labelText: 'FastAPI URL',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          primary(t.save, () {
+            final u = Uri.tryParse(base);
+            if (u == null ||
+                !u.hasAuthority ||
+                !['https', 'http'].contains(u.scheme)) {
+              fail();
+              return;
+            }
+            widget.prefs.setString('server', base);
+            widget.prefs.setString('lang', code);
+            go('home');
+          }),
+        ];
+      case 'help':
+        return [
+          heading(t.help),
+          Text(
+            '${t.intro}\n\n${t.advice}\n\n${t.focus}\n\n${t.voice}\n${commands.keys.join(" · ")}',
+          ),
+          row(Icons.volume_up, t.help, () => speak(t.intro)),
+        ];
+      case 'weather':
+        return [
+          heading(t.weather),
+          Text(forecast, style: const TextStyle(fontSize: 22, height: 1.8)),
+          row(
+            Icons.open_in_new,
+            'Open-Meteo · CC BY 4.0',
+            () => launchUrl(Uri.parse('https://open-meteo.com/')),
+          ),
+        ];
+      case 'shops':
+        return [
+          heading(t.shops),
+          const Text('15 km · © OpenStreetMap contributors · Overpass'),
+          if (shops.isEmpty) Text(t.empty),
+          for (final item in shops)
+            row(
+              Icons.directions_outlined,
+              item['tags']['name'] ?? item['tags']['shop'],
+              () {
+                final p = item['center'] ?? item;
+                launchUrl(
+                  Uri.parse(
+                    "https://www.openstreetmap.org/directions?to=${p['lat']}%2C${p['lon']}",
+                  ),
+                  mode: LaunchMode.externalApplication,
+                );
+              },
+            ),
+        ];
+      default:
+        return [
+          Container(
+            padding: const EdgeInsets.all(24),
+            margin: const EdgeInsets.only(bottom: 22),
+            decoration: BoxDecoration(
+              color: const Color(0xffdeedcf),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.filter_center_focus,
+                  size: 44,
+                  color: Color(0xff205537),
+                ),
+                heading(t.scan),
+                Text(t.intro),
+                const SizedBox(height: 24),
+                primary(t.crop, () => go('crop')),
+              ],
+            ),
+          ),
+          row(Icons.history, t.history, history),
+          const Divider(),
+          row(Icons.cloud_outlined, t.weather, () => nearby(true)),
+          row(Icons.storefront, t.shops, () => nearby(false)),
+          row(Icons.settings_outlined, t.settings, () => go('settings')),
+          row(Icons.help_outline, t.help, () => go('help')),
+        ];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    scaffoldMessengerKey: messenger,
+    debugShowCheckedModeBanner: false,
+    locale: Locale(code),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff18583d)),
+      scaffoldBackgroundColor: const Color(0xfffafbf5),
+    ),
+    home: Builder(
+      builder: (context) {
+        t = AppLocalizations.of(context)!;
+        final root = ['home', 'intro'].contains(page);
+        return PopScope(
+          canPop: root && !busy,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && !busy && !root) previous();
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              leading: root
+                  ? null
+                  : BackButton(onPressed: busy ? null : previous),
+              title: const Text(
+                'Krishi AI',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              actions: [
+                if (!busy && ['home', 'crop', 'capture'].contains(page))
+                  IconButton(
+                    tooltip: t.voice,
+                    onPressed: listen,
+                    icon: const Icon(Icons.mic_none),
+                  ),
+              ],
+            ),
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(22),
+                children: busy
+                    ? [
+                        const LinearProgressIndicator(),
+                        heading(page == 'capture' ? t.analysis : '…'),
+                      ]
+                    : body(),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
