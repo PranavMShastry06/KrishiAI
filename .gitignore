@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+datasets/*
+!datasets/.gitkeep
+*.pth
+*.pt
+*.onnx
+*.h5
+.dart_tool/
+build/
+.idea/
+.vscode/
+*.log
+*.tmp
