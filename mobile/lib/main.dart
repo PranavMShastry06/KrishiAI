@@ -166,11 +166,17 @@ class _KrishiState extends State<Krishi> {
       'healthy' => t.healthy,
       'non_insect' => t.other,
       'chewing' => t.chewing,
+      'dead_heart' => t.deadHeart,
+      'white_head' => t.whiteHead,
       _ => t.uncertain,
     };
-    final cause = report['pest'] == 'Fall armyworm'
-        ? '\n${t.probable} · ${t.armyworm}'
-        : '';
+    final pest = switch (report['pest']) {
+      'Fall armyworm' => t.armyworm,
+      'Stem borer' => t.borer,
+      'Caterpillar or semilooper' => t.caterpillar,
+      _ => '',
+    };
+    final cause = pest.isEmpty ? '' : '\n${t.probable} · $pest';
     final result = switch (report['status']) {
       'completed' =>
         '$label$cause\n${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%',
@@ -178,6 +184,9 @@ class _KrishiState extends State<Krishi> {
       'unsupported' => t.unsupported,
       _ => t.pending,
     };
+    if (report['status'] == 'unsupported') {
+      return "${local(report['crop'])} · #${report['id'] ?? report['scan_id']}\n$result";
+    }
     return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${d == 'healthy' ? t.monitor : t.advice}";
   }
 

@@ -1,3 +1,5 @@
+import 'package:krishi_ai/l10n/app_localizations.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,38 +10,46 @@ import 'package:image_picker/image_picker.dart';
 void main() {
   const url = String.fromEnvironment('KRISHI_URL');
   const path = String.fromEnvironment('KRISHI_PHOTO');
-  testWidgets('Real maize upload through Flutter gallery workflow', (
-    tester,
-  ) async {
-    final original = HttpOverrides.current;
-    HttpOverrides.global = null;
-    addTearDown(() {
-      HttpOverrides.global = original;
-    });
-    SharedPreferences.setMockInitialValues({'server': url, 'lang': 'en'});
-    await tester.pumpWidget(
-      Krishi(
-        await SharedPreferences.getInstance(),
-        pick: (source) async => XFile(path),
-      ),
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets(
+      '[$locale] Real maize upload through Flutter gallery workflow',
+      (tester) async {
+        final t = await AppLocalizations.delegate.load(locale);
+        final original = HttpOverrides.current;
+        HttpOverrides.global = null;
+        addTearDown(() {
+          HttpOverrides.global = original;
+        });
+        SharedPreferences.setMockInitialValues({
+          'server': url,
+          'lang': locale.languageCode,
+        });
+        await tester.pumpWidget(
+          Krishi(
+            await SharedPreferences.getInstance(),
+            pick: (source) async => XFile(path),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final label in [t.crop, t.maize]) {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(find.text(t.gallery));
+        await tester.runAsync(() async {
+          await tester.tap(find.text(t.gallery));
+          for (var i = 0; i < 120; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 250));
+            await tester.pump();
+            if (find.text(t.report).evaluate().isNotEmpty) break;
+          }
+        });
+        await tester.pumpAndSettle();
+        expect(find.textContaining(t.armyworm), findsOneWidget);
+        expect(find.textContaining(t.score), findsOneWidget);
+        expect(find.text('Grad-CAM'), findsOneWidget);
+      },
+      skip: url.isEmpty || path.isEmpty,
     );
-    await tester.pumpAndSettle();
-    for (final label in ['Choose crop', 'Maize']) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-    }
-    await tester.ensureVisible(find.text('Gallery'));
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Gallery'));
-      for (var i = 0; i < 120; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-        await tester.pump();
-        if (find.text('Scan report').evaluate().isNotEmpty) break;
-      }
-    });
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Fall armyworm'), findsOneWidget);
-    expect(find.textContaining('Model score'), findsOneWidget);
-    expect(find.text('Grad-CAM'), findsOneWidget);
-  }, skip: url.isEmpty || path.isEmpty);
+  }
 }
