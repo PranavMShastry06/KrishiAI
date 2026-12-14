@@ -1,12 +1,24 @@
 
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+from backend.app.core.database import engine, Base
+from backend.app.models.scan import Scan
+from backend.app.routes import history
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
 
 app = FastAPI(
     title="Krishi AI",
     description="AI-powered crop damage and insect identification system",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
+app.include_router(history.router)
 
 @app.get("/")
 def home():
@@ -16,14 +28,12 @@ def home():
         "version": "1.0.0"
     }
 
-
 @app.get("/health")
 def health():
     return {
         "status": "healthy",
         "model_loaded": False
     }
-
 
 @app.get("/crops")
 def crops():
@@ -35,7 +45,6 @@ def crops():
             "Soybean"
         ]
     }
-
 
 @app.get("/languages")
 def languages():
