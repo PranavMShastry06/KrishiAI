@@ -3,16 +3,90 @@ import 'package:krishi_ai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Choose a crop and open photo options', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
-    await tester.pumpAndSettle();
-    for (final title in ['Get started', 'Choose crop', 'Rice']) {
-      await tester.ensureVisible(find.text(title));
-      await tester.tap(find.text(title));
+  for (final words in const [
+    [
+      "English",
+      "Get started",
+      "Choose crop",
+      "Rice",
+      "Maize",
+      "Wheat",
+      "Soybean",
+      "Camera",
+      "Gallery",
+    ],
+    [
+      "ಕನ್ನಡ",
+      "ಪ್ರಾರಂಭಿಸಿ",
+      "ಬೆಳೆ ಆಯ್ಕೆ",
+      "ಭತ್ತ",
+      "ಮೆಕ್ಕೆಜೋಳ",
+      "ಗೋಧಿ",
+      "ಸೋಯಾಬೀನ್",
+      "ಕ್ಯಾಮೆರಾ",
+      "ಚಿತ್ರಗಳು",
+    ],
+    [
+      "हिन्दी",
+      "शुरू करें",
+      "फसल चुनें",
+      "धान",
+      "मक्का",
+      "गेहूँ",
+      "सोयाबीन",
+      "कैमरा",
+      "गैलरी",
+    ],
+    [
+      "తెలుగు",
+      "ప్రారంభించండి",
+      "పంట ఎంచుకోండి",
+      "వరి",
+      "మొక్కజొన్న",
+      "గోధుమ",
+      "సోయాబీన్",
+      "కెమెరా",
+      "గ్యాలరీ",
+    ],
+    [
+      "தமிழ்",
+      "தொடங்கவும்",
+      "பயிரைத் தேர்ந்தெடுக்கவும்",
+      "நெல்",
+      "மக்காச்சோளம்",
+      "கோதுமை",
+      "சோயா",
+      "கேமரா",
+      "படங்கள்",
+    ],
+    [
+      "മലയാളം",
+      "തുടങ്ങുക",
+      "വിള തിരഞ്ഞെടുക്കുക",
+      "നെല്ല്",
+      "ചോളം",
+      "ഗോതമ്പ്",
+      "സോയാബീൻ",
+      "ക്യാമറ",
+      "ചിത്രങ്ങൾ",
+    ],
+  ]) {
+    testWidgets('Capture in ${words.first}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
       await tester.pumpAndSettle();
-    }
-    expect(find.text('Camera'), findsOneWidget);
-    expect(find.text('Gallery'), findsOneWidget);
-  });
+      for (final title in words.take(3)) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      for (final name in words.sublist(3, 7)) {
+        expect(find.text(name), findsOneWidget);
+      }
+      await tester.tap(find.text(words[3]));
+      await tester.pumpAndSettle();
+      expect(find.text(words[7]), findsOneWidget);
+      expect(find.text(words[8]), findsOneWidget);
+    });
+  }
 }
