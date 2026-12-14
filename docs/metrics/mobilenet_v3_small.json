@@ -1,0 +1,60 @@
+{
+  "chewing": {
+    "precision": 1.0,
+    "recall": 0.9090909090909091,
+    "f1-score": 0.9523809523809523,
+    "support": 11.0
+  },
+  "healthy": {
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1-score": 0.9523809523809523,
+    "support": 10.0
+  },
+  "non_insect": {
+    "precision": 0.8888888888888888,
+    "recall": 0.8888888888888888,
+    "f1-score": 0.8888888888888888,
+    "support": 9.0
+  },
+  "accuracy": 0.9333333333333333,
+  "macro avg": {
+    "precision": 0.9326599326599326,
+    "recall": 0.9326599326599326,
+    "f1-score": 0.9312169312169312,
+    "support": 30.0
+  },
+  "weighted avg": {
+    "precision": 0.9363636363636363,
+    "recall": 0.9333333333333333,
+    "f1-score": 0.9333333333333333,
+    "support": 30.0
+  },
+  "matrix": [
+    [
+      10,
+      0,
+      1
+    ],
+    [
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      1,
+      8
+    ]
+  ],
+  "order": [
+    "chewing",
+    "healthy",
+    "non_insect"
+  ],
+  "epoch": 1,
+  "epochs_run": 7,
+  "bytes": 6224542,
+  "median_ms": 42.44,
+  "min_similarity": 0.6670839190483093
+}

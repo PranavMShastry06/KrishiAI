@@ -19,3 +19,8 @@ December 14. Direct Android CLI installation placed NDK 28.2.13676358 under the 
 - mobile/build/app/outputs/flutter-apk/app-debug.apk, 171014137 bytes, SHA256 5E1C4D1E6140203CFF4C4A9EF1AA9E2F0567F637C4B7CC261E7A2357B819A08E
 - apksigner verified v2. ZIP CRC passed. Flutter kernel and arm64-v8a, armeabi-v7a and x86_64 libraries present. Package in.krishi.krishi_ai, minimum API 24, target 36.
 - adb devices empty. No hardware test, live location or speech verification. No trained weights. Use docs/demo.md for the pending scan demo.
+
+## December 15
+- Resumed c296822. Manifest d6f1993 reproducibly screened 185 maize images. CC BY 4.0 attribution and limits in review.md and maize.md.
+- Trained both frozen backbones on CPU. EfficientNet-B0 validation macro F1 0.9645 vs MobileNetV3 0.9312. Local artifacts/pilot-704b02195ffc contains resume files, features and best states. Selected model installed as artifacts/maize.pt. 40/40 screened test labels before abstention, 35/40 accepted, 14/14 damage cases without obvious insects. No field validation. Never retrain just to resume.
+- Next run python -m ml.verify_api after integration, validate Flutter against it and verify APK. Physical phone not detected.

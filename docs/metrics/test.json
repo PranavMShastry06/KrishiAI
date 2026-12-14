@@ -1,0 +1,60 @@
+{
+  "chewing": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 14.0
+  },
+  "healthy": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 15.0
+  },
+  "non_insect": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 11.0
+  },
+  "accuracy": 1.0,
+  "macro avg": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 40.0
+  },
+  "weighted avg": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 40.0
+  },
+  "matrix": [
+    [
+      14,
+      0,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ],
+    [
+      0,
+      0,
+      11
+    ]
+  ],
+  "order": [
+    "chewing",
+    "healthy",
+    "non_insect"
+  ],
+  "architecture": "efficientnet_b0",
+  "accepted": 35,
+  "accepted_correct": 35,
+  "chewing_accepted_correct": 14,
+  "false_insect_alerts": 0
+}
