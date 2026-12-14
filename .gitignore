@@ -15,3 +15,7 @@ build/
 .vscode/
 *.log
 *.tmp
+
+*.db
+*.sqlite
+*.sqlite3
