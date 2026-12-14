@@ -27,8 +27,8 @@ def save(path, data):
     temp.replace(path)
 
 
-def reviewed():
-    with MANIFEST.open() as f:
+def reviewed(manifest=MANIFEST):
+    with manifest.open() as f:
         rows = list(csv.DictReader(f))
     seen, groups = set(), {}
     for r in rows:
@@ -40,8 +40,8 @@ def reviewed():
 
 
 @torch.no_grad()
-def features(model, rows, arch, part):
-    path = BASE / f"{arch}-{part}.pt"
+def features(model, rows, arch, part, cache=BASE, classes=LABELS):
+    path = cache / f"{arch}-{part}.pt"
     if path.exists():
         return torch.load(path, weights_only=True)
     data = [r for r in rows if r["split"] == part]
@@ -52,7 +52,7 @@ def features(model, rows, arch, part):
             batch = data[start:start+4]
             images = torch.stack([tensor(r["path"], augment) for r in batch])
             x.append(model.avgpool(model.features(images)).flatten(1))
-            y.extend(LABELS.index(r["label"]) for r in batch)
+            y.extend(classes.index(r["label"]) for r in batch)
     result = torch.cat(x), torch.tensor(y)
     save(path, result)
     return result
@@ -78,11 +78,12 @@ def latency(model, path):
     return round(statistics.median(samples), 2)
 
 
-def fit(rows, arch, labels=LABELS, output=BASE, targets=None):
+def fit(rows, arch, labels=LABELS, output=BASE, targets=None, crop="maize", mapping=MAPPING, run=RUN):
     torch.manual_seed(42)
     model = network(arch, len(labels), True).eval()
-    x, y = features(model, rows, arch, "train")
-    v, truth = features(model, rows, arch, "val")
+    cache, classes = (BASE, LABELS) if targets else (output, labels)
+    x, y = features(model, rows, arch, "train", cache, classes)
+    v, truth = features(model, rows, arch, "val", cache, classes)
     if targets is not None:
         y = targets(rows, 'train')
         truth = targets(rows, 'val')
@@ -122,9 +123,9 @@ def fit(rows, arch, labels=LABELS, output=BASE, targets=None):
     with torch.no_grad():
         report = metrics(truth, head(v).argmax(1), labels)
     path = output / f"{arch}.pt"
-    save(path, dict(state=model.state_dict(), labels=labels, mapping={k: MAPPING.get(k, "") for k in labels}, arch=arch,
-                    crop="maize", threshold=.70, min_similarity=cutoff, centroids=centers,
-                    experimental=True, fingerprint=RUN))
+    save(path, dict(state=model.state_dict(), labels=labels, mapping={k: mapping.get(k, "") for k in labels}, arch=arch,
+                    crop=crop, threshold=.70, min_similarity=cutoff, centroids=centers,
+                    experimental=True, fingerprint=run))
     report.update(epoch=state["best_epoch"], epochs_run=state["epoch"], bytes=path.stat().st_size,
                   median_ms=latency(model, next(r["path"] for r in rows if r["split"]=="val")),
                   min_similarity=cutoff)
