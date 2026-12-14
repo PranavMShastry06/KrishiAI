@@ -46,3 +46,13 @@ def delete_scan(scan_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {"message": "Scan deleted successfully"}
+@router.get("/{scan_id}/explanation")
+def explanation(scan_id: int, db: Session = Depends(get_db)):
+    from fastapi.responses import FileResponse
+    from backend.app.services.image_service import UPLOAD_DIR
+    scan = db.get(Scan, scan_id)
+    if scan and scan.status == "completed" and scan.image_path:
+        path = (UPLOAD_DIR / scan.image_path).with_suffix(".cam.jpg")
+        if path.is_file():
+            return FileResponse(path)
+    raise HTTPException(404, "Explanation unavailable")

@@ -1,3 +1,4 @@
+﻿from starlette.concurrency import run_in_threadpool
 
 from fastapi import (
     APIRouter, UploadFile, File,
@@ -66,7 +67,7 @@ async def scan_crop(
         )
 
     try:
-        result = predict_image(
+        result = await run_in_threadpool(predict_image,
             UPLOAD_DIR / filename, crop
         )
 

@@ -1,3 +1,4 @@
+﻿from backend.app.services.prediction import MODELS, load_models
 
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
@@ -9,6 +10,7 @@ from backend.app.routes import history, scan
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    load_models()
     yield
 
 app = FastAPI(
@@ -33,7 +35,7 @@ def home():
 def health():
     return {
         "status": "healthy",
-        "model_loaded": False
+        "model_loaded": bool(MODELS), "loaded_crops": sorted(MODELS)
     }
 
 @app.get("/crops")
