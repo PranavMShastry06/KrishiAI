@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from backend.app.core.database import engine, Base
 from backend.app.models.scan import Scan
-from backend.app.routes import history
+from backend.app.routes import history, scan
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -19,6 +19,7 @@ app = FastAPI(
 )
 
 app.include_router(history.router)
+app.include_router(scan.router)
 
 @app.get("/")
 def home():
