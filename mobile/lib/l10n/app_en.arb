@@ -27,5 +27,14 @@
   "save": "Save",
   "healthy": "Healthy",
   "other": "Other damage",
-  "voice": "Speak a menu option"
+  "voice": "Speak a menu option",
+  "unsupported": "No match available. Check the crop and photo.",
+  "pilot": "Experimental model · Maize only",
+  "chewing": "Holes or chewed edges",
+  "armyworm": "Fall armyworm",
+  "score": "Model score",
+  "forecastTitle": "3-day forecast",
+  "unverified": "Check stock and licence before visiting.",
+  "monitor": "Keep checking new leaves.",
+  "server": "Server address"
 }

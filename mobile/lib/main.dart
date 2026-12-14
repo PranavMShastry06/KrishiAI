@@ -35,8 +35,9 @@ void main() async {
 }
 
 class Krishi extends StatefulWidget {
+  final Future<XFile?> Function(ImageSource)? pick;
   final SharedPreferences prefs;
-  const Krishi(this.prefs, {super.key});
+  const Krishi(this.prefs, {super.key, this.pick});
   @override
   State<Krishi> createState() => _KrishiState();
 }
@@ -90,12 +91,14 @@ class _KrishiState extends State<Krishi> {
   }
 
   Future<void> capture(ImageSource source) => run(() async {
-    final image = await ImagePicker().pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 92,
-    );
+    final image = widget.pick != null
+        ? await widget.pick!(source)
+        : await ImagePicker().pickImage(
+            source: source,
+            maxWidth: 1600,
+            maxHeight: 1600,
+            imageQuality: 92,
+          );
     if (image == null) return;
     final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
     req.fields.addAll({
@@ -105,7 +108,11 @@ class _KrishiState extends State<Krishi> {
     req.files.add(await http.MultipartFile.fromPath('image', image.path));
     final response = await req.send().timeout(const Duration(seconds: 60));
     if (response.statusCode != 200) throw Exception();
-    report = jsonDecode(await response.stream.bytesToString());
+    report = jsonDecode(
+      await response.stream.bytesToString().timeout(
+        const Duration(seconds: 20),
+      ),
+    );
     back = 'home';
     go('report');
   });
@@ -130,11 +137,19 @@ class _KrishiState extends State<Krishi> {
           'longitude': lon,
           'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
           'timezone': 'auto',
+          'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum',
+          'forecast_days': '3',
         }),
       );
       final c = data['current'];
       forecast =
           "${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
+      final daily = data['daily'];
+      forecast += '\n\n${t.forecastTitle}';
+      for (var i = 0; i < daily['time'].length; i++) {
+        forecast +=
+            "\n${daily['time'][i]}\n${daily['temperature_2m_min'][i]}–${daily['temperature_2m_max'][i]} °C  ·  ${daily['precipitation_sum'][i]} mm";
+      }
       go('weather');
     } else {
       final query =
@@ -147,17 +162,23 @@ class _KrishiState extends State<Krishi> {
   });
   String get summary {
     final d = report['damage_type'];
+    final label = switch (d) {
+      'healthy' => t.healthy,
+      'non_insect' => t.other,
+      'chewing' => t.chewing,
+      _ => t.uncertain,
+    };
+    final cause = report['pest'] == 'Fall armyworm'
+        ? '\n${t.probable} · ${t.armyworm}'
+        : '';
     final result = switch (report['status']) {
       'completed' =>
-        '${t.probable}\n${d == "healthy"
-            ? t.healthy
-            : d == "non_insect"
-            ? t.other
-            : d} ${report["pest"] ?? ""}\n${(report["confidence"] * 100).toStringAsFixed(1)}%',
+        '$label$cause\n${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%',
       'uncertain' => t.uncertain,
+      'unsupported' => t.unsupported,
       _ => t.pending,
     };
-    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n$result\n\n${t.advice}";
+    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${d == 'healthy' ? t.monitor : t.advice}";
   }
 
   Future<void> speak(String text) => run(() async {
@@ -209,6 +230,7 @@ class _KrishiState extends State<Krishi> {
         crop = key;
         go('capture');
       },
+    if (page == 'capture') t.gallery: () => capture(ImageSource.gallery),
     if (page == 'capture') t.camera: () => capture(ImageSource.camera),
   };
   Future<void> listen() => run(() async {
@@ -257,6 +279,7 @@ class _KrishiState extends State<Krishi> {
       case 'capture':
         return [
           heading(local(crop)),
+          Text(t.pilot),
           Text(t.intro),
           const SizedBox(height: 28),
           primary(t.camera, () => capture(ImageSource.camera)),
@@ -317,9 +340,9 @@ class _KrishiState extends State<Krishi> {
           const SizedBox(height: 24),
           TextField(
             controller: host,
-            decoration: const InputDecoration(
-              labelText: 'FastAPI URL',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.server,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 20),
@@ -327,7 +350,9 @@ class _KrishiState extends State<Krishi> {
             final u = Uri.tryParse(base);
             if (u == null ||
                 !u.hasAuthority ||
-                !['https', 'http'].contains(u.scheme)) {
+                !(u.scheme == 'https' ||
+                    (u.scheme == 'http' &&
+                        ['127.0.0.1', 'localhost'].contains(u.host)))) {
               fail();
               return;
             }
@@ -357,6 +382,7 @@ class _KrishiState extends State<Krishi> {
       case 'shops':
         return [
           heading(t.shops),
+          Text(t.unverified),
           const Text('15 km · © OpenStreetMap contributors · Overpass'),
           if (shops.isEmpty) Text(t.empty),
           for (final item in shops)
