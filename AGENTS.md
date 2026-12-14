@@ -1,0 +1,2 @@
+﻿Keep the existing FastAPI contracts and all four crops. Infer probable insects from damage alone. Require verified labels, rights, controls and grouped splits before training. Never invent predictions or scores.
+Use .venv, CPU inference and free services only. Preserve user files. Check status and ignore rules before staging. Test and log each milestone in docs/progress.md, commit scoped conventional changes and push main when authorized. Keep data, secrets, uploads, weights and builds local. Maintain six Flutter locales.

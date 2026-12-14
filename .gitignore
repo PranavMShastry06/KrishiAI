@@ -21,3 +21,13 @@ build/
 *.sqlite3
 
 backend/uploads/
+
+artifacts/
+*.ckpt
+*.apk
+*.aab
+*.jks
+*.keystore
+.env.*
+local.properties
+key.properties
