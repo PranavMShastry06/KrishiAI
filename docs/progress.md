@@ -13,3 +13,9 @@
 - Verified Mendeley maize archive. 1996 decodable images, 1933 unique and 28 additional similarity candidates. Pending provenance review. Initial APK attempt failed because sdkmanager split the NDK identifier. Direct installation started.
 - Six locale navigation tests passed including all four crop labels. Static analysis clean. Android debug network policy limits unencrypted traffic to loopback for the USB demo.
 - Five Python tests passed. The loopback HTTP test sent multipart images for all four crops, verified pending status and history, and rejected an unsupported crop.
+
+## Android build verification
+December 14. Direct Android CLI installation placed NDK 28.2.13676358 under the user profile. A directory junction connects that version to C:\Android\Sdk\ndk\28.2.13676358. Gradle installed platforms 35 and 36 and CMake 3.22.1. Debug build succeeded. flutter_tts warns about future Kotlin plugin compatibility.
+- mobile/build/app/outputs/flutter-apk/app-debug.apk, 171014137 bytes, SHA256 5E1C4D1E6140203CFF4C4A9EF1AA9E2F0567F637C4B7CC261E7A2357B819A08E
+- apksigner verified v2. ZIP CRC passed. Flutter kernel and arm64-v8a, armeabi-v7a and x86_64 libraries present. Package in.krishi.krishi_ai, minimum API 24, target 36.
+- adb devices empty. No hardware test, live location or speech verification. No trained weights. Use docs/demo.md for the pending scan demo.
