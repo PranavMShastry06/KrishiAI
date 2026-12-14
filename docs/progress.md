@@ -4,3 +4,8 @@
 - [ ] Train and independently evaluate two architectures, connect inference and explanations.
 - [ ] Build localized Android capture, reports, speech and field tools.
 - [ ] Verify APK on phone and rehearse demo.
+
+## Implementation log
+- f22fc1c planning and e1c78d9 audit pushed. Local audit returned zero images. Source triage in review.md remains provisional.
+- 24e1e18 added model and inference paths. Three tests passed including both architecture shapes. Training rice exited with no approved originals. No field metrics or model files.
+- Added isolated route coverage. Four tests passed in the full suite including pending uploads across four crops, history, deletion and invalid image handling. No phone listed by adb.
