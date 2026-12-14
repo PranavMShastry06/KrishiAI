@@ -1,0 +1,101 @@
+
+from fastapi import (
+    APIRouter, UploadFile, File,
+    Form, Depends, HTTPException
+)
+from sqlalchemy.orm import Session
+
+from backend.app.core.database import get_db
+from backend.app.models.scan import Scan
+from backend.app.services.image_service import (
+    save_image, UPLOAD_DIR, MAX_FILE_SIZE
+)
+from backend.app.services.prediction import predict_image
+
+router = APIRouter(
+    prefix="/scan",
+    tags=["Crop Scan"]
+)
+
+SUPPORTED_CROPS = [
+    "rice", "maize", "wheat", "soybean"
+]
+
+SUPPORTED_LANGUAGES = [
+    "english", "kannada", "hindi",
+    "telugu", "tamil", "malayalam"
+]
+
+@router.post("/")
+async def scan_crop(
+    image: UploadFile = File(...),
+    crop: str = Form(...),
+    language: str = Form("English"),
+    db: Session = Depends(get_db)
+):
+    crop = crop.strip().lower()
+    language = language.strip().lower()
+
+    if crop not in SUPPORTED_CROPS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported crop"
+        )
+
+    if language not in SUPPORTED_LANGUAGES:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported language"
+        )
+
+    contents = await image.read(MAX_FILE_SIZE + 1)
+    await image.close()
+
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Image exceeds 10 MB limit"
+        )
+
+    try:
+        filename = save_image(contents)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    try:
+        result = predict_image(
+            UPLOAD_DIR / filename, crop
+        )
+
+        scan = Scan(
+            crop=crop,
+            pest=result["pest"],
+            damage_type=result["damage_type"],
+            confidence=result["confidence"],
+            recommendation=result["recommendation"],
+            image_path=filename,
+            language=language,
+            status=result["status"]
+        )
+
+        db.add(scan)
+        db.commit()
+        db.refresh(scan)
+
+    except Exception:
+        db.rollback()
+        (UPLOAD_DIR / filename).unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save scan"
+        )
+
+    return {
+        "scan_id": scan.id,
+        "image": filename,
+        "language": language,
+        **result
+    }
