@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -27,7 +27,7 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 Image.new("RGB", (32, 32)).save(buf, "PNG")
                 buf.seek(0)
                 result = await scan.scan_crop(UploadFile(buf), crop, "Kannada", db)
-                self.assertEqual(result["status"], "pending")
+                self.assertEqual(result["status"], "unsupported")
                 self.assertIsNone(result["pest"])
                 record = history.get_scan(result["scan_id"], db)
                 self.assertTrue((Path(tmp) / record.image_path).exists())

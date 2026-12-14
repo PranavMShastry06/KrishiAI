@@ -1,4 +1,4 @@
-﻿import torch
+import torch
 from torchvision import models, transforms as T
 from PIL import Image, ImageOps
 
@@ -22,10 +22,13 @@ def tensor(path, train=False):
     return T.Compose(ops + [T.ToTensor(), T.Normalize([.485,.456,.406],[.229,.224,.225])])(image)
 
 
-def explain(model, x):
+def explain(model, x, pooled=False):
     features = model.features(x).detach().requires_grad_()
     logits = model.classifier(model.avgpool(features).flatten(1))
     score, index = logits.softmax(1)[0].max(0)
     grad, = torch.autograd.grad(logits[0,index], features)
     heat = (features * grad.mean((2,3), keepdim=True)).sum(1).relu()[0]
-    return index.item(), score.item(), heat / heat.max().clamp_min(1e-8)
+    result = index.item(), score.item(), (heat / heat.max().clamp_min(1e-8)).detach()
+    if pooled:
+        return (*result, model.avgpool(features.detach()).flatten(1))
+    return result

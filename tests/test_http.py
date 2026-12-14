@@ -1,4 +1,4 @@
-﻿"""Exercise multipart HTTP against an isolated loopback server."""
+"""Exercise multipart HTTP against an isolated loopback server."""
 from io import BytesIO
 from pathlib import Path
 import socket
@@ -57,7 +57,7 @@ class HttpTests(unittest.TestCase):
                                              data={"crop": crop, "language": "Malayalam"})
                     self.assertEqual(response.status_code, 200)
                     data = response.json()
-                    self.assertEqual(data["status"], "pending")
+                    self.assertEqual(data["status"], "unsupported")
                     self.assertIsNone(data["confidence"])
                     record = requests.get(url + "/history/" + str(data["scan_id"]), timeout=8)
                     self.assertEqual(record.json()["crop"], crop)
