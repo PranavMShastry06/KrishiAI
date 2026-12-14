@@ -1,0 +1,76 @@
+{
+  "chewing": {
+    "precision": 1.0,
+    "recall": 0.9090909090909091,
+    "f1-score": 0.9523809523809523,
+    "support": 11.0
+  },
+  "healthy": {
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1-score": 0.9523809523809523,
+    "support": 10.0
+  },
+  "gray_spot": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4.0
+  },
+  "leaf_blight": {
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1-score": 0.8,
+    "support": 5.0
+  },
+  "accuracy": 0.9333333333333333,
+  "macro avg": {
+    "precision": 0.9272727272727272,
+    "recall": 0.9272727272727272,
+    "f1-score": 0.9261904761904762,
+    "support": 30.0
+  },
+  "weighted avg": {
+    "precision": 0.9363636363636363,
+    "recall": 0.9333333333333333,
+    "f1-score": 0.9333333333333333,
+    "support": 30.0
+  },
+  "matrix": [
+    [
+      10,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      10,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      4
+    ]
+  ],
+  "order": [
+    "chewing",
+    "healthy",
+    "gray_spot",
+    "leaf_blight"
+  ],
+  "epoch": 2,
+  "epochs_run": 8,
+  "bytes": 6230942,
+  "median_ms": 49.8,
+  "min_similarity": 0.6670839190483093
+}

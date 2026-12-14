@@ -1,4 +1,4 @@
-﻿"""CPU transfer learning on the pinned, screened maize pilot."""
+"""CPU transfer learning on the pinned, screened maize pilot."""
 import csv
 import hashlib
 import json
@@ -58,11 +58,11 @@ def features(model, rows, arch, part):
     return result
 
 
-def metrics(y, pred):
-    report = classification_report(y.tolist(), pred.tolist(), labels=[0,1,2],
-                                   target_names=LABELS, output_dict=True, zero_division=0)
-    report["matrix"] = confusion_matrix(y, pred, labels=[0,1,2]).tolist()
-    report["order"] = LABELS
+def metrics(y, pred, labels=LABELS):
+    report = classification_report(y.tolist(), pred.tolist(), labels=list(range(len(labels))),
+                                   target_names=labels, output_dict=True, zero_division=0)
+    report["matrix"] = confusion_matrix(y, pred, labels=list(range(len(labels)))).tolist()
+    report["order"] = labels
     return report
 
 
@@ -78,15 +78,18 @@ def latency(model, path):
     return round(statistics.median(samples), 2)
 
 
-def fit(rows, arch):
+def fit(rows, arch, labels=LABELS, output=BASE, targets=None):
     torch.manual_seed(42)
-    model = network(arch, 3, True).eval()
+    model = network(arch, len(labels), True).eval()
     x, y = features(model, rows, arch, "train")
     v, truth = features(model, rows, arch, "val")
+    if targets is not None:
+        y = targets(rows, 'train')
+        truth = targets(rows, 'val')
     head = model.classifier
     opt = torch.optim.AdamW(head.parameters(), lr=.001)
-    resume = BASE / f"{arch}-resume.pt"
-    best = BASE / f"{arch}-best.pt"
+    resume = output / f"{arch}-resume.pt"
+    best = output / f"{arch}-best.pt"
     state = dict(epoch=0, score=-1, stale=0)
     if resume.exists():
         state = torch.load(resume, weights_only=True)
@@ -102,7 +105,7 @@ def fit(rows, arch):
             opt.step()
         head.eval()
         with torch.no_grad():
-            report = metrics(truth, head(v).argmax(1))
+            report = metrics(truth, head(v).argmax(1), labels)
         score = report["macro avg"]["f1-score"]
         state["epoch"] += 1
         state["stale"] += 1
@@ -113,13 +116,13 @@ def fit(rows, arch):
         save(resume, state)
     head.load_state_dict(torch.load(best, weights_only=True))
     model.eval()
-    centers = F.normalize(torch.stack([F.normalize(x[y == i]).mean(0) for i in range(3)]))
+    centers = F.normalize(torch.stack([F.normalize(x[y == i]).mean(0) for i in range(len(labels))]))
     sim = (F.normalize(v) @ centers.T).amax(1)
     cutoff = float(torch.quantile(sim, .05))
     with torch.no_grad():
-        report = metrics(truth, head(v).argmax(1))
-    path = BASE / f"{arch}.pt"
-    save(path, dict(state=model.state_dict(), labels=LABELS, mapping=MAPPING, arch=arch,
+        report = metrics(truth, head(v).argmax(1), labels)
+    path = output / f"{arch}.pt"
+    save(path, dict(state=model.state_dict(), labels=labels, mapping={k: MAPPING.get(k, "") for k in labels}, arch=arch,
                     crop="maize", threshold=.70, min_similarity=cutoff, centroids=centers,
                     experimental=True, fingerprint=RUN))
     report.update(epoch=state["best_epoch"], epochs_run=state["epoch"], bytes=path.stat().st_size,
