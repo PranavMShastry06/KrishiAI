@@ -14,3 +14,6 @@ https://data.mendeley.com/datasets/bycbh73438/1
 
 ## ICAR
 https://aikosh.indiaai.gov.in/home/datasets/details/crop_disease_and_insect_pest_image_dataset_for_rice_and_maize.html
+
+## ICAR
+https://aikosh.indiaai.gov.in/home/datasets/details/crop_disease_and_insect_pest_image_dataset_for_rice_and_maize.html
