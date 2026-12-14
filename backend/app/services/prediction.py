@@ -1,31 +1,5 @@
-﻿import logging
-from pathlib import Path
-
 from PIL import Image, ImageOps, ImageStat
-
-MODELS = {}
-
-
-def load_models():
-    MODELS.clear()
-    for crop in ("rice", "wheat", "soybean", "maize"):
-        path = Path("artifacts") / (crop + ".pt")
-        if not path.exists():
-            continue
-        try:
-            import torch
-            from ml.model import network
-            torch.set_num_threads(min(2, torch.get_num_threads()))
-            saved = torch.load(path, map_location="cpu", weights_only=True)
-            if saved["crop"] != crop or not 0 < saved["threshold"] <= 1:
-                raise ValueError("Invalid deployment metadata")
-            if not {"centroids", "min_similarity"} <= saved.keys():
-                raise ValueError("Missing rejection metadata")
-            model = network(saved["arch"], len(saved["labels"]))
-            model.load_state_dict(saved.pop("state"))
-            MODELS[crop] = model.eval(), saved
-        except Exception:
-            logging.exception("Cannot load %s", crop)
+from backend.app.services.registry import MODELS, load_models
 
 
 def predict_image(image_path, crop):

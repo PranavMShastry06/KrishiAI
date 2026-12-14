@@ -1,4 +1,4 @@
-﻿from backend.app.services.prediction import MODELS, load_models
+from backend.app.services.registry import MODELS, load_models, availability
 
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
@@ -61,3 +61,8 @@ def languages():
             "Malayalam"
         ]
     }
+
+
+@app.get("/models")
+def models():
+    return availability()

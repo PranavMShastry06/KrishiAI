@@ -1,0 +1,52 @@
+﻿"""Trusted local crop checkpoints. A failed refresh leaves the previous model intact."""
+from pathlib import Path
+import logging
+
+CROPS = ("maize", "rice", "soybean", "wheat")
+MODELS = {}
+
+
+def load_crop(crop, root=Path("artifacts")):
+    if crop not in CROPS:
+        raise ValueError("Unknown crop")
+    path = root / f"{crop}.pt"
+    if not path.is_file():
+        MODELS.pop(crop, None)
+        return False
+    import torch
+    from ml.model import network
+    torch.set_num_threads(min(2, torch.get_num_threads()))
+    meta = torch.load(path, map_location="cpu", weights_only=True)
+    labels = meta["labels"]
+    if (meta["crop"] != crop or len(set(labels)) != len(labels) or
+            set(labels) != set(meta["mapping"]) or
+            not {"healthy", "non_insect"} <= set(labels) or
+            not 0 < meta["threshold"] <= 1 or not -1 <= meta["min_similarity"] <= 1):
+        raise ValueError("Invalid deployment metadata")
+    for label in labels:
+        if bool(meta["mapping"][label]) == (label in {"healthy", "non_insect"}):
+            raise ValueError("Invalid pest attribution")
+    model = network(meta["arch"], len(labels))
+    model.load_state_dict(meta.pop("state"))
+    centroid = meta["centroids"]
+    width = next(layer.in_features for layer in model.classifier if isinstance(layer, torch.nn.Linear))
+    if tuple(centroid.shape) != (len(labels), width) or not torch.isfinite(centroid).all():
+        raise ValueError("Incompatible feature centroids")
+    MODELS[crop] = model.eval(), meta
+    return True
+
+
+def load_models(root=Path("artifacts")):
+    for crop in CROPS:
+        try:
+            load_crop(crop, root)
+        except Exception:
+            logging.exception("Could not refresh %s", crop)
+
+
+def availability():
+    snapshot = MODELS.copy()
+    return {crop: ({"status": "experimental", "architecture": snapshot[crop][1]["arch"],
+                    "labels": snapshot[crop][1]["labels"],
+                    "version": snapshot[crop][1].get("fingerprint")}
+                   if crop in snapshot else {"status": "unsupported"}) for crop in CROPS}
