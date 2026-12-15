@@ -68,3 +68,6 @@ class HttpTests(unittest.TestCase):
                 server.should_exit = True
                 worker.join(timeout=8)
                 engine.dispose()
+            with sessions() as reopened:
+                self.assertEqual(reopened.query(history.Scan).count(), 4)
+            engine.dispose()

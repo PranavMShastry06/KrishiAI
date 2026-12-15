@@ -38,3 +38,28 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 await scan.scan_crop(UploadFile(BytesIO(b"bad")), "rice", "Hindi", db)
             history.delete_scan(record.id, db)
             self.assertEqual(len(history.get_history(db)), 3)
+
+    async def test_failed_inference_removes_generated_files(self):
+        def fail(path, crop):
+            path.with_suffix(".cam.jpg").touch()
+            raise RuntimeError("internal diagnostic")
+
+        with TemporaryDirectory() as tmp, Session() as db, \
+                patch.object(image_service, "UPLOAD_DIR", Path(tmp)), \
+                patch.object(scan, "UPLOAD_DIR", Path(tmp)), \
+                patch.object(scan, "predict_image", fail):
+            buf = BytesIO()
+            Image.new("RGB", (80, 80)).save(buf, "PNG")
+            with self.assertRaises(HTTPException) as caught:
+                await scan.scan_crop(UploadFile(BytesIO(buf.getvalue())), "rice", "Hindi", db)
+            self.assertEqual(caught.exception.status_code, 500)
+            self.assertNotIn("diagnostic", caught.exception.detail)
+            self.assertFalse(list(Path(tmp).iterdir()))
+
+    async def test_rejected_uploads(self):
+        with Session() as db, patch.object(scan, "MAX_FILE_SIZE", 128):
+            for data, lang, status in [(b"bad", "Hindi", 400), (bytes(129), "Hindi", 413),
+                                       (b"bad", "unknown", 400)]:
+                with self.assertRaises(HTTPException) as caught:
+                    await scan.scan_crop(UploadFile(BytesIO(data)), "rice", lang, db)
+                self.assertEqual(caught.exception.status_code, status)

@@ -59,7 +59,8 @@ async def scan_crop(
         )
 
     try:
-        filename = save_image(contents)
+        filename = await run_in_threadpool(save_image, contents)
+        del contents
     except ValueError as error:
         raise HTTPException(
             status_code=400,
@@ -83,11 +84,13 @@ async def scan_crop(
         )
 
         db.add(scan)
+        db.flush()
+        scan_id = scan.id
         db.commit()
-        db.refresh(scan)
 
     except Exception:
         db.rollback()
+        (UPLOAD_DIR / filename).with_suffix(".cam.jpg").unlink(missing_ok=True)
         (UPLOAD_DIR / filename).unlink(missing_ok=True)
         raise HTTPException(
             status_code=500,
@@ -95,7 +98,7 @@ async def scan_crop(
         )
 
     return {
-        "scan_id": scan.id,
+        "scan_id": scan_id,
         "image": filename,
         "language": language,
         **result
