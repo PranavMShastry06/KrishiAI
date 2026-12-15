@@ -1,0 +1,113 @@
+# Krishi AI diagrams
+
+Open this file in a Markdown viewer with Mermaid support. The [offline slides](presentation.html) include a simplified architectural view. The [rehearsal guide](rehearsal.md) explains how to walk through the system.
+
+## 1. System architecture
+
+The phone handles user interaction. The laptop performs inference. Internet services are optional for the core scan when the USB connection and local models are available.
+
+```mermaid
+flowchart LR
+    subgraph Android
+        U[Farmer] --> A[Flutter dashboard]
+        C[Camera or gallery] --> A
+        A <--> V[Android speech services]
+        A --> D[Save or share text]
+    end
+    subgraph Laptop
+        B[FastAPI and Uvicorn] --> P[Pillow image checks]
+        P --> M[PyTorch CPU inference]
+        W[(Local crop checkpoints)] --> M
+        M --> G[Score and similarity checks]
+        G --> R[Symptom and possible cause]
+        R --> B
+        B <--> H[(SQLite history)]
+        P --> F[(Stored photos and overlays)]
+        M --> F
+        F --> B
+    end
+    A <-->|USB reverse on port 8000| B
+    A -->|On request| E[Open-Meteo and Overpass]
+    A -->|External action| N[Google Maps]
+```
+
+SQLite holds metadata. Photos and possible Grad-CAM overlays live on disk. Keep the unauthenticated API on a trusted private connection.
+
+## 2. Scan data flow
+
+An invalid upload yields an HTTP error. For a valid image, the API stores the result including any abstention. A missing or rejected model produces no pest attribution.
+
+```mermaid
+flowchart TD
+    A["POST /scan/ with crop, language and photo"] --> B{Valid fields and image?}
+    B -->|No| E[Reject request]
+    B -->|Yes| C[Orient, convert to RGB and store JPEG]
+    C --> D{Crop model loaded?}
+    D -->|No| U[Unsupported]
+    D -->|Yes| Q{Size and contrast pass?}
+    Q -->|No| X[Uncertain]
+    Q -->|Yes| M[Normalize 224 by 224 input]
+    M --> F[CPU classifier and Grad-CAM calculation]
+    F --> T{Similarity and score pass?}
+    T -->|No| X
+    T -->|Yes| L[Accepted symptom and guidance]
+    L --> K{Damage label?}
+    K -->|Yes| I[Attach possible pest]
+    K -->|No| J[Healthy or non-insect control]
+    I --> O[Save overlay if activation is positive]
+    J --> O
+    U --> S[Persist scan metadata]
+    X --> S
+    O --> S
+    S -->|Commit succeeds| R[Return scan ID and result]
+    S -->|Commit fails| Z[Rollback and remove generated files]
+```
+
+## 3. Application workflow
+
+The user can review scans later, switch languages and open optional utilities from the dashboard.
+
+```mermaid
+flowchart LR
+    A[Choose language] --> B[Dashboard]
+    B --> C[Choose crop]
+    C --> P[Photo options]
+    P --> D[Camera or gallery]
+    D -->|Cancel| P
+    D -->|Select photo| E[Upload to private API]
+    E -->|Invalid image or network error| D
+    E -->|Stored result| F[Localized report]
+    B --> H[Scan history]
+    H --> F
+    F -->|Completed| G[Symptom, guidance and optional Grad-CAM]
+    F -->|Uncertain| I[Retake or seek expert review]
+    F -->|Unsupported| J[Explain model availability]
+    F --> K[Read aloud, save or share]
+    B --> L[Request location]
+    L -->|Allowed| M[Weather or farm supplier search]
+    L -->|Denied| B
+    M -->|User selects map action| N[External search or directions]
+```
+
+## 4. Evidence before deployment
+
+```mermaid
+flowchart LR
+    A[Original images] --> B{Rights and labels reviewed?}
+    B -->|No| C[Hold out of training]
+    B -->|Yes| D[Screen duplicates and verify controls]
+    D --> E[Assign disjoint index groups]
+    E --> F[Train with augmented views]
+    E --> V[Validation panel]
+    F --> S[Choose classifier and rejection settings]
+    V --> S
+    E --> T[Test panel]
+    T --> R[Measure raw matches, coverage and damage alerts]
+    S --> R
+    R --> G{Evidence sufficient for pilot?}
+    G -->|No| C
+    G -->|Yes| P[Private experimental checkpoint]
+    P --> H[Replay all test rows through HTTP]
+```
+
+Index groups do not establish independent fields. The soybean temperature adjustment was selected on validation data after low coverage became apparent, then checked on the same test panel. The result is exploratory.

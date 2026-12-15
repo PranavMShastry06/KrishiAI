@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krishi AI · Reading crop damage</title>
+<style>
+:root{--green:#0a483a;--ink:#122e27;--gold:#f4bd59;--mint:#d2edcc;--paper:#f6f6ec;--muted:#41675a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#092d26;font:clamp(17px,min(1.7vw,3vh),32px)/1.4 system-ui,sans-serif}
+main{width:min(100%,1600px);margin:auto}
+section{min-height:100svh;padding:5% 7% 6rem;background:var(--paper);display:flex;flex-direction:column;justify-content:center;gap:1.2em;margin:auto}
+section[hidden]{display:none}
+section.dark{color:var(--paper);background:var(--green);--muted:var(--mint)}
+p,h1,h2,h3,figure{margin:0}
+h1,h2{font-family:Georgia,serif;line-height:1.04;font-weight:400;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:4.7em} h2{font-size:2.6em;max-width:25ch}
+h3{font-size:1.2em;margin-bottom:.4em}
+.kicker{color:var(--muted);font-size:.76em;letter-spacing:.17em;text-transform:uppercase;font-weight:700}
+.lead{font-size:1.3em;max-width:48ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6em}
+.pair{grid-template-columns:1.25fr 1fr;align-items:center}
+.item{border-top:3px solid var(--muted);padding-top:.8em}
+.stat{font:3.7em/1 Georgia,serif;display:block;color:var(--green);margin-bottom:.2em}
+.dark .stat,.dark strong{color:var(--gold)}
+small{color:var(--muted);display:block;font-size:.8em;max-width:95ch}
+figure svg{display:block;width:100%;max-height:45vh}
+table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #a7b8a8;padding:.64em .4em}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--muted);font-size:.82em}
+tr.chosen{background:var(--mint)}
+.flow{display:flex;align-items:center;gap:.65em}
+.flow b{padding:.8em;flex:1;background:var(--mint);color:var(--ink);text-align:center}
+.flow span{color:var(--gold);font-size:1.6em}
+.bar{display:flex;gap:.7em;align-items:center;margin:.55em 0;font-variant-numeric:tabular-nums}
+.bar b{width:5em}
+.bar strong{width:4em}
+.bar div{flex:1;background:#dce2d1;height:1.4em}
+.bar i{display:block;background:var(--green);height:100%}
+nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:1em;background:#092d26;color:white;padding:.65rem;font:16px system-ui}
+button{cursor:pointer;background:transparent;color:white;border:1px solid #98bea7;padding:.7rem 1rem;border-radius:2em;font:inherit;min-height:44px}
+button:hover,button:focus-visible{background:var(--mint);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--gold)}
+progress{accent-color:var(--gold);width:min(22vw,20rem);height:.55rem}
+@media screen and (max-width:760px),screen and (orientation:portrait){
+.grid{grid-template-columns:1fr;gap:1em}
+h1{font-size:3.3em}h2{font-size:2em}
+section{padding:2em 5% 6em}
+.flow{flex-direction:column;gap:.3em}
+.flow b{width:100%}
+.flow span{transform:rotate(90deg)}
+table{font-size:.8em;overflow-wrap:anywhere}
+th,td{padding:.4em .2em}
+progress{display:none}
+nav{gap:.6em}
+button{padding:.5rem}
+figure svg{max-height:28vh}
+}
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+body{background:white;font-size:21px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{width:100%;max-width:none}
+section,section[hidden]{display:flex!important;height:7.48in;min-height:auto;break-after:page;padding:4% 7%}
+section:last-child{break-after:auto}
+nav{display:none}
+}
+</style>
+</head>
+<body>
+<main aria-label="Krishi AI presentation">
+<section class="dark">
+<p class="kicker">Agricultural computer vision · December 2026</p>
+<div class="grid pair">
+<div><h1>Krishi AI</h1><p class="lead">What can a damaged plant tell us after the insect has gone?</p></div>
+<figure>
+<svg viewBox="0 0 400 360" role="img" aria-label="Illustration of a leaf with missing tissue and circular feeding holes">
+<circle cx="200" cy="180" r="170" fill="#205f4f"/>
+<path fill="#c7e4ac" d="M55 296Q38 84 350 36Q349 109 324 151Q274 142 307 189Q266 268 218 277Q164 219 169 294Q114 311 55 296"/>
+<path d="M30 332Q135 216 329 58M105 250L109 151M170 189L190 98M146 212L245 205M224 143L281 137" fill="none" stroke="#266049" stroke-width="6" stroke-linecap="round"/>
+<g fill="#205f4f"><ellipse cx="155" cy="141" rx="16" ry="21"/><circle cx="241" cy="171" r="15"/><circle cx="134" cy="265" r="9"/></g>
+<circle cx="155" cy="141" r="43" fill="none" stroke="#f4bd59" stroke-width="4" stroke-dasharray="8 7"/>
+</svg>
+</figure>
+</div>
+<small>Android demonstration · CPU inference · Three experimental crop models</small>
+</section>
+
+<section>
+<p class="kicker">01 / Problem</p>
+<h2>The insect may be gone. The damage remains.</h2>
+<div class="grid">
+<div class="item"><h3>Observation</h3><p>A farmer finds chewed edges, a withered shoot or a pale earhead. The original cause may be absent.</p></div>
+<div class="item"><h3>Detection gap</h3><p>A detector that needs a visible insect has no insect to locate in these photographs.</p></div>
+<div class="item"><h3>Ambiguity</h3><p>Different insects, disease and physical injury can produce similar signs. A single photograph rarely establishes the cause.</p></div>
+</div>
+<p class="lead">Our objective is a useful next inspection step, with room for uncertainty.</p>
+</section>
+
+<section>
+<p class="kicker">02 / Proposed approach</p>
+<h2>Start with symptoms. Suggest a possible cause.</h2>
+<table>
+<thead><tr><th scope="col">Crop</th><th scope="col">Recognized pattern</th><th scope="col">Possible cause</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rice</th><td>Dead heart or white head</td><td>Stem borer</td></tr>
+<tr><th scope="row">Maize</th><td>Holes or chewed edges</td><td>Fall armyworm</td></tr>
+<tr><th scope="row">Soybean</th><td>Chewing damage</td><td>Caterpillar or semilooper</td></tr>
+<tr><th scope="row">Wheat</th><td>Model unavailable</td><td>No attribution</td></tr>
+</tbody>
+</table>
+<small>The user selects the crop. A classifier predicts a symptom category. A crop-specific mapping supplies the possible cause. Healthy and non-insect matches carry no pest suggestion.</small>
+</section>
+
+<section class="dark">
+<p class="kicker">03 / System architecture</p>
+<h2>The phone captures. The laptop analyzes.</h2>
+<div class="flow"><b>Flutter<br>Android</b><span aria-hidden="true">→</span><b>FastAPI<br>Pillow</b><span aria-hidden="true">→</span><b>PyTorch<br>CPU models</b><span aria-hidden="true">→</span><b>Scan report<br>Grad-CAM</b></div>
+<div class="grid">
+<div><h3>Transport</h3>USB reverse forwarding connects the phone to a private local server.</div>
+<div><h3>Storage</h3>SQLite holds scan records. Photos, overlays and weights stay on the laptop.</div>
+<div><h3>Response</h3>Flutter renders the returned label, score and guidance in the selected language.</div>
+</div>
+<small>The APK requires a reachable backend. Weather and map requests use internet services.</small>
+</section>
+
+<section>
+<p class="kicker">04 / Data acquisition</p>
+<h2>Screen originals and keep controls.</h2>
+<div class="grid">
+<div class="item"><span class="stat">167</span><h3>Rice</h3>Khan and Assaduzzaman plus RiceLeafBD. Controls include blight and brown spot.</div>
+<div class="item"><span class="stat">185</span><h3>Maize</h3>Faruk Ahmed’s MLD collection. Controls include gray spot and blight.</div>
+<div class="item"><span class="stat">103</span><h3>Soybean</h3>MH-SoyaHealthVision leaf images. The second panel includes rust controls.</div>
+</div>
+<small>Selected originals across training, validation and test for the deployed pilots. Project reviews record CC BY 4.0 terms. Each panel includes healthy plants. Source labels and screening quality constrain every result.</small>
+</section>
+
+<section>
+<p class="kicker">05 / Learning method</p>
+<h2>Train a small classifier on frozen features.</h2>
+<div class="grid">
+<div class="item"><h3>1 · Separate</h3>Verify file hashes, screen near duplicates and split contiguous index groups with gaps. Keep validation and test images out of fitting.</div>
+<div class="item"><h3>2 · Learn</h3>Normalize RGB images at 224 × 224. Extract ImageNet features. Train the classifier with AdamW and class-weighted cross-entropy.</div>
+<div class="item"><h3>3 · Evaluate</h3>Use validation to select checkpoints. On held-out rows, measure top labels, accepted scans, abstentions and damage alerts separately.</div>
+</div>
+<small>Each training photo contributes an augmented view. Index separation cannot establish separate plants, recording sessions or farms.</small>
+</section>
+
+<section>
+<p class="kicker">06 / Maize model selection</p>
+<h2>More validation matches at a latency cost</h2>
+<table>
+<thead><tr><th scope="col">Three-class model</th><th scope="col">Correct</th><th scope="col">Macro F1</th><th scope="col">Median forward time</th></tr></thead>
+<tbody><tr><th scope="row">MobileNetV3 Small</th><td>28/30</td><td>0.9312</td><td>42.44 ms</td></tr>
+<tr class="chosen"><th scope="row">EfficientNet-B0</th><td>29/30</td><td>0.9645</td><td>104.91 ms</td></tr></tbody>
+</table>
+<p>EfficientNet-B0 won the maize validation comparison. Rice uses MobileNetV3 Small. Soybean uses EfficientNet-B0 with temperature scaling.</p>
+<small>Same 30 maize validation images. Timing covers 12 warm single-image CPU forwards and excludes JPEG processing, Grad-CAM and network time. Other crops did not undergo this same comparison.</small>
+</section>
+
+<section>
+<p class="kicker">07 / Uncertainty</p>
+<h2>A high score alone is insufficient.</h2>
+<div class="grid">
+<div class="item"><h3>Photo quality</h3>Reject tiny or low-contrast images before running the classifier.</div>
+<div class="item"><h3>Similarity</h3>Compare the embedding with training class centroids. Require a crop-specific minimum cosine similarity.</div>
+<div class="item"><h3>Model score</h3>Require a top softmax score of at least 0.70. Otherwise ask for another photo or expert review.</div>
+</div>
+<p><strong>Soybean</strong> · Validation selected a temperature of 0.5. Accepted correct damage alerts rose from 1/19 to 13/19 on a previously examined test panel.</p>
+<small>The adjustment changes score sharpness while preserving class order. Its retrospective result needs independent verification.</small>
+</section>
+
+<section>
+<p class="kicker">08 / Evaluation</p>
+<h2>99 accepted scans, 18 deferred</h2>
+<table>
+<thead><tr><th scope="col">Test panel</th><th scope="col">Raw matches</th><th scope="col">Raw macro F1</th><th scope="col">Accepted</th><th scope="col">Deferred</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rice</th><td>33/34</td><td>0.9721</td><td>31</td><td>3</td></tr>
+<tr><th scope="row">Maize</th><td>40/40</td><td>1.0000</td><td>35</td><td>5</td></tr>
+<tr><th scope="row">Soybean</th><td>41/43</td><td>0.9558</td><td>33</td><td>10</td></tr>
+</tbody>
+</table>
+<p>All 99 accepted HTTP results matched the screened labels and returned decodable Grad-CAM overlays. Acceptance coverage was 84.6% of 117 images.</p>
+<small>Raw matches and macro F1 are offline results before rejection. Accepted and deferred counts come from real HTTP replay. Field accuracy remains unknown.</small>
+</section>
+
+<section>
+<p class="kicker">09 / Damage-only evaluation</p>
+<h2>40 correct alerts across 47 damage photos</h2>
+<div aria-label="Correct accepted damage alerts divided by reviewed damage cases">
+<div class="bar"><b>Rice</b><div><i style="width:92.86%"></i></div><strong>13/14</strong></div>
+<div class="bar"><b>Maize</b><div><i style="width:100%"></i></div><strong>14/14</strong></div>
+<div class="bar"><b>Soybean</b><div><i style="width:68.42%"></i></div><strong>13/19</strong></div>
+</div>
+<p>Six soybean damage cases and one rice damage case were deferred. None of the 70 healthy or disease controls triggered an accepted pest alert.</p>
+<small>No obvious insect subject at the reviewed resolution. Maize review used full images, rice used thumbnails and soybean used model resolution. Tiny insects cannot be excluded.</small>
+</section>
+
+<section>
+<p class="kicker">10 / Application demonstration</p>
+<h2>Follow one scan from camera to history.</h2>
+<div class="grid">
+<div class="item"><h3>Capture</h3>Choose a language and crop. Take a daylight photo or select a gallery image.</div>
+<div class="item"><h3>Inspect</h3>Read the symptom and possible cause. Explain that Grad-CAM highlights model focus. Check nearby plants.</div>
+<div class="item"><h3>Review</h3>Read aloud, save or share the text report. Find its scan ID in history. Then try a blank image.</div>
+</div>
+<p>English · Kannada · Hindi · Telugu · Tamil · Malayalam</p>
+<small>Optional tools include voice commands, weather and nearby supplier search. Supplier stock and licensing require independent checks.</small>
+</section>
+
+<section>
+<p class="kicker">11 / Evidence boundaries</p>
+<h2>What still needs verification?</h2>
+<div class="grid">
+<div class="item"><h3>Field validity</h3>Small screened panels may reward background and framing. Collect unseen farms, mixed injuries and competing causes.</div>
+<div class="item"><h3>Fourth crop</h3>Wheat data needs verified host, damage cause, reuse rights and capture groups. Tomato remains a separate investigation.</div>
+<div class="item"><h3>Deployment</h3>Test the actual phone, microphone, gallery, file picker, GPS and maps. Add authentication and retention controls before broader use.</div>
+</div>
+<small>Automated mobile tests inject photos and simulate Android service delivery. Weather responded in a live check. Supplier lookup timed out, and the fallback was tested with simulated responses.</small>
+</section>
+
+<section class="dark">
+<p class="kicker">12 / Conclusion</p>
+<h2>Use damage as a clue for the next inspection.</h2>
+<p class="lead">On the screened panels, Krishi AI connected <strong>40 of 47</strong> damage photos to a plausible pest group without requiring an obvious insect.</p>
+<p>Local CPU inference and six languages make the workflow practical to demonstrate. The next research question is how well those clues transfer to new farms.</p>
+<small>Evidence in the submission folder · maize.md · rice-progress.md · soy-progress.md · metrics/http.json · wheat-review.md</small>
+</section>
+</main>
+<nav hidden aria-label="Slide controls">
+<button type="button" id="prev" aria-label="Previous slide">← Back</button>
+<output id="position" aria-live="polite"></output>
+<progress aria-label="Slide progress"></progress>
+<button type="button" id="next" aria-label="Next slide">Next →</button>
+<button type="button" id="print" aria-label="Print all slides or save as PDF">Print</button>
+</nav>
+<script>
+const slides=Array.from(document.querySelectorAll("section"));
+const get=id=>document.getElementById(id);
+const progress=document.querySelector("progress");
+progress.max=slides.length;
+let current=0;
+function show(index){
+  current=Math.max(0,Math.min(slides.length-1,index));
+  slides.forEach((slide,i)=>slide.hidden=i!==current);
+  get("prev").disabled=current===0;
+  get("next").disabled=current===slides.length-1;
+  progress.value=current+1;
+  get("position").textContent=(current+1)+" / "+slides.length;
+  document.title=slides[current].querySelector("h1,h2").textContent+" · Krishi AI";
+  window.scrollTo(0,0);
+}
+get("prev").onclick=()=>show(current-1);
+get("next").onclick=()=>show(current+1);
+get("print").onclick=()=>window.print();
+document.addEventListener("keydown",event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey)return;
+  const targets={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:slides.length-1};
+  if(Object.hasOwn(targets,event.key)){event.preventDefault();show(targets[event.key]);}
+});
+document.querySelector("nav").hidden=false;
+show(0);
+</script>
+</body>
+</html>
