@@ -1,0 +1,25 @@
+# Wheat follow-up and separate tomato feasibility review
+
+15 December 2026. Keep wheat as one of the four targets. Its API must continue to report unavailability until a model qualifies. The [earlier mixed-host review](secondary.md) still applies.
+
+## New wheat leads
+
+* [GranoScan, Table 1 and data availability](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1298791/full) reports 910 original wheat leaf images across healthy and cereal leaf beetle damage, with bounding boxes. The expanded set of 11,027 includes augmented variants. The [linked release](https://doi.org/10.5281/zenodo.7598372) covers weeds. I could not verify an open release of the beetle images or rights to their multiple underlying sources. This is the most useful lead if authors can supply originals with reuse terms, disease controls and field/session identifiers.
+* [Zenkl et al., annotation protocol and data availability](https://www.research-collection.ethz.ch/server/api/core/bitstreams/adfd0f5d-78eb-4ac3-9c2a-7e1c923a59e3/content) includes wheat leaf polygons for generic insect damage, necrosis and disease signs. Those masks alone cannot identify the probable insect. The [software repository](https://github.com/RadekZenkl/leaf-toolkit) gives a software licence. I could not establish separate image permissions or causal insect labels. Reconsider for a localization benchmark if rights and grouping are verified.
+* [Winter wheat aphid study](https://www.mdpi.com/2072-4292/17/5/929) uses hyperspectral canopy reflectance. Those inputs cannot establish damage-only performance from phone RGB photographs.
+
+No wheat training or inference claim follows from these publications.
+
+## Separate tomato investigation
+
+[Pellenz, Zimmermann, Britto Jr. and Costa, TLID/PTLID v2](https://data.mendeley.com/datasets/kt64b2kh89/2), CC BY 4.0, describes 15,260 greenhouse tomato images. The [authors' study](https://www.din.uem.br/yandre/SMC_2024.pdf) describes agronomic review. Use only the full TLID leaf images for initial screening. PTLID tiles derive from the same photos. Exclude both mixed disease/miner categories and whitefly from this first comparison. The proposed positive label is suspected leaf-miner damage, without species attribution.
+
+### Local checks
+
+The 2024 study reports 15,256 images cut from branch photos across three properties. The 2025 v2 catalogue reports four more images. Use version-specific counts and keep all leaves cut from one branch photo together. Request the source photo, property and collection visit for each image ID. Hold out entire properties if each class has enough coverage.
+
+The [v2 folder index](https://data.mendeley.com/public-api/datasets/kt64b2kh89/folders/2) lists TLID separately. Under that folder, 1-Miner.zip matched published SHA-256 b5912ac65e4851f7c566ad6086b730e959ad8abf60aeccb774441b960fdc5a34. All 2,255 JPEGs decoded with ZIP CRC verification. One repeated RGB pixel digest appeared under distinct filenames. Two images had widths of 239 and 190 pixels. The rest were 256 by 256.
+
+Sample rule for each archive: sort JPEG paths and inspect zero-based positions floor(j × count / 24) for j from 0 to 23. Several miner thumbnails showed clear winding trails without an obvious insect. Other positives were ambiguous at thumbnail size. The photos show isolated leaves on plain grey backgrounds, which differ from in-field phone images.
+
+Keep local review material under ignored datasets/tlid-review. Before any training, review originals for visible insects and confounders, remove duplicates across categories, and recover independent capture groups. Numeric image IDs alone do not establish different plants or sessions. Reserve field phone photographs from independent plants for testing. No model was trained or added for tomato.
