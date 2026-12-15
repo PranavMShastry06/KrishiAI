@@ -58,7 +58,7 @@ def verify():
     from collections import Counter
     from PIL import Image
     import requests
-    from ml.pilot import reviewed, BASE
+    from ml.pilot import reviewed
 
     with instance() as url, requests.Session() as client:
         def read(path):
@@ -76,45 +76,51 @@ def verify():
         health = read("/health")
         print(health, flush=True)
         assert "maize" in health["loaded_crops"]
-        stats = Counter()
-        times = []
-        for row in reviewed():
-            if row["split"] != "test":
-                continue
-            data = Path(row["path"]).read_bytes()
-            start = time.perf_counter()
-            result = upload(data, "maize")
-            times.append((time.perf_counter()-start)*1000)
-            key = "/history/" + str(result["scan_id"])
-            stored = read(key)
-            for field in ["crop", "status", "damage_type", "pest", "confidence", "recommendation"]:
-                assert stored[field] == result[field], field
-            stats[result["status"]] += 1
-            if result["status"] == "completed":
-                if result["damage_type"] == row["label"]:
-                    stats["correct"] += 1
-                if result["pest"]:
-                    stats["true_alert" if row["label"] == "chewing" else "false_alert"] += 1
-                cam = client.get(url + key + "/explanation", timeout=30)
-                if cam.ok:
-                    with Image.open(io.BytesIO(cam.content)) as im:
-                        im.verify()
-                    stats["cam"] += 1
-            else:
-                assert result["pest"] is None
-        assert len(read("/history/")) == 40
-        assert stats["true_alert"] and stats["cam"]
-        for crop in ("rice", "wheat", "soybean"):
-            if crop not in health["loaded_crops"]:
-                response = upload(data, crop)
-                assert response["status"] == "unsupported" and response["pest"] is None
+        models = read("/models")
+        reports = {}
         blank = io.BytesIO()
-        Image.new("RGB", (224,224)).save(blank, format="JPEG")
-        rejected = upload(blank.getvalue(), "maize")
-        assert rejected["status"] in ("unsupported","uncertain") and rejected["pest"] is None
-        stats["median_http_ms"] = round(statistics.median(times), 2)
-        print(stats)
-        (BASE / "http.json").write_text(json.dumps(stats, indent=2))
+        Image.new("RGB", (224, 224)).save(blank, format="JPEG")
+        for crop in scan.SUPPORTED_CROPS:
+            rejected = upload(blank.getvalue(), crop)
+            assert rejected["pest"] is None
+            if crop not in health["loaded_crops"]:
+                assert rejected["status"] == "unsupported"
+                continue
+            assert rejected["status"] == "uncertain"
+            manifest = Path("ml") / ("soybean_fresh.csv" if crop == "soybean" else crop + ".csv")
+            before = len(read("/history/"))
+            stats = Counter()
+            times = []
+            for row in reviewed(manifest):
+                if row["split"] != "test":
+                    continue
+                data = Path(row["path"]).read_bytes()
+                start = time.perf_counter()
+                result = upload(data, crop)
+                times.append((time.perf_counter()-start)*1000)
+                key = "/history/" + str(result["scan_id"])
+                stored = read(key)
+                for field in ["crop", "status", "damage_type", "pest", "confidence", "recommendation"]:
+                    assert stored[field] == result[field], field
+                stats[result["status"]] += 1
+                if result["status"] == "completed":
+                    if result["damage_type"] == row["label"]:
+                        stats["correct"] += 1
+                    if result["pest"]:
+                        stats["true_alert" if row["label"] not in ("healthy", "non_insect") else "false_alert"] += 1
+                    cam = client.get(url + key + "/explanation", timeout=30)
+                    if cam.ok:
+                        with Image.open(io.BytesIO(cam.content)) as im:
+                            im.verify()
+                        stats["cam"] += 1
+                else:
+                    assert result["pest"] is None
+            assert len(read("/history/")) == before + len(times)
+            assert stats["true_alert"] and stats["cam"] and not stats["false_alert"]
+            stats["median_http_ms"] = round(statistics.median(times), 2)
+            reports[crop] = dict(stats, tested=len(times), version=models[crop]["version"])
+            print(crop, reports[crop], flush=True)
+        Path("artifacts/http.json").write_text(json.dumps(reports, indent=2))
 
 
 if __name__ == "__main__":
