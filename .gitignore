@@ -31,3 +31,4 @@ artifacts/
 .env.*
 local.properties
 key.properties
+mobile/android/.kotlin/

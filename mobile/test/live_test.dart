@@ -2,6 +2,9 @@ import 'package:krishi_ai/l10n/app_localizations.dart';
 
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Scrollable;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krishi_ai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,6 +51,24 @@ void main() {
         expect(find.textContaining(t.armyworm), findsOneWidget);
         expect(find.textContaining(t.score), findsOneWidget);
         expect(find.text('Grad-CAM'), findsOneWidget);
+        const channel = MethodChannel('krishi/reports');
+        final messenger = tester.binding.defaultBinaryMessenger;
+        String? saved;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          expect(call.method, 'save');
+          saved = call.arguments['text'];
+          return true;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        await tester.scrollUntilVisible(
+          find.text(t.save).hitTestable(),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text(t.save));
+        await tester.pumpAndSettle();
+        expect(saved, contains(t.armyworm));
+        expect(saved, contains(t.score));
       },
       skip: url.isEmpty || path.isEmpty,
     );

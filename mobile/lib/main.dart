@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show MethodChannel;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -354,6 +356,14 @@ class _KrishiState extends State<Krishi> {
           if (report['status'] == 'completed')
             row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
           row(Icons.volume_up_outlined, t.report, () => speak(summary)),
+          row(
+            Icons.download_outlined,
+            t.save,
+            () => run(() async {
+              await const MethodChannel('krishi/reports')
+                  .invokeMethod<bool>('save', {'text': 'Krishi AI\n$summary'});
+            }),
+          ),
           row(
             Icons.share_outlined,
             t.share,
