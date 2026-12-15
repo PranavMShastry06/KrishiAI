@@ -1,4 +1,4 @@
-﻿"""Train only a pinned crop panel. Validation selects the checkpoint before testing."""
+"""Train only a pinned crop panel. Validation selects the checkpoint before testing."""
 import argparse
 import hashlib
 import json
@@ -20,9 +20,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("crop", choices=MAPPING)
     parser.add_argument("--deploy", action="store_true")
+    parser.add_argument("--fresh", action="store_true", help="Evaluate EfficientNet on the second soybean holdout")
     args = parser.parse_args()
     crop = args.crop
     manifest = Path("ml") / (crop + ".csv")
+    if args.fresh:
+        if crop != "soybean":
+            parser.error("Fresh panel is only for soybean")
+        manifest = Path("ml/soybean_fresh.csv")
     rows = reviewed(manifest)
     labels = sorted(set(r["label"] for r in rows))
     mapping = MAPPING[crop]
@@ -36,7 +41,7 @@ def main():
     root = Path("artifacts") / f"{crop}-{run}"
     root.mkdir(exist_ok=True)
     torch.set_num_threads(2)
-    arch = "mobilenet_v3_small"
+    arch = "efficientnet_b0" if args.fresh else "mobilenet_v3_small"
     weight = root / (arch + ".pt")
     if not args.deploy:
         val = fit(rows, arch, labels=labels, output=root, crop=crop, mapping=mapping, run=run)
