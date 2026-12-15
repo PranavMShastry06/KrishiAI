@@ -23,3 +23,18 @@ The [v2 folder index](https://data.mendeley.com/public-api/datasets/kt64b2kh89/f
 Sample rule for each archive: sort JPEG paths and inspect zero-based positions floor(j × count / 24) for j from 0 to 23. Several miner thumbnails showed clear winding trails without an obvious insect. Other positives were ambiguous at thumbnail size. The photos show isolated leaves on plain grey backgrounds, which differ from in-field phone images.
 
 Keep local review material under ignored datasets/tlid-review. Before any training, review originals for visible insects and confounders, remove duplicates across categories, and recover independent capture groups. Numeric image IDs alone do not establish different plants or sessions. Reserve field phone photographs from independent plants for testing. No model was trained or added for tomato.
+
+### Controls and grouping audit
+
+All four archives matched the publisher's SHA-256 values. The 96 sampled thumbnails show generally similar backgrounds, but some disease photos have different backgrounds or unclear symptoms. Screening must include disease controls without visible mining and avoid learning background differences.
+
+| TLID archive | CRC-checked and decoded | Prior identical RGB digest | Outside 256 × 256 |
+| --- | ---: | ---: | ---: |
+| 0-Healthy.zip | 2,688 | 2 | 1 |
+| 1-Miner.zip | 2,255 | 1 | 2 |
+| 2-BacterialSpot.zip | 2,395 | 10 | 4 |
+| 3-PowderyMildew.zip | 2,181 | 54 | 5 |
+
+In archive order above, hash the decoded RGB bytes with SHA-256 and count every occurrence after the first. Of 9,519 records, 9,452 pixel digests were distinct. Four mildew records matched digests already seen under bacterial spot. Quarantine both sides of any label conflict before selecting controls. This check does not detect near duplicates.
+
+Sampling every 25th sorted path from index zero, only 77 of 383 images had a nonempty EXIF DateTimeOriginal field. This included 40/108 healthy, 16/91 miner, 1/96 bacterial spot and 20/88 mildew. Timestamps alone cannot establish branch identity or site. These files cannot support a verified field split yet.
