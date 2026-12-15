@@ -1,0 +1,113 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:krishi_ai/main.dart';
+import 'package:material_ui/material_ui.dart' show Icons, ListTile;
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> home(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({'lang': 'en'});
+  await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('A final voice command opens crop selection', (tester) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'locales') return ['en_IN:English'];
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await home(tester);
+    await tester.tap(find.byIcon(Icons.mic_none));
+    await tester.pumpAndSettle();
+    final result = jsonEncode({
+      'alternates': [
+        {'recognizedWords': 'Scan crop', 'confidence': -1.0},
+      ],
+      'resultType': 2,
+    });
+    await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(MethodCall('textRecognition', result)),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rice'), findsOneWidget);
+    await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(const MethodCall('notifyStatus', 'done')),
+      (_) {},
+    );
+    await tester.pump(const Duration(seconds: 65));
+  });
+
+  for (final outage in [true, false]) {
+    testWidgets('Map handoff with provider outage = $outage', (tester) async {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      for (final name in [
+        'flutter.baseflow.com/geolocator',
+        'flutter.baseflow.com/geolocator_android',
+      ]) {
+        final channel = MethodChannel(name);
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'checkPermission') return 2;
+          if (call.method == 'isLocationServiceEnabled') return true;
+          return {'latitude': 12.97012, 'longitude': 77.59012};
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+      const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+      Uri? launched;
+      messenger.setMockMethodCallHandler(launcher, (call) async {
+        launched = Uri.parse(call.arguments['url']);
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
+      await home(tester);
+      final tile = tester.widget<ListTile>(
+        find.widgetWithText(ListTile, 'Nearby farm shops'),
+      );
+      Uri? requested;
+      http.runWithClient(
+        () => tile.onTap!(),
+        () => MockClient((req) async {
+          requested = req.url;
+          if (outage) return http.Response('', 503);
+          return http.Response(
+            jsonEncode({
+              'elements': [
+                {
+                  'tags': {'name': 'Test fixture'},
+                  'center': {'lat': 12.98, 'lon': 77.58},
+                },
+              ],
+            }),
+            200,
+          );
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        requested?.queryParameters['data'],
+        contains('15000,12.970,77.590'),
+      );
+      expect(
+        find.text('Check stock and licence before visiting.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(outage ? 'Google Maps' : 'Test fixture'));
+      await tester.pumpAndSettle();
+      expect(launched?.host, 'www.google.com');
+      expect(
+        launched?.queryParameters[outage ? 'query' : 'destination'],
+        contains(outage ? '12.970,77.590' : '12.98,77.58'),
+      );
+    });
+  }
+}
