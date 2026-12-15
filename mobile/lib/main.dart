@@ -56,6 +56,14 @@ class _KrishiState extends State<Krishi> {
   Map report = {};
   List records = [], shops = [];
   String forecast = '';
+  bool shopLookupFailed = false;
+  late Uri shopSearch;
+
+  Future<void> openMap(Uri uri) => run(() async {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw Exception();
+    }
+  });
   late AppLocalizations t;
   List<String> get labels => [t.rice, t.maize, t.wheat, t.soybean];
   String local(String key) =>
@@ -81,7 +89,10 @@ class _KrishiState extends State<Krishi> {
     }
   }
 
-  String get base => host.text.trim().replaceFirst(RegExp(r'/+$'), '');
+  String get base =>
+      (widget.prefs.getString('server') ?? 'http://127.0.0.1:8000')
+          .trim()
+          .replaceFirst(RegExp(r'/+$'), '');
   Future<dynamic> getJson(Uri uri) async {
     final r = await http
         .get(uri, headers: {'User-Agent': 'KrishiAI/0.1 academic field demo'})
@@ -107,7 +118,10 @@ class _KrishiState extends State<Krishi> {
     });
     req.files.add(await http.MultipartFile.fromPath('image', image.path));
     final response = await req.send().timeout(const Duration(seconds: 60));
-    if (response.statusCode != 200) throw Exception();
+    if (response.statusCode != 200) {
+      await response.stream.drain<void>().timeout(const Duration(seconds: 20));
+      throw Exception();
+    }
     report = jsonDecode(
       await response.stream.bytesToString().timeout(
         const Duration(seconds: 20),
@@ -123,7 +137,12 @@ class _KrishiState extends State<Krishi> {
   Future<void> nearby(bool weather) => run(() async {
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
-      await Geolocator.requestPermission();
+      perm = await Geolocator.requestPermission();
+    }
+    if (perm == LocationPermission.denied ||
+        perm == LocationPermission.deniedForever ||
+        !await Geolocator.isLocationServiceEnabled()) {
+      throw Exception();
     }
     final pos = await Geolocator.getCurrentPosition().timeout(
       const Duration(seconds: 25),
@@ -154,9 +173,19 @@ class _KrishiState extends State<Krishi> {
     } else {
       final query =
           '[out:json][timeout:20];nwr["shop"~"^(agrarian|agricultural_supplies|pesticide)\$"](around:15000,$lat,$lon);out center 40;';
-      shops = (await getJson(
-        Uri.https('overpass-api.de', '/api/interpreter', {'data': query}),
-      ))['elements'];
+      shopSearch = Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': 'agricultural pesticide shops near $lat,$lon',
+      });
+      shopLookupFailed = false;
+      try {
+        shops = (await getJson(
+          Uri.https('overpass-api.de', '/api/interpreter', {'data': query}),
+        ))['elements'];
+      } catch (_) {
+        shops = [];
+        shopLookupFailed = true;
+      }
       go('shops');
     }
   });
@@ -356,16 +385,21 @@ class _KrishiState extends State<Krishi> {
           ),
           const SizedBox(height: 20),
           primary(t.save, () {
-            final u = Uri.tryParse(base);
+            final address = host.text.trim().replaceFirst(RegExp(r'/+$'), '');
+            final u = Uri.tryParse(address);
             if (u == null ||
                 !u.hasAuthority ||
+                u.host.isEmpty ||
+                u.userInfo.isNotEmpty ||
+                u.hasQuery ||
+                u.hasFragment ||
                 !(u.scheme == 'https' ||
                     (u.scheme == 'http' &&
                         ['127.0.0.1', 'localhost'].contains(u.host)))) {
               fail();
               return;
             }
-            widget.prefs.setString('server', base);
+            widget.prefs.setString('server', address);
             widget.prefs.setString('lang', code);
             go('home');
           }),
@@ -393,18 +427,19 @@ class _KrishiState extends State<Krishi> {
           heading(t.shops),
           Text(t.unverified),
           const Text('15 km · © OpenStreetMap contributors · Overpass'),
-          if (shops.isEmpty) Text(t.empty),
+          if (shops.isEmpty) Text(shopLookupFailed ? t.failed : t.empty),
+          row(Icons.map_outlined, 'Google Maps', () => openMap(shopSearch)),
           for (final item in shops)
             row(
               Icons.directions_outlined,
               item['tags']['name'] ?? item['tags']['shop'],
               () {
                 final p = item['center'] ?? item;
-                launchUrl(
-                  Uri.parse(
-                    "https://www.openstreetmap.org/directions?to=${p['lat']}%2C${p['lon']}",
-                  ),
-                  mode: LaunchMode.externalApplication,
+                openMap(
+                  Uri.https('www.google.com', '/maps/dir/', {
+                    'api': '1',
+                    'destination': "${p['lat']},${p['lon']}",
+                  }),
                 );
               },
             ),
