@@ -1,18 +1,32 @@
 ﻿# Local demo
 
-From repository root in PowerShell with Python 3.11 and C:\src\flutter\flutter\bin on PATH, activate the existing environment with .\.venv\Scripts\Activate.ps1. On a fresh install create it with python -m venv .venv and install requirements.txt with pip using the PyTorch CPU index for the +cpu packages.
+Use PowerShell at the repository root. For a fresh Windows installation with Python 3.11, Android SDK and Flutter installed, create the environment once.
 
 ```powershell
-python -m unittest discover -s tests
-python -m ml.audit
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu torchvision==0.29.2+cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+A fresh clone requires the crop-specific restoration and training steps below before inference. With local deployments already available, skip training. Use these commands to run the API.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Keep the API private. It has shared unauthenticated history and stores photos on disk. Deleting a history record leaves its files. Use a trusted USB device with developer debugging approved. In another terminal from root run
 
 ```powershell
+C:\Android\Sdk\platform-tools\adb.exe devices -l
 C:\Android\Sdk\platform-tools\adb.exe reverse tcp:8000 tcp:8000
-cd mobile
+C:\Android\Sdk\platform-tools\adb.exe install -r mobile\build\app\outputs\flutter-apk\app-debug.apk
+```
+
+For a source rebuild, start at the repository root and repeat the install command from the mobile directory as shown below.
+
+```powershell
+$env:Path = "C:\src\flutter\flutter\bin;$env:Path"
+Set-Location mobile
 flutter pub get
 flutter gen-l10n
 flutter analyze
@@ -28,6 +42,9 @@ Choose a language and crop, then a daylight photo. Camera or gallery selection s
 Use the pinned pilots in [maize](maize.md), [rice](rice-progress.md) and [soybean](soy-progress.md). Each guide describes the prerequisites and checkpoint commands. Do not rerun training for an installed checkpoint. With the reviewed photos and weights present, run from the root in the activated environment.
 
 ```powershell
+$env:Path = "C:\src\flutter\flutter\bin;$env:Path"
+.\.venv\Scripts\Activate.ps1
+python -m unittest discover -s tests
 python -m ml.verify_api
 python -m ml.flutter_check
 C:\Android\Sdk\platform-tools\adb.exe devices -l
