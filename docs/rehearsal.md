@@ -1,0 +1,125 @@
+# Krishi AI · Demonstration and viva
+
+Open [the slides](presentation.html) in a browser. Use the arrow keys to move, Home or End to jump, and Print for a landscape PDF. Use [the diagrams](diagrams.md) for questions about the system. The slide viewer works offline. The scanning app requires its backend.
+
+## Before the timer starts
+
+- From the project root, start the private API with `start.bat`. Confirm that `/health` reports rice, maize and soybean. Check `/models` for their versions and for wheat availability.
+- Follow the [USB guide](demo.md) and open `http://127.0.0.1:8000/health` in the phone browser. Give the app permissions only as needed.
+- Prepare the [attributed sample gallery](demo-samples.md). Have its `index.csv` available. Keep the same viewing order even if the app differs from the saved results.
+- Keep the API and database private. Avoid showing personal photos or sharing reports with other people during the demonstration.
+- If a phone is unavailable, use the deck, diagrams and recorded replay table. Say explicitly that the audience is seeing a recorded evaluation. Do not describe this as a live Android scan.
+
+## Five-minute script
+
+### 0:00–0:30 · A farmer's question
+
+*Show the cover and problem slide.*
+
+“A farmer may notice missing leaf tissue long after an insect has left. A camera cannot locate an insect that is absent. Could we still help the farmer decide what to inspect next? Krishi AI uses a picture of plant damage and the crop selected by the user to suggest one possible cause. It can also decline to make a suggestion.”
+
+### 0:30–1:00 · Trace the request
+
+*Show the architecture slide, then open the dashboard.*
+
+“The phone captures the photo. A FastAPI server on this laptop checks the upload and runs a trained crop model on the CPU. The app renders the result in one of six languages. I will use our reviewed gallery so we can compare the live response with the saved test record. The samples were excluded from fitting and threshold calibration, but we have evaluated them before.”
+
+### 1:00–1:45 · Scan a maize leaf
+
+*Choose maize and open `maize-fall_armyworm-1.jpg`. Read the actual result. Open Grad-CAM only if offered.*
+
+“Look at the missing leaf tissue. The reference label is chewing damage. On the saved replay the model accepted that pattern. The app maps chewing in this crop to possible fall armyworm because of the training source. Other insects can make similar holes. The displayed score measures the model's preference among its labels. The colored overlay indicates regions that contributed to the model response. It cannot measure infestation or establish the cause.”
+
+### 1:45–2:30 · Compare a rice symptom and a control
+
+*Scan `rice-dead_heart-1.jpg`, then `rice-blight-1.jpg`, both under rice. If pressed for time, show the second result in the sample index.*
+
+“A withered central shoot is one of our rice symptom categories. It may warrant inspection for a stem borer. A diseased leaf can also look damaged. The second reference image is a blight control. The intended output is a broad non-insect category, without an insect alert. The farmer should inspect nearby plants and seek local expert advice before choosing a treatment.”
+
+### 2:30–3:20 · Show why a result can be uncertain
+
+*Scan `soybean-chewing-1.jpg` and `soybean-chewing-2.jpg` under soybean. Show both outcomes.*
+
+“Both reference labels describe chewing. In our recorded replay, the first photo received a possible caterpillar or semilooper suggestion and the second was uncertain. A scan has to resemble the training examples and clear a score threshold. A rejected image may still contain damage. Retake it in daylight or ask an expert. If the phone produces a different outcome today, we will record that difference. Recompression can change borderline scores.”
+
+### 3:20–4:00 · Follow the scan ID
+
+*Reopen a completed scan from history. Demonstrate one of read-aloud, saving or the share sheet. Cancel sharing before sending. Point out the language selector.*
+
+“SQLite keeps the scan ID and metadata, so we can revisit the same result. The phone can read a localized report aloud or save a text copy. These actions depend on Android services. Weather and nearby supplier search also depend on connectivity and location permission. Map results do not verify stock or licensing.”
+
+### 4:00–4:30 · Distinguish unavailable from uncertain
+
+*Choose wheat and use `blank.jpg` as a technical input. Return to the evaluation slides.*
+
+“Wheat is selectable but has no approved model. The server checks model availability before trying to classify this image. A valid upload can therefore return unsupported. We found unresolved host and labeling problems in the candidate data. We kept wheat visible and did not train on those examples.”
+
+### 4:30–5:00 · Close with evidence
+
+*Show the damage evaluation and conclusion.*
+
+“Across 117 reviewed test photographs, the API returned 99 accepted matches and 18 uncertain results. On 47 damage examples with no obvious insect at the reviewed resolution, 40 yielded a correct alert. No accepted pest alert appeared on the 70 controls. These results support a limited demonstration. The next step is an independent evaluation on new farms with mixed symptoms and verified causes.”
+
+## Technical viva
+
+### Problem and data
+
+1. **What distinguishes this project from an insect detector?** It predicts visible plant symptoms even when no insect is an obvious subject. A crop-specific mapping then suggests a plausible pest group.
+2. **Who determines the crop?** The user selects it. Choosing the wrong crop can invalidate the result because the system does not independently verify crop identity.
+3. **Why avoid a species diagnosis?** Different insects and physical injuries can produce similar symptoms. The classifier learns source labels and may also rely on background cues.
+4. **Which models are available?** Rice uses MobileNetV3 Small. Maize and soybean use EfficientNet-B0. The local registry reports wheat as unsupported.
+5. **What are the positive classes?** Rice has dead heart and white head. Maize and soybean each have chewing. The same shape can map to a different possible cause for each crop.
+6. **What are the controls?** Each deployed panel includes healthy examples and non-insect injury or disease examples. They let the evaluation count pest alerts on negatives.
+7. **Where did the photos come from?** Rice uses Khan and Assaduzzaman plus RiceLeafBD, maize uses Faruk Ahmed's MLD, and soybean uses MH-SoyaHealthVision via the AgML leaf mirror. The [gallery credits](demo-samples.md) link the reviewed CC BY 4.0 sources.
+8. **Why verify hashes?** SHA-256 detects changed or repeated files. Identical decoded pixels can still occur in different files, so pixel comparisons and perceptual review also matter.
+9. **How were splits created?** The pilots use grouped ranges of filenames or source indices with separation gaps. The manifests record the split and group for each retained photo.
+10. **Can these splits prove field independence?** No. Without reliable farm, plant and capture-session IDs, related photos may span different index ranges.
+11. **Why is wheat missing?** Candidate records included mixed hosts and direct insect subjects. Other sources lacked verified damage causes, image reuse rights or adequate grouping. See [wheat review](wheat-review.md).
+12. **Why keep tomato separate?** The reviewed archives showed cross-label pixel matches and incomplete capture-group information. Tomato has no approved substitution or deployment.
+
+### Model design
+
+13. **What is transfer learning here?** ImageNet-pretrained feature layers remain frozen while a classifier learns the crop-specific labels from cached embeddings.
+14. **How is an image prepared?** The server corrects orientation, converts to RGB and stores a JPEG bounded by 1600 pixels. The model input is resized to 224 × 224 and normalized with ImageNet channel statistics.
+15. **Why use augmentation?** A flipped or color-jittered training view adds variation. It does not create another independent plant. Validation and test examples stay outside augmentation for training.
+16. **Which optimizer and loss are used?** AdamW fits the classifier with class-weighted cross-entropy. Inverse training counts give rarer classes greater relative weight.
+17. **Why EfficientNet-B0 on maize?** It matched 29/30 validation labels with macro F1 0.9645. MobileNetV3 Small matched 28/30 with macro F1 0.9312. The gap exceeded the 0.02 selection tolerance.
+18. **Which model was faster?** MobileNetV3 Small measured 42.44 ms median versus 104.91 ms for EfficientNet-B0 on the warm maize forward benchmark. These measurements exclude network, preprocessing and Grad-CAM.
+19. **Did the two architectures compete on every crop?** No. The direct comparison applies to the three-class maize validation panel. Different soybean test panels make a direct comparison there misleading.
+20. **What is an embedding?** The model pools feature maps into a vector describing the image. The classifier uses that vector, and the rejection check compares it to learned class centers.
+21. **How does similarity rejection work?** The server computes the maximum cosine similarity between the normalized embedding and training centroids. The maximum must meet a crop-specific validation cutoff.
+22. **Is passing similarity enough?** No. The highest softmax score must also reach 0.70. Even a high score cannot guarantee correct identification.
+23. **How are poor photographs handled?** With an installed model, a side shorter than 64 pixels or grayscale standard deviation below 4 causes early abstention. Those heuristics cannot detect every unusable photograph.
+24. **Why calibrate soybean?** The original EfficientNet scores accepted only one of 19 damage examples. Validation selected a temperature of 0.5, after which 13 of those 19 passed correctly.
+25. **What changes under temperature scaling?** Dividing all logits by a positive temperature preserves their order. A temperature below one sharpens softmax probabilities. The saved head incorporates this scaling.
+26. **Is the soybean gain independently verified?** No. Temperature selection used validation examples, but the evaluation reused the panel that exposed low coverage. The finding needs a fresh test.
+27. **How does Grad-CAM work here?** The gradient of the selected logit with respect to final feature maps gives channel weights after spatial averaging. The weighted maps are summed, rectified, normalized and blended onto the photo.
+28. **What can Grad-CAM establish?** It helps a reviewer inspect regions influencing the decision. It cannot localize an absent insect, measure the affected area or establish causation.
+
+### Evaluation
+
+29. **How is raw accuracy defined?** It is the number of matching top labels divided by the total before rejection. Rice matched 33/34, maize 40/40 and soybean 41/43.
+30. **What is macro F1?** Compute each class's harmonic mean of precision and recall, then average across classes with equal weight. This makes small classes visible in the aggregate.
+31. **What is coverage?** The fraction receiving an accepted decision. Across the HTTP replay it was 99/117, approximately 84.6%. Eighteen cases were deferred.
+32. **Why avoid claiming 100% field accuracy?** The accepted subset excluded uncertain cases and came from small screened collections. All 99 accepted labels matched these records, but the performance of new field photographs is unknown.
+33. **What was damage-only performance?** Correct accepted alerts were 13/14 rice, 14/14 maize and 13/19 soybean, totaling 40/47. The denominator includes abstentions.
+34. **How was insect absence reviewed?** Maize used full images, rice used thumbnails and soybean used 224 × 224 model views. No obvious insect subject was seen at those resolutions. Tiny organisms cannot be excluded.
+35. **Why report negative controls separately?** The positive-only subset cannot measure false alarms. The 70 healthy and disease controls generated zero accepted pest alerts in the replay. The sample is too small to establish a zero field error rate.
+36. **How were demonstration photos chosen?** The exporter orders eligible test rows by original digest within each source folder and selects the first two. It checks training and validation exclusions and preserves all outcomes, including abstentions.
+37. **Does the gallery add 26 independent test images?** No. Its photographs are derived from existing test rows. The two flat-gray technical checks are separate from crop evaluation.
+
+### Application and deployment
+
+38. **What does the scan endpoint receive?** A multipart POST to `/scan/` with the photo, crop and language. The response includes a scan ID, status and applicable inference fields.
+39. **What happens to invalid uploads?** The server checks supported crop and language, upload size and decoded image. It accepts JPEG, PNG and WebP within 10 MiB and 20 million pixels. Invalid requests do not create a successful report.
+40. **What distinguishes uncertain from unsupported?** Uncertain means the installed model or photo checks did not support a decision. Unsupported means there is no loaded model for that known crop. An unknown crop string yields an input error.
+41. **How does the app retrieve the overlay?** It uses `GET /history/{id}/explanation`. The server returns the saved file if available or an HTTP 404 if absent.
+42. **Can it run without internet?** Core scans can use a local USB connection with installed weights and a running backend. Weather and maps need network access. Android speech availability depends on installed services.
+43. **Why use USB reverse forwarding?** It forwards the phone's local port 8000 to the laptop's local port 8000 while keeping the demonstration API bound to loopback.
+44. **Is the API safe for public hosting?** It lacks user authentication and history isolation. Keep it private. A public design needs access controls, resource limits, transport security and a retention policy.
+45. **What is stored after a scan?** SQLite holds metadata and a path to the photo. Images and overlays live separately on disk. Removing a history row alone leaves the files.
+46. **How does localization work?** Generated Flutter resources map backend symptoms and possible pest names into English, Kannada, Hindi, Telugu, Tamil and Malayalam. Speech commands match localized menu labels.
+47. **How is supplier search handled?** Overpass queries mapped farm suppliers within 15 km. Google Maps can open directions or a separate search. Users must independently check licensing and stock.
+48. **What did the automated mobile tests verify?** Real HTTP scans exercised localized reports and history. Injected image selection and simulated platform calls checked speech, saving, sharing and map requests. Hardware behavior requires a connected device.
+49. **What should change before a wider field trial?** Collect new field-separated images, verify competing causes and ambiguous cases, assess calibration and coverage per crop, and test multiple phones under unreliable connectivity.
+50. **What is the most defensible conclusion?** The prototype can suggest a possible insect group from selected damage patterns and defer uncertain examples. It supports further field evaluation and expert review.
