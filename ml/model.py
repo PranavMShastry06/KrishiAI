@@ -16,6 +16,10 @@ def network(name, size, pretrained=False):
 def tensor(path, train=False):
     with Image.open(path) as image:
         image = ImageOps.exif_transpose(image).convert("RGB")
+    return image_tensor(image, train)
+
+
+def image_tensor(image, train=False):
     ops = [T.Resize((224,224))]
     if train:
         ops += [T.RandomHorizontalFlip(), T.ColorJitter(.15,.15)]
@@ -24,11 +28,12 @@ def tensor(path, train=False):
 
 def explain(model, x, pooled=False):
     features = model.features(x).detach().requires_grad_()
-    logits = model.classifier(model.avgpool(features).flatten(1))
+    embedding = model.avgpool(features).flatten(1)
+    logits = model.classifier(embedding)
     score, index = logits.softmax(1)[0].max(0)
     grad, = torch.autograd.grad(logits[0,index], features)
     heat = (features * grad.mean((2,3), keepdim=True)).sum(1).relu()[0]
     result = index.item(), score.item(), (heat / heat.max().clamp_min(1e-8)).detach()
     if pooled:
-        return (*result, model.avgpool(features.detach()).flatten(1))
+        return (*result, embedding.detach())
     return result
