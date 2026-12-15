@@ -40,5 +40,6 @@
   "borer": "तना छेदक",
   "deadHeart": "सूखा मध्य अंकुर",
   "whiteHead": "सफेद बाली",
-  "caterpillar": "इल्ली या सेमीलूपर"
+  "caterpillar": "इल्ली या सेमीलूपर",
+  "invalidPhoto": "फ़ोटो नहीं पढ़ सके। 10 MB से छोटी JPEG, PNG या WebP फ़ोटो चुनें।"
 }

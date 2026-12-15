@@ -55,6 +55,7 @@ class _KrishiState extends State<Krishi> {
   final messenger = GlobalKey<ScaffoldMessengerState>();
   String crop = 'rice', back = 'home';
   bool busy = false;
+  String? activity;
   Map report = {};
   List records = [], shops = [];
   String forecast = '';
@@ -79,8 +80,9 @@ class _KrishiState extends State<Krishi> {
   });
   void fail() =>
       messenger.currentState?.showSnackBar(SnackBar(content: Text(t.failed)));
-  Future<void> run(Future<void> Function() task) async {
+  Future<void> run(Future<void> Function() task, {String? label}) async {
     if (busy) return;
+    activity = label;
     setState(() => busy = true);
     try {
       await task();
@@ -119,9 +121,16 @@ class _KrishiState extends State<Krishi> {
       'language': languages[names.keys.toList().indexOf(code)],
     });
     req.files.add(await http.MultipartFile.fromPath('image', image.path));
+    req.followRedirects = false;
     final response = await req.send().timeout(const Duration(seconds: 60));
     if (response.statusCode != 200) {
       await response.stream.drain<void>().timeout(const Duration(seconds: 20));
+      if ([400, 413, 422].contains(response.statusCode)) {
+        messenger.currentState?.showSnackBar(
+          SnackBar(content: Text(t.invalidPhoto)),
+        );
+        return;
+      }
       throw Exception();
     }
     report = jsonDecode(
@@ -135,7 +144,7 @@ class _KrishiState extends State<Krishi> {
   Future<void> history() => run(() async {
     records = await getJson(Uri.parse('$base/history/'));
     go('history');
-  });
+  }, label: t.history);
   Future<void> nearby(bool weather) => run(() async {
     var perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
@@ -190,7 +199,7 @@ class _KrishiState extends State<Krishi> {
       }
       go('shops');
     }
-  });
+  }, label: weather ? t.weather : t.shops);
   String get summary {
     final d = report['damage_type'];
     final label = switch (d) {
@@ -223,7 +232,7 @@ class _KrishiState extends State<Krishi> {
 
   Future<void> speak(String text) => run(() async {
     if (await audio.setLanguage('$code-IN') != 1) throw Exception();
-    await audio.speak(text);
+    if (await audio.speak(text) != 1) throw Exception();
   });
   Widget row(IconData icon, String title, VoidCallback action) => ListTile(
     contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -367,9 +376,11 @@ class _KrishiState extends State<Krishi> {
           row(
             Icons.share_outlined,
             t.share,
-            () => SharePlus.instance.share(
-              ShareParams(text: 'Krishi AI\n$summary'),
-            ),
+            () => run(() async {
+              await SharePlus.instance.share(
+                ShareParams(text: 'Krishi AI\n$summary'),
+              );
+            }, label: t.share),
           ),
         ];
       case 'cam':
@@ -429,7 +440,7 @@ class _KrishiState extends State<Krishi> {
           row(
             Icons.open_in_new,
             'Open-Meteo · CC BY 4.0',
-            () => launchUrl(Uri.parse('https://open-meteo.com/')),
+            () => openMap(Uri.parse('https://open-meteo.com/')),
           ),
         ];
       case 'shops':
@@ -529,11 +540,14 @@ class _KrishiState extends State<Krishi> {
             ),
             body: SafeArea(
               child: ListView(
+                key: ValueKey((page, busy)),
                 padding: const EdgeInsets.all(22),
                 children: busy
                     ? [
                         const LinearProgressIndicator(),
-                        heading(page == 'capture' ? t.analysis : '…'),
+                        heading(
+                          activity ?? (page == 'capture' ? t.analysis : '…'),
+                        ),
                       ]
                     : body(),
               ),

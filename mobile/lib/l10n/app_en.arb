@@ -40,5 +40,6 @@
   "borer": "Stem borer",
   "deadHeart": "Withered central shoot",
   "whiteHead": "White earhead",
-  "caterpillar": "Caterpillar or semilooper"
+  "caterpillar": "Caterpillar or semilooper",
+  "invalidPhoto": "Cannot read this photo. Choose a JPEG, PNG or WebP under 10 MB."
 }
