@@ -5,3 +5,13 @@ Recovered the completed eight-epoch EfficientNet-B0 run in `artifacts/soybean-eb
 Restore the exact pinned subset with `python -m ml.restore_soy` in .venv. Only for reproducing the wider review, run `python -m ml.soy_fresh`, `python -m ml.review_panel fresh` and `python -m ml.pin_fresh` with the original soybean panel on disk. For a clean training environment use `python -m ml.secondary soybean --fresh`.
 
 The unscaled checkpoint matched 41/43 labels including 17/19 reviewed damage cases. Only one damage case and 13 controls passed both confidence and similarity filters. The candidate failed the deployment coverage gate. See [test report](metrics/soy_fresh_test.json). Next evaluate bounded validation temperature scaling without changing either threshold.
+
+## Validation calibration after bab3c4e
+
+Use `python -m ml.secondary soybean --fresh --calibrate` to load the original local checkpoint and select a scalar temperature by minimum validation negative log likelihood. The seven candidate temperatures span 0.5 through 2 to limit sharpening on a small, perfectly classified validation panel. Scaling the final linear layer preserves the top label and requires no inference API change. The confidence threshold stays at 0.70 and minimum cosine similarity at 0.64421 (rounded).
+
+Validation selected the lower bound 0.5, reducing validation loss from 0.498 to 0.276. On the same 43 examples used to diagnose low coverage, test loss fell from 0.454 to 0.223. The [offline result](metrics/soy_calibrated_test.json) includes 33 correct accepted cases and 10 abstentions. Of 19 reviewed chewing cases, 13 were accepted correctly. No accepted pest alerts on the 24 controls. The non-insect test controls cover rust only. This retrospective test is exploratory. It does not establish calibrated field probabilities, robustness to other diseases, or species identification.
+
+Install once with `python -m ml.secondary soybean --fresh --calibrate --deploy`. This checks deployment gates, validates the checkpoint hash and refuses to overwrite an existing deployment. Restart FastAPI to refresh models. Next obtain an independent field-separated panel with chewing, healthy and diverse non-insect injury examples, recording insect visibility and provenance.
+
+Verified all 19 test chewing photos at 224 by 224. They show leaf tissue loss with no obvious insect subject at model resolution. Tiny organisms cannot be ruled out. The model may also respond to yellowing, framing and background. Nine Python tests passed including the approved-manifest and scaling regression checks. Local deployment SHA-256 matched the calibrated report.
