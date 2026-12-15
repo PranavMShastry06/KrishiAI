@@ -56,7 +56,7 @@ def verify():
     import json
     import statistics
     from collections import Counter
-    from PIL import Image
+    from PIL import Image, ImageOps
     import requests
     from ml.pilot import reviewed
 
@@ -95,6 +95,17 @@ def verify():
                 if row["split"] != "test":
                     continue
                 data = Path(row["path"]).read_bytes()
+                # Approximate the Android picker's 1600 px, quality 92 upload.
+                # Some originals exceed the API's 20 MP limit.
+                with Image.open(io.BytesIO(data)) as source:
+                    if max(source.size) > 1600:
+                        source.draft("RGB", (1600, 1600))
+                        photo = ImageOps.exif_transpose(source)
+                        photo.thumbnail((1600, 1600))
+                        buf = io.BytesIO()
+                        photo.convert("RGB").save(buf, "JPEG", quality=92)
+                        data = buf.getvalue()
+                        stats["resized"] += 1
                 start = time.perf_counter()
                 result = upload(data, crop)
                 times.append((time.perf_counter()-start)*1000)

@@ -5,7 +5,8 @@
     "cam": 31,
     "true_alert": 13,
     "uncertain": 3,
-    "median_http_ms": 228.68,
+    "resized": 4,
+    "median_http_ms": 375.93,
     "tested": 34,
     "version": "9b2bb3273ed9"
   },
@@ -15,8 +16,19 @@
     "true_alert": 14,
     "cam": 35,
     "uncertain": 5,
-    "median_http_ms": 283.9,
+    "median_http_ms": 234.03,
     "tested": 40,
     "version": "704b02195ffc"
+  },
+  "soybean": {
+    "resized": 43,
+    "uncertain": 10,
+    "completed": 33,
+    "correct": 33,
+    "true_alert": 13,
+    "cam": 33,
+    "median_http_ms": 684.68,
+    "tested": 43,
+    "version": "eb38ffc51483-temperature-v1"
   }
 }
