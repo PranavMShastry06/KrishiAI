@@ -1,0 +1,76 @@
+{
+  "dead_heart": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 6.0
+  },
+  "healthy": {
+    "precision": 1.0,
+    "recall": 0.7857142857142857,
+    "f1-score": 0.88,
+    "support": 14.0
+  },
+  "non_insect": {
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1-score": 0.9523809523809523,
+    "support": 10.0
+  },
+  "white_head": {
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1-score": 0.8888888888888888,
+    "support": 8.0
+  },
+  "accuracy": 0.9210526315789473,
+  "macro avg": {
+    "precision": 0.9272727272727272,
+    "recall": 0.9464285714285714,
+    "f1-score": 0.9303174603174603,
+    "support": 38.0
+  },
+  "weighted avg": {
+    "precision": 0.9339712918660288,
+    "recall": 0.9210526315789473,
+    "f1-score": 0.9198663324979116,
+    "support": 38.0
+  },
+  "matrix": [
+    [
+      6,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      11,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "order": [
+    "dead_heart",
+    "healthy",
+    "non_insect",
+    "white_head"
+  ],
+  "epoch": 5,
+  "epochs_run": 11,
+  "bytes": 6230942,
+  "median_ms": 44.9,
+  "min_similarity": 0.6902245283126831
+}

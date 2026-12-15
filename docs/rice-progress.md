@@ -21,3 +21,11 @@ python -m ml.verify_rice
 ```
 
 On recovery from 8916a3d, the offline verification command checked both archive hashes and byte-matched all 167 selected files to original ZIP members. Minimum pairwise difference hash distance was 12 bits. Group isolation passed. All 14 test symptom thumbnails were rechecked without obvious insect subjects. Thumbnail review cannot rule out tiny insects.
+
+## Recovered model and direct CPU replay
+
+Panel commit 56a6f9c. The completed MobileNetV3 Small run lives in ignored `artifacts/rice-9b2bb3273ed9`. For a new installation only, run `python -m ml.secondary rice` after verification to train or resume. Inspect the validation and test reports before `python -m ml.secondary rice --deploy`. Restart the API to load the local deployment. The recovered `artifacts/rice.pt` matched the [test report](metrics/rice_mobile_test.json) SHA-256. No retraining was needed.
+
+The frozen backbone used 95 training images plus one augmented view each. Best epoch 5 of 11 reached [validation](metrics/rice_mobile_validation.json) macro F1 0.9303 on 38 photos. Recomputing from all 34 held-out originals without cached features reproduced the matrix and 33 correct labels before rejection, macro F1 0.9721. One healthy photo scored highest for white head but was rejected.
+
+With minimum softmax 0.70 and minimum similarity 0.6902245, 31 of 34 were accepted, all correct. Accepted counts were 6/6 dead heart, 7/8 white head, 8/10 healthy and 10/10 disease controls. Thus 13/14 screened damage photos yielded correct alerts, with no accepted false alerts on these 20 controls. Softmax is uncalibrated. Next evaluate independent photos with verified field identities and hard negatives, particularly naturally pale panicles.

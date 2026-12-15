@@ -1,0 +1,77 @@
+{
+  "dead_heart": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 6.0
+  },
+  "healthy": {
+    "precision": 1.0,
+    "recall": 0.9,
+    "f1-score": 0.9473684210526315,
+    "support": 10.0
+  },
+  "non_insect": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 10.0
+  },
+  "white_head": {
+    "precision": 0.8888888888888888,
+    "recall": 1.0,
+    "f1-score": 0.9411764705882353,
+    "support": 8.0
+  },
+  "accuracy": 0.9705882352941176,
+  "macro avg": {
+    "precision": 0.9722222222222222,
+    "recall": 0.975,
+    "f1-score": 0.9721362229102166,
+    "support": 34.0
+  },
+  "weighted avg": {
+    "precision": 0.9738562091503269,
+    "recall": 0.9705882352941176,
+    "f1-score": 0.9706792933891824,
+    "support": 34.0
+  },
+  "matrix": [
+    [
+      6,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      8
+    ]
+  ],
+  "order": [
+    "dead_heart",
+    "healthy",
+    "non_insect",
+    "white_head"
+  ],
+  "accepted": 31,
+  "correct_accepted": 31,
+  "damage_only": 14,
+  "accepted_damage_correct": 13,
+  "false_alerts": 0,
+  "checkpoint": "ea44f1d909e2130d075e4f90c23ef758a8d7f48f587405753fa62be035e4aa39"
+}
