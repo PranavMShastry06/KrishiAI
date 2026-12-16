@@ -42,3 +42,7 @@ Sampling every 25th sorted path from index zero, only 77 of 383 images had a non
 ## Deployment follow-up
 
 A targeted search for cereal leaf beetle feeding injury again found [GranoScan](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1298791/full). The image examples in the paper do not resolve the missing original damage collection and reuse rights. Two additional resources address different labels. [Wheat Fungi Diseases](https://wfd.sysbio.ru/) describes healthy and fungal classes, potentially useful as controls after licence and grouping review. [Wheat Coccinellid](https://huggingface.co/datasets/Project-AgML/Wheat_Coccinellid_detection) labels visible ladybugs. Neither establishes insect feeding damage with verified cause. No new training or crop change. The next useful evidence would be permissioned original injury photos with plant or session IDs and matched controls.
+
+## December 16 delivery review
+
+The final search found no downloadable GranoScan beetle injury panel with verified reuse rights. [EasyAphid](https://www.sciencedirect.com/science/article/abs/pii/S0168169926003613) concerns visible aphid counts. Neither established reusable pest-absent wheat injury originals with verified causal labels, controls and group provenance. Keep wheat unavailable. Tomato leaf miner remains a proposal pending approval and the quality checks above.

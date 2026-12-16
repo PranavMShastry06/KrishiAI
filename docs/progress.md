@@ -64,3 +64,6 @@ December 14. Direct Android CLI installation placed NDK 28.2.13676358 under the 
 
 ## December 16 | Demo launcher
 All 16 Python tests passed including launcher and Wi-Fi controls. ml.check_launcher confirmed occupied-port protection, healthy CPU loads for maize, rice and soybean, unavailable wheat and clean shutdown. ADB listed no device.
+
+## December 16 | Wheat gate
+Reviewed GranoScan and EasyAphid against the injury, rights and grouping requirements. Neither cleared the gate. The launcher check confirmed wheat unavailable. Preserved all four selectors.
