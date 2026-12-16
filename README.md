@@ -13,6 +13,14 @@ These are offline results on screened panels. Index groups cannot guarantee inde
 
 ## Run the local demonstration
 
+On the prepared Windows laptop, connect an authorized Android phone by USB and double-click [start.bat](start.bat). Keep its window open. Run [stop.bat](stop.bat) when finished. [setup.bat](setup.bat) installs pinned Python dependencies on another Windows PC. Checkpoints must be restored separately. See [setup and USB instructions](docs/demo.md).
+
+- [Offline slide deck](docs/presentation.html) and [Mermaid diagrams](docs/diagrams.md)
+- [Five-minute walkthrough and 50 viva answers](docs/rehearsal.md)
+- [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
+
+The locally assembled submission opens at `artifacts/release/KrishiAI/START-HERE.txt`. Generated files stay outside Git.
+
 From the repository root with the existing Windows environment and verified local checkpoints, run
 
 ```powershell
