@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="KrishiLaunchBase" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/krishi_forest</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/krishi_mark</item>
+        <item name="android:windowBackground">@color/krishi_forest</item>
+    </style>
+</resources>

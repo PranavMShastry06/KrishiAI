@@ -67,3 +67,6 @@ All 16 Python tests passed including launcher and Wi-Fi controls. ml.check_launc
 
 ## December 16 | Wheat gate
 Reviewed GranoScan and EasyAphid against the injury, rights and grouping requirements. Neither cleared the gate. The launcher check confirmed wheat unavailable. Preserved all four selectors.
+
+## December 16 | Android branding
+Renamed the unresolved launch_background to krishi_splash and linked the versioned themes. Flutter debug build succeeded despite a Kotlin daemon warning. Verified APK v2 signature, CRC, branded drawable and both launcher variants with Android SDK tools and ZIP inspection. API 24 through target 36, version 0.1.0+1. Rendering awaits hardware.
