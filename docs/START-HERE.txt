@@ -1,0 +1,44 @@
+KRISHI AI | Windows and Android demonstration
+
+Open docs/presentation.html in a web browser or read docs/presentation.pdf.
+Read docs/rehearsal.md for the five-minute walkthrough and 50 viva answers.
+Open docs/diagrams.html for the four diagrams or docs/diagrams.md for source.
+Read docs/submission.md for methodology, evidence and limitations.
+See docs/verification.md and docs/metrics/ for test results.
+See models.txt for the verified private checkpoint fingerprints.
+The sample gallery is in samples/images. Keep samples/index.csv with it.
+
+ON THE PREPARED LAPTOP
+1. Connect the phone by USB and authorize debugging. Keep only one device connected.
+2. In the original KrishiAI project directory double-click start.bat.
+3. Wait for Health verified and the three experimental model names.
+4. Install android/KrishiAI-debug.apk using the instructions below.
+5. Copy samples/images to the phone's Pictures folder. Open Krishi AI.
+6. Check the app's server setting is http://127.0.0.1:8000.
+7. Run stop.bat from the same project directory after the demonstration.
+
+ON A NEW WINDOWS PC
+Install 64-bit Python 3.11 and Android SDK Platform-Tools. Extract the files to
+a writable directory. Run setup.bat with internet access. This distribution
+contains runtime code and excludes private weights, uploads and databases.
+Restore the three authorized local checkpoint files from the prepared laptop
+to artifacts/ next to start.bat. Compare their SHA256 values with models.txt.
+Do not load checkpoints from unknown sources. Run start.bat from this folder.
+Without checkpoints this copy cannot perform scans. Training and rebuilding
+the APK require the full source repository and the documented datasets.
+
+ANDROID
+Enable Developer options and USB debugging, then accept the computer prompt.
+With adb on PATH, open PowerShell in THIS directory and run
+  adb devices -l
+  adb reverse tcp:8000 tcp:8000
+  adb install -r android\KrishiAI-debug.apk
+Use the reverse command when automatic setup was skipped or USB reconnected.
+Verify http://127.0.0.1:8000/health in the phone browser. For optional Wi-Fi see docs/demo.md.
+If Android reports a signing conflict, preserve the existing installation and
+use a separate test device or the original signing key. Do not clear user data.
+
+This debug APK uses the private laptop API. History is shared and unauthenticated.
+Keep it off public networks. Use non-sensitive samples. Weather and
+maps need internet access. Supplier licensing is unverified. Wheat is unavailable.
+The three experimental classifiers cannot confirm pests or prescribe treatment.

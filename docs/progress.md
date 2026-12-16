@@ -73,3 +73,6 @@ Renamed the unresolved launch_background to krishi_splash and linked the version
 
 ## December 16 | Flutter over laptop Wi-Fi address
 All 11 live Flutter cases passed via 192.168.31.239 on an isolated port with actual CPU models. Six locales, rice and soybean positives, wheat unsupported, blank uncertain and invalid upload rejection. Host-only execution with injected picker. Restricted peer and spoofed forwarding tests passed. No external device connected.
+
+## December 16 | Demo delivery
+Flutter analysis clean and 14 additional widget tests passed. Open-Meteo returned three days and Overpass repeatedly returned 502. ADB still empty. Preflight verified 85 checksums, one APK, all sample hashes, four offline diagrams, replay counts, PDF and private weight fingerprints. Temporary packaged runtime loaded three local checkpoints, accepted a real maize sample and recovered its SQLite record across process restart. See verification.md for evidence, offline procedure and limits. Release under artifacts/release/KrishiAI. Tag v0.1.0-demo.2.
