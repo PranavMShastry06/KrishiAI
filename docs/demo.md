@@ -59,3 +59,11 @@ C:\Android\Sdk\platform-tools\adb.exe devices -l
 ```
 
 The Flutter test injects a real file instead of opening the Android picker. For physical testing enable developer options and USB debugging, connect a data cable and accept the computer fingerprint. Confirm the device status is device before running the reverse and install commands above. Repeat reverse after reconnecting. Keep the backend running. On the phone open http://127.0.0.1:8000/health in a browser first. Confirm loaded_crops before scanning. Check an offline scan with the cable disconnected, then reconnect and repeat the reverse command. Test a camera capture and gallery image, speech input and readout, location denied and allowed, weather, shop search and directions. Do not infer a licence from a map entry.
+
+## Optional trusted Wi-Fi demonstration
+
+Prefer USB. Only if the laptop still has 192.168.31.239 and the phone is on the same private Wi-Fi, stop the regular launcher and run the following from the original project. Replace PHONE_IPV4 with the phone's 192.168.31.x address from Wi-Fi settings.
+
+    .\.venv\Scripts\python.exe -m demo_wifi PHONE_IPV4
+
+Check http://192.168.31.239:8000/health in the phone browser and enter http://192.168.31.239:8000 in the app. If blocked, return to USB. Do not disable the firewall. The server permits the laptop and that phone IP only. Traffic is unencrypted and history is shared. Use only public samples. Stop with Ctrl+C and restore http://127.0.0.1:8000. The regular launcher remains loopback only.

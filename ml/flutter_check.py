@@ -1,4 +1,5 @@
 """Exercise real API and Flutter transport with local demo fixtures."""
+import argparse
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,7 +16,11 @@ def main():
     photo = Path("datasets/raw/maize/3myfctrgk3/Maize dataset/Fall_Armyworm/Fall_Armyworm_433.JPG")
     if not photo.is_file():
         raise FileNotFoundError(photo)
-    with instance() as url, TemporaryDirectory() as folder:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wifi", action="store_true")
+    args = parser.parse_args()
+    with instance(wifi=args.wifi) as url, TemporaryDirectory() as folder:
+        print("Testing", url, requests.get(url + "/health", timeout=15).json(), flush=True)
         root = Path(folder)
         Image.new("RGB", (256, 256)).save(root / "blank.jpg")
         (root / "invalid.jpg").write_bytes(b"invalid")

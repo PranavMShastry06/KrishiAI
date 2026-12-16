@@ -70,3 +70,6 @@ Reviewed GranoScan and EasyAphid against the injury, rights and grouping require
 
 ## December 16 | Android branding
 Renamed the unresolved launch_background to krishi_splash and linked the versioned themes. Flutter debug build succeeded despite a Kotlin daemon warning. Verified APK v2 signature, CRC, branded drawable and both launcher variants with Android SDK tools and ZIP inspection. API 24 through target 36, version 0.1.0+1. Rendering awaits hardware.
+
+## December 16 | Flutter over laptop Wi-Fi address
+All 11 live Flutter cases passed via 192.168.31.239 on an isolated port with actual CPU models. Six locales, rice and soybean positives, wheat unsupported, blank uncertain and invalid upload rejection. Host-only execution with injected picker. Restricted peer and spoofed forwarding tests passed. No external device connected.

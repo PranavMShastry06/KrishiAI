@@ -416,7 +416,11 @@ class _KrishiState extends State<Krishi> {
                 u.hasFragment ||
                 !(u.scheme == 'https' ||
                     (u.scheme == 'http' &&
-                        ['127.0.0.1', 'localhost'].contains(u.host)))) {
+                        [
+                          '127.0.0.1',
+                          'localhost',
+                          '192.168.31.239',
+                        ].contains(u.host)))) {
               fail();
               return;
             }

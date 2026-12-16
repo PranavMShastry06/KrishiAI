@@ -1,4 +1,4 @@
-﻿"""Serve a temporary, private integration instance for HTTP and Flutter tests."""
+"""Serve a temporary, private integration instance for HTTP and Flutter tests."""
 from contextlib import contextmanager
 from pathlib import Path
 import socket
@@ -19,7 +19,7 @@ from backend.app.services import image_service
 
 
 @contextmanager
-def instance(port=0):
+def instance(port=0, wifi=False):
     torch.set_num_threads(2)
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         root = Path(tmp)
@@ -34,8 +34,11 @@ def instance(port=0):
                 patch.object(image_service, "UPLOAD_DIR", root), \
                 patch.dict(main.app.dependency_overrides, {get_db: isolated}):
             Base.metadata.create_all(engine)
-            sock.bind(("127.0.0.1", port))
-            server = uvicorn.Server(uvicorn.Config(main.app, log_level="error"))
+            from demo_wifi import DemoAccess, HOST
+            host = HOST if wifi else "127.0.0.1"
+            endpoint = DemoAccess(main.app) if wifi else main.app
+            sock.bind((host, port))
+            server = uvicorn.Server(uvicorn.Config(endpoint, log_level="error", proxy_headers=False))
             worker = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
             worker.start()
             try:
@@ -45,7 +48,7 @@ def instance(port=0):
                     time.sleep(.05)
                 if not server.started:
                     raise RuntimeError("API startup failed")
-                yield "http://127.0.0.1:%s" % sock.getsockname()[1]
+                yield f"http://{host}:{sock.getsockname()[1]}"
             finally:
                 server.should_exit = True
                 worker.join(timeout=30)
