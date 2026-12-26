@@ -1,0 +1,91 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:krishi_ai/main.dart';
+import 'package:krishi_ai/service_map.dart';
+import 'package:krishi_ai/l10n/app_localizations.dart';
+
+void main() {
+  test(
+    'Weather codes distinguish clear, overcast, thunder and missing data',
+    () {
+      expect(weatherSymbol(0), '☀️');
+      expect(weatherSymbol(3), '☁️');
+      expect(weatherSymbol(95), '⛈️');
+      expect(weatherSymbol(null), isEmpty);
+    },
+  );
+
+  test(
+    'Speech commands tolerate punctuation and retain regional scripts',
+    () async {
+      expect(speechKey('Hey Krishi,   OPEN CAMERA!'), 'open camera');
+      for (final locale in AppLocalizations.supportedLocales) {
+        final t = await AppLocalizations.delegate.load(locale);
+        final actions = [
+          t.voiceScan,
+          t.voiceCamera,
+          t.voicePhoto,
+          t.voiceAnalyse,
+          t.voiceExplain,
+          t.voiceAdvice,
+          t.voiceWeather,
+          t.voiceShops,
+          t.voiceHistory,
+          t.voiceLanguage,
+          t.voiceBack,
+          t.voiceCrop,
+        ];
+        expect(actions.map(speechKey).toSet(), hasLength(actions.length));
+        for (final action in actions) {
+          expect(speechKey('$action।'), speechKey(action));
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'North-up service markers select the matching navigation destination',
+    (tester) async {
+      Map? chosen;
+      final points = [
+        {
+          'tags': {'name': 'A'},
+          'distance': 2500.0,
+          'bearing': 0.0,
+        },
+        {
+          'tags': {'name': 'B'},
+          'distance': 3000.0,
+          'bearing': 90.0,
+        },
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 320,
+              child: ServiceMap(
+                places: points,
+                radius: 5,
+                fallback: 'Service',
+                navigate: (row) => chosen = row,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final a = find.byKey(const ValueKey('place-0')),
+          b = find.byKey(const ValueKey('place-1'));
+      expect(tester.getCenter(a).dy, lessThan(tester.getCenter(b).dy));
+      expect(tester.getCenter(a).dx, lessThan(tester.getCenter(b).dx));
+      await tester.tap(b);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('B'));
+      expect(chosen, same(points.last));
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(find.text('A'), findsOneWidget);
+    },
+  );
+}

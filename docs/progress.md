@@ -130,3 +130,6 @@ Three delivery tests passed. Recomputed fixture manifest with altered model inve
 
 ## December 27 | test: measure soybean sensitivity to light and orientation on validation data after 24b36a7
 Ran all 14 verified validation images through the frozen ONNX model. Two decisions changed after brightening, no false alerts. No model change. Next verify the app bundle.
+
+## December 27 | feat: add interactive service map, voice phrases and crop inspection guidance after c657857
+All 20 widgets and Flutter analysis passed after scrolling the dashboard before service tests. Six language catalogs, original terrace header, local thumbnails, service bearings, weather symbols and localized voice aliases. Next verify native PDF preview.

@@ -125,6 +125,12 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
       await home(tester);
+      await tester.scrollUntilVisible(
+        find.text('Nearby farm shops').hitTestable(),
+        120,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Nearby farm shops').hitTestable(), findsOneWidget);
       final tile = tester.widget<ListTile>(
         find.widgetWithText(ListTile, 'Nearby farm shops'),
       );

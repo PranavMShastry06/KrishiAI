@@ -16,6 +16,39 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'l10n/app_localizations.dart';
+import 'service_map.dart';
+import 'field_header.dart';
+
+/// Ignore punctuation and optional spoken activation words after the mic is tapped.
+String speechKey(String words) => words
+    .toLowerCase()
+    .replaceAll(RegExp(r'[.,!?।]+'), ' ')
+    .trim()
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .replaceFirst(RegExp(r'^hey krishi '), '');
+
+String weatherSymbol(dynamic code) => switch (code) {
+  0 => '☀️',
+  1 || 2 => '🌤️',
+  3 => '☁️',
+  45 || 48 => '🌫️',
+  71 || 73 || 75 || 77 || 85 || 86 => '🌨️',
+  95 || 96 || 99 => '⛈️',
+  51 ||
+  53 ||
+  55 ||
+  56 ||
+  57 ||
+  61 ||
+  63 ||
+  65 ||
+  66 ||
+  67 ||
+  80 ||
+  81 ||
+  82 => '🌧️',
+  _ => '',
+};
 
 const names = {
   'en': 'English',
@@ -53,6 +86,10 @@ class _KrishiState extends State<Krishi> {
   late bool offline =
       widget.prefs.getBool('offline') ?? !widget.prefs.containsKey('server');
   XFile? pendingPhoto;
+  Uint8List? pdfBytes;
+  List<Uint8List> pdfPages = [];
+  String? recentServerPhoto;
+  String? get reportPhoto => offline ? report['photo'] : recentServerPhoto;
   Map? comparison;
   String? filter;
   bool listening = false;
@@ -98,9 +135,16 @@ class _KrishiState extends State<Krishi> {
   List<String> get labels => [t.rice, t.maize, t.wheat, t.soybean];
   String local(String key) =>
       crops.contains(key) ? labels[crops.indexOf(key)] : key;
-  void go(String next) => setState(() => page = next);
+  void go(String next) => setState(() {
+    if (next != 'pdf') {
+      pdfBytes = null;
+      pdfPages = [];
+    }
+    page = next;
+  });
   void previous() => go(switch (page) {
     'preview' => 'capture',
+    'map' => 'shops',
     'compare' || 'pdf' || 'remove' => 'report',
     'capture' => 'crop',
     'report' => back,
@@ -172,6 +216,8 @@ class _KrishiState extends State<Krishi> {
         const Duration(seconds: 20),
       ),
     );
+    recentServerPhoto = image.path;
+    report['created_at'] ??= DateTime.now().toIso8601String();
     back = 'home';
     go('report');
   });
@@ -253,21 +299,21 @@ class _KrishiState extends State<Krishi> {
           Uri.https('api.open-meteo.com', '/v1/forecast', {
             'latitude': lat,
             'longitude': lon,
-            'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
+            'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code',
             'timezone': 'auto',
-            'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum',
+            'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code',
             'forecast_days': '7',
           }),
         );
       }
       final c = data['current'];
       forecast =
-          "${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
+          "${weatherSymbol(c['weather_code'])}  ${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
       final daily = data['daily'];
       forecast += '\n\n${t.forecastTitle}';
       for (var i = 0; i < daily['time'].length; i++) {
         forecast +=
-            "\n${daily['time'][i]}\n${daily['temperature_2m_min'][i]}–${daily['temperature_2m_max'][i]} °C  ·  ${daily['precipitation_sum'][i]} mm";
+            "\n${weatherSymbol(daily['weather_code']?[i])}  ${daily['time'][i]}\n${daily['temperature_2m_min'][i]}–${daily['temperature_2m_max'][i]} °C  ·  ${daily['precipitation_sum'][i]} mm";
       }
       if (cached?.data != data) {
         weatherCache = (location: location, at: now, data: data);
@@ -310,7 +356,18 @@ class _KrishiState extends State<Krishi> {
               (point['lat'] as num).toDouble(),
               (point['lon'] as num).toDouble(),
             );
-            shops.add({...item as Map, 'distance': distance});
+            if (!distance.isFinite || distance > radius * 1000) continue;
+            final bearing = Geolocator.bearingBetween(
+              north,
+              east,
+              (point['lat'] as num).toDouble(),
+              (point['lon'] as num).toDouble(),
+            );
+            shops.add({
+              ...item as Map,
+              'distance': distance,
+              'bearing': bearing,
+            });
           }
           shops.sort(
             (a, b) => (a['distance'] as double).compareTo(b['distance']),
@@ -356,11 +413,16 @@ class _KrishiState extends State<Krishi> {
     if (report['status'] == 'unsupported') {
       return "${local(report['crop'])} · #${report['id'] ?? report['scan_id']}\n$result";
     }
-    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${d == 'healthy' ? t.monitor : t.advice}";
+    final inspection = switch (d) {
+      'chewing' => t.checkLeaves,
+      'dead_heart' || 'white_head' => t.checkShoot,
+      _ => '',
+    };
+    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${inspection.isEmpty ? '' : '$inspection\n'}${d == 'healthy' ? t.monitor : t.advice}";
   }
 
   /// Android renders localized text with system fonts and returns a real PDF.
-  Future<void> exportPdf(bool share) => run(() async {
+  Future<void> previewPdf() => run(() async {
     Uint8List? overlay;
     if (!offline && report['status'] == 'completed') {
       try {
@@ -378,7 +440,7 @@ class _KrishiState extends State<Krishi> {
     }
     final bytes = await field.invokeMethod<Uint8List>('pdf', {
       'text': overlay == null ? summary : '$summary\n\nGrad-CAM · ${t.focus}',
-      'photo': offline ? report['photo'] : null,
+      'photo': reportPhoto,
       'overlay': overlay,
     });
     if (bytes == null ||
@@ -386,6 +448,18 @@ class _KrishiState extends State<Krishi> {
         ascii.decode(bytes.take(5).toList()) != '%PDF-') {
       throw const FormatException();
     }
+    pdfPages =
+        await field.invokeListMethod<Uint8List>('previewPdf', {
+          'bytes': bytes,
+        }) ??
+        [];
+    if (pdfPages.isEmpty) throw const FormatException();
+    pdfBytes = bytes;
+    go('pdf');
+  });
+
+  Future<void> exportPdf(bool share) => run(() async {
+    final bytes = pdfBytes!;
     if (share) {
       await SharePlus.instance.share(
         ShareParams(
@@ -419,10 +493,23 @@ class _KrishiState extends State<Krishi> {
     String title,
     VoidCallback action, {
     String? detail,
+    String? thumbnail,
   }) => ListTile(
     subtitle: detail == null ? null : Text(detail),
     contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-    leading: Icon(icon, color: const Color(0xff236045)),
+    leading: thumbnail == null
+        ? Icon(icon, color: const Color(0xff236045))
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.file(
+              File(thumbnail),
+              width: 48,
+              height: 48,
+              cacheWidth: 112,
+              fit: BoxFit.cover,
+              errorBuilder: (_, e, s) => Icon(icon),
+            ),
+          ),
     title: Text(title),
     trailing: const Icon(Icons.chevron_right),
     onTap: action,
@@ -456,6 +543,20 @@ class _KrishiState extends State<Krishi> {
     ],
   );
   Map<String, VoidCallback> get commands => {
+    t.voiceScan: () => go('crop'),
+    t.voiceCrop: () => go('crop'),
+    t.voiceHistory: history,
+    t.voiceWeather: () => nearby(true),
+    t.voiceShops: () => nearby(false),
+    t.voiceLanguage: () => go('settings'),
+    t.voiceBack: previous,
+    t.voiceCamera: openCamera,
+    t.voicePhoto: openCamera,
+    if (page == 'preview') t.voiceAnalyse: analyse,
+    if (page == 'report') ...{
+      t.voiceExplain: () => speak(summary),
+      t.voiceAdvice: () => speak(summary),
+    },
     t.scan: () => go('crop'),
     t.crop: () => go('crop'),
     t.settings: () => go('settings'),
@@ -479,6 +580,27 @@ class _KrishiState extends State<Krishi> {
     if (page == 'capture') t.gallery: () => capture(ImageSource.gallery),
     if (page == 'capture') t.camera: () => capture(ImageSource.camera),
   };
+  void openCamera() {
+    if (page == 'capture') {
+      capture(ImageSource.camera);
+    } else {
+      go('crop');
+      messenger.currentState?.showSnackBar(
+        SnackBar(content: Text(t.cropFirst)),
+      );
+    }
+  }
+
+  void navigateTo(Map item) {
+    final p = item['center'] ?? item;
+    openMap(
+      Uri.https('www.google.com', '/maps/dir/', {
+        'api': '1',
+        'destination': "${p['lat']},${p['lon']}",
+      }),
+    );
+  }
+
   Future<void> listen() => run(() async {
     if (!await speech.initialize(
       onError: (_) {
@@ -499,10 +621,10 @@ class _KrishiState extends State<Krishi> {
         listenFor: const Duration(seconds: 15),
       ),
       onResult: (r) {
-        if (!r.finalResult) return;
-        final words = r.recognizedWords.trim().toLowerCase();
+        if (!mounted || !r.finalResult) return;
+        final words = speechKey(r.recognizedWords);
         for (final e in commands.entries) {
-          if (words == e.key.toLowerCase()) {
+          if (words == speechKey(e.key)) {
             e.value();
             return;
           }
@@ -517,9 +639,9 @@ class _KrishiState extends State<Krishi> {
       case 'intro':
         return [
           const SizedBox(height: 48),
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Icon(Icons.grass, size: 90, color: Color(0xff286449)),
+          const ClipRRect(
+            borderRadius: BorderRadius.all(Radius.circular(22)),
+            child: FieldHeader(),
           ),
           heading(t.intro),
           language,
@@ -595,10 +717,12 @@ class _KrishiState extends State<Krishi> {
                 Icons.article_outlined,
                 "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
                 () {
+                  recentServerPhoto = null;
                   report = r;
                   back = 'history';
                   go('report');
                 },
+                thumbnail: offline ? r['photo'] : null,
               ),
         ];
       case 'compare':
@@ -634,8 +758,18 @@ class _KrishiState extends State<Krishi> {
       case 'pdf':
         return [
           heading('Krishi AI · PDF'),
-          if (offline && report['photo'] != null) photograph(report['photo']),
-          Text(summary),
+          for (final png in pdfPages)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: InteractiveViewer(
+                maxScale: 4,
+                child: Image.memory(
+                  png,
+                  semanticLabel: summary,
+                  errorBuilder: (_, e, s) => Text(t.failed),
+                ),
+              ),
+            ),
           row(Icons.download_outlined, t.save, () => exportPdf(false)),
           row(Icons.share_outlined, t.share, () => exportPdf(true)),
         ];
@@ -654,6 +788,8 @@ class _KrishiState extends State<Krishi> {
           if (offline) Text(t.offlineHint),
           if (!offline && report['status'] == 'completed')
             row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
+          if (!offline && recentServerPhoto != null)
+            photograph(recentServerPhoto!),
           row(Icons.volume_up_outlined, t.report, () => speak(summary)),
           row(
             Icons.download_outlined,
@@ -672,7 +808,7 @@ class _KrishiState extends State<Krishi> {
               );
             }, label: t.share),
           ),
-          row(Icons.picture_as_pdf_outlined, 'PDF', () => go('pdf')),
+          row(Icons.picture_as_pdf_outlined, 'PDF', previewPdf),
           row(
             Icons.history,
             t.compare,
@@ -720,11 +856,17 @@ class _KrishiState extends State<Krishi> {
           if (manual) ...[
             TextField(
               controller: latitude,
-              decoration: const InputDecoration(labelText: '↕  −90° … +90°'),
+              decoration: InputDecoration(
+                labelText: t.latitudeLabel,
+                hintText: '−90° … +90°',
+              ),
             ),
             TextField(
               controller: longitude,
-              decoration: const InputDecoration(labelText: '↔  −180° … +180°'),
+              decoration: InputDecoration(
+                labelText: t.longitudeLabel,
+                hintText: '−180° … +180°',
+              ),
             ),
           ],
           Text(t.shops),
@@ -800,26 +942,32 @@ class _KrishiState extends State<Krishi> {
             () => openMap(Uri.parse('https://open-meteo.com/')),
           ),
         ];
+      case 'map':
+        return [
+          heading(t.areaMap),
+          ServiceMap(
+            places: shops,
+            radius: radius,
+            fallback: t.shops,
+            navigate: navigateTo,
+          ),
+          Text(t.unverified),
+          const Text('© OpenStreetMap contributors · Overpass'),
+        ];
       case 'shops':
         return [
           heading(t.shops),
           Text(t.unverified),
           Text('$radius km · © OpenStreetMap contributors · Overpass'),
+          if (shops.isNotEmpty)
+            row(Icons.explore_outlined, t.areaMap, () => go('map')),
           if (shops.isEmpty) Text(shopLookupFailed ? t.failed : t.empty),
           row(Icons.map_outlined, 'Google Maps', () => openMap(shopSearch)),
           for (final item in shops)
             row(
               Icons.directions_outlined,
               item['tags']['name'] ?? t.shops,
-              () {
-                final p = item['center'] ?? item;
-                openMap(
-                  Uri.https('www.google.com', '/maps/dir/', {
-                    'api': '1',
-                    'destination': "${p['lat']},${p['lon']}",
-                  }),
-                );
-              },
+              () => navigateTo(item),
               detail:
                   "${(item['distance'] / 1000).toStringAsFixed(1)} km  ${item['tags']['phone'] ?? item['tags']['contact:phone'] ?? ''}",
             ),
@@ -840,10 +988,9 @@ class _KrishiState extends State<Krishi> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.filter_center_focus,
-                  size: 44,
-                  color: Color(0xff205537),
+                const ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                  child: FieldHeader(),
                 ),
                 heading(t.scan),
                 Text(
