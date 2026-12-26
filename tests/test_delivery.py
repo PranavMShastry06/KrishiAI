@@ -11,6 +11,14 @@ import delivery
 
 
 class DeliveryTests(unittest.TestCase):
+    @patch("delivery.shutil.which", return_value=None)
+    @patch("delivery.subprocess.check_output")
+    def test_missing_platform_tools_has_actionable_error(self, command, which):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(delivery,"SDK",Path(tmp)):
+            with self.assertRaisesRegex(RuntimeError, "Platform-Tools"):
+                delivery.deploy(Path("fixture.apk"))
+            command.assert_not_called()
+
     def test_device_selection(self):
         for listing in ("", "usb unauthorized", "a offline", "a device\nb device"):
             with self.assertRaises(ValueError):

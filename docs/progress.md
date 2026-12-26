@@ -136,3 +136,6 @@ All 20 widgets and Flutter analysis passed after scrolling the dashboard before 
 
 ## December 27 | fix: stop deployment on unauthorized devices and failed upgrades after 991fb26
 Five delivery tests passed using mocked subprocesses. Checked missing tools, authorization handling and signing failure stop paths. No ADB access. Next check assembled private build.
+
+## December 27 | test: ensure missing platform tools fail before any deployment command after d588924
+Six deployment tests now passed. Added the missing executable scenario explicitly. Next verify full regression suite after packaging.
