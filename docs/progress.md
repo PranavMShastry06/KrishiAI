@@ -133,3 +133,6 @@ Ran all 14 verified validation images through the frozen ONNX model. Two decisio
 
 ## December 27 | feat: add interactive service map, voice phrases and crop inspection guidance after c657857
 All 20 widgets and Flutter analysis passed after scrolling the dashboard before service tests. Six language catalogs, original terrace header, local thumbnails, service bearings, weather symbols and localized voice aliases. Next verify native PDF preview.
+
+## December 27 | fix: stop deployment on unauthorized devices and failed upgrades after 991fb26
+Five delivery tests passed using mocked subprocesses. Checked missing tools, authorization handling and signing failure stop paths. No ADB access. Next check assembled private build.

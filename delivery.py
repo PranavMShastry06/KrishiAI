@@ -64,13 +64,21 @@ def serial_from(output: str) -> str:
 def deploy(apk: Path) -> None:
     """Install only the checked APK. Never uninstall or clear an existing package."""
     adb = shutil.which("adb") or str(SDK/"platform-tools/adb.exe")
+    if not Path(adb).is_file():
+        raise RuntimeError("Install Android SDK Platform-Tools or set ANDROID_SDK_ROOT before deployment.")
     serial = serial_from(subprocess.check_output([adb, "devices"], text=True, timeout=20))
 
     def run(*args):
         return subprocess.check_output([adb, "-s", serial, *args], text=True, timeout=240)
 
-    if "Success" not in run("install", "-r", str(apk)):
-        raise RuntimeError("Install failed. Check signing key and Android version.")
+    try:
+        outcome = run("install", "-r", str(apk))
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"Update failed. {(error.output or 'Install command failed').strip()} "
+                           "Check signing identity and available storage. Keep the existing app.") from error
+    if "Success" not in outcome.splitlines():
+        raise RuntimeError(f"Update failed. {outcome.strip()} Check signing identity, free space and Android version. "
+                           "Do not uninstall to resolve a signing conflict.")
     print("Installed with data preservation.")
     try:
         run("reverse", "tcp:8000", "tcp:8000")

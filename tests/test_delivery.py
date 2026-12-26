@@ -2,6 +2,7 @@
 import tempfile
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,13 +17,34 @@ class DeliveryTests(unittest.TestCase):
                 delivery.serial_from(listing)
         self.assertEqual(delivery.serial_from("List of devices attached\nusb\tdevice"), "usb")
 
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
     @patch("delivery.subprocess.check_output")
-    def test_install_keeps_data(self, command):
+    def test_install_keeps_data(self, command, output, which):
         command.side_effect = ["usb device", "Success", "", "Status: ok", "123"]
         delivery.deploy(Path("fixture.apk"))
         calls = [args.args[0] for args in command.call_args_list]
         self.assertEqual(calls[1][1:], ["-s","usb","install","-r","fixture.apk"])
         self.assertNotIn("uninstall", str(calls))
+        output.assert_any_call("Installed with data preservation.")
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("delivery.subprocess.check_output")
+    def test_refuse_unauthorized_device_before_install(self, command, which):
+        command.return_value = "usb unauthorized"
+        with self.assertRaisesRegex(ValueError, "authorize"):
+            delivery.deploy(Path("fixture.apk"))
+        self.assertEqual(command.call_count, 1)
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("delivery.subprocess.check_output")
+    def test_signing_conflict_stops_before_launch(self, command, which):
+        command.side_effect = ["usb device", subprocess.CalledProcessError(
+            1, "install", output="INSTALL_FAILED_UPDATE_INCOMPATIBLE")]
+        with self.assertRaisesRegex(RuntimeError, "INSTALL_FAILED_UPDATE_INCOMPATIBLE"):
+            delivery.deploy(Path("fixture.apk"))
+        self.assertEqual(command.call_count, 2)
+        self.assertNotIn("uninstall", str(command.call_args_list))
 
     def test_checksum_failure(self):
         with tempfile.TemporaryDirectory() as name:
