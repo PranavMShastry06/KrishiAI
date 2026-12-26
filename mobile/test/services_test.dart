@@ -15,6 +15,61 @@ Future<void> home(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Forecast requests seven days and reuses the location cache', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    for (final name in [
+      'flutter.baseflow.com/geolocator',
+      'flutter.baseflow.com/geolocator_android',
+    ]) {
+      final channel = MethodChannel(name);
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'checkPermission') return 2;
+        if (call.method == 'isLocationServiceEnabled') return true;
+        return {'latitude': 12.97012, 'longitude': 77.59012};
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    }
+    await home(tester);
+    final requests = <Uri>[];
+    for (var i = 0; i < 2; i++) {
+      final tile = tester.widget<ListTile>(
+        find.widgetWithText(ListTile, 'Weather'),
+      );
+      http.runWithClient(
+        () => tile.onTap!(),
+        () => MockClient((req) async {
+          requests.add(req.url);
+          return http.Response(
+            jsonEncode({
+              'current': {
+                'time': 'sample-time',
+                'temperature_2m': 20,
+                'relative_humidity_2m': 50,
+                'precipitation': 0,
+                'wind_speed_10m': 1,
+              },
+              'daily': {
+                'time': List.generate(7, (i) => 'sample-day-$i'),
+                'temperature_2m_min': List.filled(7, 18),
+                'temperature_2m_max': List.filled(7, 23),
+                'precipitation_sum': List.filled(7, 0),
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('sample-day-6'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+    expect(requests.single.host, 'api.open-meteo.com');
+    expect(requests.single.queryParameters['forecast_days'], '7');
+  });
+
   testWidgets('A final voice command opens crop selection', (tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;
     const channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
@@ -95,10 +150,7 @@ void main() {
         }),
       );
       await tester.pumpAndSettle();
-      expect(hosts, [
-        'overpass-api.de',
-        if (outage) 'overpass.kumi.systems',
-      ]);
+      expect(hosts, ['overpass-api.de', if (outage) 'overpass.kumi.systems']);
       expect(
         requested?.queryParameters['data'],
         contains('15000,12.970,77.590'),

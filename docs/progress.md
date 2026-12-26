@@ -118,3 +118,6 @@ Gradle compiled FieldEngine, MainActivity and ReportPdf after explicit PDF close
 
 ## December 26 | docs: document offline and server modes with seven printable diagrams after 704cbc2
 Rendered all seven Mermaid views and slide PDF using local headless Chrome. Android build completed with plugin warning. Live Flutter suite initially timed out during simultaneous build and passed 11 of 11 on a separate rerun. New hardware tests deferred. Next verify final widget suite and bundle.
+
+## December 26 | test: verify seven-day cache and local PDF channel handoff after cfc3fb2
+17 Flutter tests passed. Analysis clean. PDF fixture validates Dart transport only. Real Android font rendering remains pending. Next run python -m ml.package_demo and verify checksums.

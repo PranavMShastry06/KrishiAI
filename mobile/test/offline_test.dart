@@ -38,6 +38,15 @@ void main() {
           }),
       ];
       final calls = <String>[];
+      const reports = MethodChannel('krishi/reports');
+      bool saved = false;
+      messenger.setMockMethodCallHandler(reports, (call) async {
+        expect(call.method, 'save');
+        expect(call.arguments['pdf'], ascii.encode('%PDF-fixture'));
+        saved = true;
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(reports, null));
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call.method);
         switch (call.method) {
@@ -46,6 +55,11 @@ void main() {
             return rows.first;
           case 'history':
             return rows;
+          case 'pdf':
+            expect(call.arguments['text'], contains('#current'));
+            expect(call.arguments['text'], contains('Uncertain.'));
+            expect(call.arguments['overlay'], isNull);
+            return Uint8List.fromList(ascii.encode('%PDF-fixture'));
           case 'delete':
             expect(call.arguments['id'], 'current');
             rows.removeAt(0);
@@ -82,6 +96,11 @@ void main() {
       }
       expect(find.textContaining('Uncertain.'), findsOneWidget);
       expect(find.text('Grad-CAM'), findsNothing);
+      await tap('PDF');
+      await tap('Save');
+      expect(saved, isTrue);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tap('Compare');
       expect(find.textContaining('#older'), findsOneWidget);
       await tester.pageBack();
@@ -89,7 +108,7 @@ void main() {
       await tap('Delete');
       await tap('Delete');
       expect(find.textContaining('#older'), findsOneWidget);
-      expect(calls, ['scan', 'history', 'delete', 'history']);
+      expect(calls, ['scan', 'pdf', 'history', 'delete', 'history']);
     },
   );
 }
