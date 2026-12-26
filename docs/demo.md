@@ -1,5 +1,9 @@
 ﻿# Local demo
 
+For demo.4 start with the [offline guide](offline.md). Use verify.bat for laptop checks. Run deploy.bat only during authorized device acceptance. For a private build restore the six approved files listed in docs/metrics/mobile-assets.json under artifacts/mobile. Keep that folder free of unrelated data. Gradle uses ONNX Runtime Android 1.32.0 and the Android Studio JBR. A build without the assets cannot perform local classification.
+
+## Optional backend and later USB instructions
+
 Use PowerShell at the repository root. For a fresh Windows installation with Python 3.11, Android SDK and Flutter installed, create the environment once.
 
 ```powershell
@@ -14,7 +18,7 @@ A fresh clone requires the crop-specific restoration and training steps below be
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Keep the API private. It has shared unauthenticated history and stores photos on disk. Deleting a history record leaves its files. Use a trusted USB device with developer debugging approved. In another terminal from root run
+Keep the API private. It has shared unauthenticated history and stores photos on disk. Deleting a history record attempts to remove its unshared managed files. Use a trusted USB device with developer debugging approved. In another terminal from root run
 
 ```powershell
 C:\Android\Sdk\platform-tools\adb.exe devices -l

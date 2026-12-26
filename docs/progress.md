@@ -115,3 +115,6 @@ CPU replay agreed with PyTorch on all 117 decisions. 99 accepted correct, 40/47 
 
 ## December 26 | feat: run private ONNX graphs and generate local Android reports after 40781f0
 Gradle compiled FieldEngine, MainActivity and ReportPdf after explicit PDF close fix. Updated Java source path and app 0.1.1+2. Verified Maven Central ORT 1.32.0 AAR digest against publisher, removed telemetry initializer. Next verify packaged contents and live server integration. Native execution awaits later phone phase.
+
+## December 26 | docs: document offline and server modes with seven printable diagrams after 704cbc2
+Rendered all seven Mermaid views and slide PDF using local headless Chrome. Android build completed with plugin warning. Live Flutter suite initially timed out during simultaneous build and passed 11 of 11 on a separate rerun. New hardware tests deferred. Next verify final widget suite and bundle.

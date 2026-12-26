@@ -1,14 +1,20 @@
-KRISHI AI | Windows and Android demonstration | v0.1.0-demo.3
+KRISHI AI | Windows and Android demonstration | v0.1.0-demo.4
+
+Private debug APK with embedded ONNX models. Keep this bundle local.
+Start with docs/offline.md and verify.bat. Phone acceptance is deferred.
+During the authorized phone phase use deploy.bat for an update install.
+On this phone mode stores reports locally without a laptop connection.
+The optional server mode below provides Grad-CAM and separate history.
 
 Open docs/presentation.html in a web browser or read docs/presentation.pdf.
 Read docs/rehearsal.md for five- and ten-minute walkthroughs and 50 viva answers.
-Open docs/diagrams.html for the four diagrams or docs/diagrams.md for seven diagrams.
+Open docs/diagrams.html for seven diagrams or docs/diagrams.md for their sources.
 Read docs/submission.md for methodology, evidence and limitations.
 See docs/verification.md and docs/metrics/ for test results.
 See models.txt for the verified private checkpoint fingerprints.
 The sample gallery is in samples/images. Keep samples/index.csv with it.
 
-ON THE PREPARED LAPTOP
+OPTIONAL SERVER MODE ON THE PREPARED LAPTOP
 1. Connect the phone by USB and authorize debugging. Keep only one device connected.
 2. In the original KrishiAI project directory double-click start.bat.
 3. Wait for Health verified and the three experimental model names.
@@ -38,7 +44,7 @@ Verify http://127.0.0.1:8000/health in the phone browser. For optional Wi-Fi see
 If Android reports a signing conflict, preserve the existing installation and
 use a separate test device or the original signing key. Do not clear user data.
 
-This debug APK uses the private laptop API. History is shared and unauthenticated.
+When using the private laptop API, history is shared and unauthenticated.
 Keep it off public networks. Use non-sensitive samples. Weather and
 maps need internet access. Supplier licensing is unverified. Wheat is unavailable.
 The three experimental classifiers cannot confirm pests or prescribe treatment.

@@ -28,6 +28,9 @@ erDiagram
 flowchart LR
     farmer[Farmer] --> select([Select language and crop])
     farmer --> scan([Submit a photograph])
+    scan --> phone[On-device CPU model]
+    phone --> privateFiles[(Private photo and JSON)]
+    history --> privateFiles
     farmer --> history([Search previous scans])
     farmer --> report([Read, hear or share report])
     farmer --> weather([Request forecast])
@@ -39,7 +42,7 @@ flowchart LR
     shops --> maps[External maps]
 ```
 
-## Scan sequence
+## Server scan sequence
 
 ```mermaid
 sequenceDiagram
@@ -73,7 +76,7 @@ Open this file in a Markdown viewer with Mermaid support. The [offline slides](p
 
 ## 1. System architecture
 
-The phone handles user interaction. The laptop performs inference. Internet services are optional for the core scan when the USB connection and local models are available.
+The phone offers local CPU inference or an explicit private server connection. The sequence and flow below describe server mode. Local storage uses per-scan folders.
 
 ```mermaid
 flowchart LR
@@ -81,7 +84,12 @@ flowchart LR
         U[Farmer] --> A[Flutter dashboard]
         C[Camera or gallery] --> A
         A <--> V[Android speech services]
-        A --> D[Save or share text]
+        A --> D[Save or share text or PDF]
+        A --> K[Android field channel]
+        K --> O[ONNX Runtime CPU]
+        O --> LocalGate[Similarity and score gates]
+        LocalGate --> LocalFiles[(Private scan folders)]
+        LocalFiles --> A
     end
     subgraph Laptop
         B[FastAPI and Uvicorn] --> P[Pillow image checks]

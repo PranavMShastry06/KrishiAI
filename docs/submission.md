@@ -2,13 +2,25 @@
 
 ## Abstract and problem
 
-A farmer may find damaged leaves or shoots after the insect has gone. Krishi AI explores whether a phone photo of the symptom can suggest a plausible insect group and identify situations where a specialist should inspect the plant. The Android app connects to a private CPU server. It supports English, Kannada, Hindi, Telugu, Tamil and Malayalam. The prototype covers selected damage patterns in three crops. Wheat remains selectable with an explicit unavailable result.
+A farmer may find damaged leaves or shoots after the insect has gone. Krishi AI explores whether a phone photo of the symptom can suggest a plausible insect group and identify situations where a specialist should inspect the plant. The Android app uses local ONNX models or an optional private CPU server. It supports English, Kannada, Hindi, Telugu, Tamil and Malayalam. The prototype covers selected damage patterns in three crops. Wheat remains selectable with an explicit unavailable result.
 
 ## Objectives and implementation
 
 The distinguishing objective is to work without requiring a visible insect. Classify the symptom first, include healthy and non-insect examples, abstain on weak evidence, and make the result understandable through localized text, audio and a visual overlay. The system offers inspection guidance and monitoring, with no chemical prescription or confirmed species diagnosis.
 
 Flutter and Dart handle camera and gallery input, history, voice commands, speech output and sharing. Kotlin handles the Android document picker. FastAPI validates multipart input, Pillow normalizes the image and PyTorch with torchvision computes scores and Grad-CAM. SQLAlchemy stores metadata in SQLite. See the [architecture](architecture.md) for data flows, third-party services and retention.
+
+## Literature and system comparison
+
+The original laptop workflow supplied overlays and shared history but required a reachable host. The proposed dual-mode application keeps local reports in private folders and offers a separate server workflow when gradient explanations are needed. This separation lets users decide whether to transmit an image.
+
+[Tan and Le](https://arxiv.org/abs/1905.11946) studied joint scaling of network width, depth and resolution. EfficientNet-B0 supplies the maize and soybean feature extractors. [Howard and colleagues](https://arxiv.org/abs/1905.02244) investigated designs for mobile processors. MobileNetV3 Small is the rice backbone. Neither publication supplies evidence of field performance on these crops.
+
+[Guo and colleagues](https://arxiv.org/abs/1706.04599) evaluated temperature scaling. Here the soybean temperature was selected using validation loss. [Selvaraju and colleagues](https://arxiv.org/abs/1610.02391) introduced Grad-CAM. The server uses class gradients for visual explanation. A bright region does not establish insect presence.
+
+## Hardware and software
+
+The development machine uses Windows, 8 GB RAM, a Python 3.11 virtual environment and CPU inference. The Android build uses Flutter, Kotlin, Java, Android SDK tools and ONNX Runtime 1.32.0. API 24 is the minimum target. Device memory and latency must still be measured. The [implementation guide](offline.md) details preprocessing, persistence and the acceptance protocol.
 
 ## Evidence and methodology
 
@@ -28,7 +40,7 @@ Raw results use the classifier before rejection. [HTTP replay](metrics/http.json
 
 ## Reproduction and demonstration
 
-Follow [setup and training](demo.md) from the repository root. The development APK needs the server and local weights. Use the existing installed artifacts when present. Keep the API on loopback with one worker. It has no authentication, shares history between users and retains photos after row deletion. Use only non-sensitive images. Keep the debug APK private. Public deployment would require authentication, upload limits before multipart buffering, retention controls, separate users and release signing.
+Follow [setup and training](demo.md) from the repository root. The private APK embeds three graphs. Server mode needs a separate set of checkpoints. Use the existing installed artifacts when present. Keep the API on loopback with one worker. It has no authentication, shares history between users and attempts managed file cleanup after row deletion. Use only non-sensitive images. Keep the debug APK private. Public deployment would require authentication, upload limits before multipart buffering, retention controls, separate users and release signing.
 
 1. Show /health and /models and identify the missing wheat checkpoint.
 2. Choose a language and scan a reviewed maize example from the gallery. The local example used in the test is datasets/raw/maize/3myfctrgk3/Maize dataset/Fall_Armyworm/Fall_Armyworm_433.JPG. The tester must have permission to copy it to a device.
@@ -42,12 +54,12 @@ See [the verification log](progress.md) for tested paths and unresolved hardware
 
 | Check | Result |
 |---|---|
-| Backend | 11 tests passed. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
+| Backend | 20 Python tests passed including deployment simulations. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
 | Flutter navigation | Six language flows passed. |
 | Failure paths | Five tests passed. Compact screens with denied location or voice permission, stalled HTTP and HTTP 503. |
 | Platform integration | Three simulated tests passed for voice command routing, supplier directions and map search during an outage. |
 | Live Flutter and FastAPI | Eleven tests passed. Maize in six languages, rice, soybean, wheat, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
-| Providers | Open-Meteo returned a three-day response for a sample coordinate. Overpass timed out. No real shop or licence was verified. |
-| Hardware | ADB returned no connected Android device. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
+| Providers | Open-Meteo returned seven days for the sample coordinate. Overpass returned eight entries. No real shop or licence was verified. |
+| Hardware | Demo.4 testing is laptop-only. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
 
 The ordinary Flutter suite skips live cases when no private server or fixtures are supplied. Run python -m ml.flutter_check separately as described in the [demo](demo.md). It selects successful rice and soybean fixtures for interface checks. Use the complete HTTP replay for model evidence. The APK uses the debug signing identity. Do not distribute it as a store build.

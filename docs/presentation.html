@@ -115,14 +115,14 @@ nav{display:none}
 
 <section class="dark">
 <p class="kicker">03 / System architecture</p>
-<h2>The phone captures. The laptop analyzes.</h2>
+<h2>Choose where to analyze the photograph.</h2>
 <div class="flow"><b>Flutter<br>Android</b><span aria-hidden="true">→</span><b>FastAPI<br>Pillow</b><span aria-hidden="true">→</span><b>PyTorch<br>CPU models</b><span aria-hidden="true">→</span><b>Scan report<br>Grad-CAM</b></div>
 <div class="grid">
-<div><h3>Transport</h3>USB reverse forwarding connects the phone to a private local server.</div>
-<div><h3>Storage</h3>SQLite holds scan records. Photos, overlays and weights stay on the laptop.</div>
+<div><h3>On the phone</h3>ONNX Runtime evaluates the photo. A private folder holds the image and report.</div>
+<div><h3>Server mode above</h3>FastAPI adds Grad-CAM. SQLite holds separate scan records.</div>
 <div><h3>Response</h3>Flutter renders the returned label, score and guidance in the selected language.</div>
 </div>
-<small>The APK requires a reachable backend. Weather and map requests use internet services.</small>
+<small>Desktop parity passed on 117 images. Android execution awaits phone testing. Maps and weather use internet services.</small>
 </section>
 
 <section>
@@ -204,7 +204,7 @@ nav{display:none}
 <div class="grid">
 <div class="item"><h3>Capture</h3>Choose a language and crop. Take a daylight photo or select a gallery image.</div>
 <div class="item"><h3>Inspect</h3>Read the symptom and possible cause. Explain that Grad-CAM highlights model focus. Check nearby plants.</div>
-<div class="item"><h3>Review</h3>Read aloud, save or share the text report. Find its scan ID in history. Then try a blank image.</div>
+<div class="item"><h3>Review</h3>Read aloud, save or share the text or PDF report. Find its scan ID in history. Then try a blank image.</div>
 </div>
 <p>English · Kannada · Hindi · Telugu · Tamil · Malayalam</p>
 <small>Optional tools include voice commands, weather and nearby supplier search. Supplier stock and licensing require independent checks.</small>
@@ -218,7 +218,7 @@ nav{display:none}
 <div class="item"><h3>Fourth crop</h3>Wheat data needs verified host, damage cause, reuse rights and capture groups. Tomato remains a separate investigation.</div>
 <div class="item"><h3>Deployment</h3>Test the actual phone, microphone, gallery, file picker, GPS and maps. Add authentication and retention controls before broader use.</div>
 </div>
-<small>Automated mobile tests inject photos and simulate Android service delivery. Weather responded in a live check. Supplier lookup timed out, and the fallback was tested with simulated responses.</small>
+<small>Automated mobile tests inject photos and simulate Android service delivery. Weather responded in a live check. Overpass returned eight map entries in a test query. Licensing remains unverified.</small>
 </section>
 
 <section class="dark">

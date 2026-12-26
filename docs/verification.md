@@ -1,6 +1,16 @@
 ﻿# Verification and release notes
 
-## December 26, v0.1.0-demo.3
+## December 26, v0.1.0-demo.4
+
+This is a private debug build of Android 0.1.1+2. SHA-256 is 256285BC75C2293011F176815A227AAE98887B1AFAFC079E5F162C43B3AB2C80. Size is 314067317 bytes. It contains ONNX Runtime Android 1.32.0 for ARM64, ARMv7 and x86_64 plus three CPU graphs and crop metadata. Flutter warned about the flutter_tts Kotlin migration. No production signing key is configured.
+
+The [field guide](offline.md) covers mode selection, reproduction and deferred phone checks. The [desktop CPU panel](metrics/offline-panel.json) records inference before server JPEG re-encoding. Predictions and both rejection decisions matched PyTorch on all 117 examples. The Java resizing and normalization harness matched 27 tensors using identical decoded pixels. No Android execution or physical PDF rendering is claimed.
+
+The Python suite passed 20 cases, including three deployment tests using mocks. An Open-Meteo test at 12.970, 77.590 returned current temperature, humidity, precipitation, wind and seven forecast days. Primary Overpass returned eight entries for the 15 km query. A listing cannot verify inventory, assistance or licensing.
+
+Remaining validation includes mobile memory and latency, camera decoding, PDF fonts, voice hardware, GPS, document delivery and cold restart. Other open work includes independent grouped data for a fourth crop and soybean, hands-free wake-word recognition and an embedded interactive map. This version uses external Maps.
+
+## Historical checks for v0.1.0-demo.3
 
 Debug APK SHA-256 B19ADAC388AD9BC5671C03685364A44665453FD325705419BCAC18F38E0D72E4, 204803041 bytes. Flutter SHA-1 matched and apksigner verified v2. Kotlin migration warning. No production signing configured. ADB installed with -r on one authorized phone and started MainActivity cold in 3930 ms. The dashboard exposed crop chooser, history, weather, shops, settings and help. Later the crop control was unavailable. Physical capture, permissions, speech, sharing and GPS await validation.
 
@@ -43,8 +53,6 @@ The API explorer may need online assets. With start.bat running, use a second Po
     $result | Select-Object scan_id,status,damage_type,pest,confidence,recommendation
     Invoke-RestMethod "http://127.0.0.1:8000/history/$($result.scan_id)"
 
-### Demo readiness estimate
 
-Subjective December 16 estimate, weighted for the planned demonstration. Crop deployment 75% (30% weight), API and history 100% (15%), mobile and localization 90% (15%), Android packaging 100% (10%), physical device acceptance 0% (10%), weather, maps and voice 50% (10%), documentation and delivery 100% (10%). Weighted total 76%. These percentages measure delivery milestones, not model accuracy or production readiness.
 
 A temporary copy of the packaged backend with the three local weights loaded all three models, returned HTTP 200 and chewing on maize-fall_armyworm-1.jpg, then returned the saved maize record from SQLite after a fresh process restart. The distribution excludes the weights. Use the original laptop project for startup.

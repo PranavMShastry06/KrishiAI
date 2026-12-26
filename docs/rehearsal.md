@@ -22,7 +22,7 @@
 
 **9:00–10:00 | Close with evidence gaps.** “We need independent farms and capture sessions, stronger soybean coverage and a reviewed fourth crop. Tomato has duplicate photographs with different labels. Wheat collections include photographs of visible insects and unrelated plants.” Return to the opening leaf. “Our contribution is to turn a visible symptom into a cautious inspection suggestion, with a way to decline uncertain cases.” Invite questions.
 
-Open [the slides](presentation.html) in a browser. Use the arrow keys to move, Home or End to jump, and Print for a landscape PDF. Use [the diagrams](diagrams.md) for questions about the system. The slide viewer works offline. The scanning app requires its backend.
+Open [the slides](presentation.html) in a browser. Use the arrow keys to move, Home or End to jump, and Print for a landscape PDF. Use [the diagrams](diagrams.md) for questions about the system. The slide viewer works offline. The walkthrough uses optional server mode for Grad-CAM. See [device mode](offline.md) for the separate local workflow.
 
 ## Before the timer starts
 
@@ -136,7 +136,7 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 39. **What happens to invalid uploads?** The server checks supported crop and language, upload size and decoded image. It accepts JPEG, PNG and WebP within 10 MiB and 20 million pixels. Invalid requests do not create a successful report.
 40. **What distinguishes uncertain from unsupported?** Uncertain means the installed model or photo checks did not support a decision. Unsupported means there is no loaded model for that known crop. An unknown crop string yields an input error.
 41. **How does the app retrieve the overlay?** It uses `GET /history/{id}/explanation`. The server returns the saved file if available or an HTTP 404 if absent.
-42. **Can it run without internet?** Core scans can use a local USB connection with installed weights and a running backend. Weather and maps need network access. Android speech availability depends on installed services.
+42. **Can it run without internet?** The private APK includes three ONNX graphs. Local scans run through the Android field channel. Physical acceptance is pending. Weather and maps need network access. Android speech availability depends on installed services.
 43. **Why use USB reverse forwarding?** It forwards the phone's local port 8000 to the laptop's local port 8000 while keeping the demonstration API bound to loopback.
 44. **Is the API safe for public hosting?** It lacks user authentication and history isolation. Keep it private. A public design needs access controls, resource limits, transport security and a retention policy.
 45. **What is stored after a scan?** SQLite holds metadata and a path to the photo. Images and overlays live separately on disk. Removing a history row alone leaves the files.

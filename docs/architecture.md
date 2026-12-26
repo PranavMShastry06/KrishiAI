@@ -1,16 +1,20 @@
 # Architecture
 
-## Scan and report
+## Local scans
+
+Flutter calls the Android field channel. A single worker decodes and rotates each image, converts RGB to a normalized tensor and runs the selected ONNX graph. The application checks image quality, similarity and confidence before mapping a symptom to a suspected insect group. A temporary directory holds the photo and JSON until both writes succeed. Each published folder uses a random identifier in private no-backup storage. Local and remote history are separate. See [offline.md](offline.md) for the implementation and limits.
+
+## Optional server scan and report
 
 1. Flutter stores language and server preferences locally. The six ARB catalogs translate crop names, symptoms, probable causes, uncertainty and conservative advice. Camera or gallery selection posts multipart image, crop and language to /scan/.
 2. FastAPI validates the selection and upload. Pillow accepts JPEG, PNG and WebP up to 10 MiB and 20 million pixels. It applies EXIF orientation, converts to RGB and saves a randomly named JPEG bounded by 1600 pixels under backend/uploads.
 3. At startup the registry validates local artifacts/<crop>.pt independently. CPU inference runs in a worker thread. Small or low-contrast images, poor feature similarity and low scores can yield uncertain. Missing checkpoints yield unsupported. Neither status attributes a pest. For accepted labels the server maps the symptom to a possible cause and exports Grad-CAM when the activation map has positive values.
-4. SQLite stores scan metadata. GET /history/ and /history/{id} supply previous reports. GET /history/{id}/explanation serves the overlay or 404. DELETE /history/{id} removes the row only. The private demo has no authentication or per-user separation. Use USB loopback and non-sensitive images.
-5. Flutter renders the report from the returned fields. Android document creation lets the user choose a destination for UTF-8 text. Sharing uses the platform share sheet. Both include the currently selected language. Grad-CAM stays on the server.
+4. SQLite stores scan metadata. GET /history/ and /history/{id} supply previous reports. GET /history/{id}/explanation serves the overlay or 404. DELETE /history/{id} commits row deletion and attempts cleanup of unshared managed photos and overlays. The private demo has no authentication or per-user separation. Use USB loopback and non-sensitive images.
+5. Flutter renders the report from the returned fields. Android document creation lets the user choose a destination for UTF-8 text or a PDF. Sharing uses the platform share sheet. Both include the currently selected language. Grad-CAM stays on the server.
 
 ## Other services
 
-Weather and shop lookup request location on demand and round coordinates to three decimal places. Open-Meteo supplies weather and Overpass queries mapped farm suppliers within 15 km. An explicit Google Maps action opens a separate search or directions. Providers receive the search or destination. Verify licences and availability independently. Voice commands and speech output depend on installed Android services, which may use the network.
+Weather and shop lookup request location on demand and round coordinates to three decimal places. Open-Meteo supplies weather and Overpass queries mapped farm suppliers within a selected 5, 15 or 30 km radius. An explicit Google Maps action opens a separate search or directions. Providers receive the search or destination. Verify licences and availability independently. Voice commands and speech output depend on installed Android services, which may use the network.
 
 ## Model lifecycle
 
