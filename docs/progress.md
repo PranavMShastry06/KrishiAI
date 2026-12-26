@@ -127,3 +127,6 @@ Rendered all seven Mermaid views and slide PDF using local headless Chrome. Andr
 
 ## December 27 | fix: validate embedded graph and metadata hashes before device deployment after 1a9d0ad
 Three delivery tests passed. Recomputed fixture manifest with altered model inventory fails verification. No device contacted. Next package demo.5 after build verification.
+
+## December 27 | test: measure soybean sensitivity to light and orientation on validation data after 24b36a7
+Ran all 14 verified validation images through the frozen ONNX model. Two decisions changed after brightening, no false alerts. No model change. Next verify the app bundle.

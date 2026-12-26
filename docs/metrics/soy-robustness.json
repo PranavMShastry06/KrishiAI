@@ -1,0 +1,46 @@
+{
+  "split": "val",
+  "checkpoint": "eb38ffc51483-temperature-v1",
+  "support": {
+    "chewing": 5,
+    "healthy": 5,
+    "non_insect": 4
+  },
+  "results": {
+    "original": {
+      "accepted": 10,
+      "correct": 10,
+      "alerts": 3,
+      "false_alerts": 0,
+      "changed": 0
+    },
+    "brightness_075": {
+      "accepted": 10,
+      "correct": 10,
+      "alerts": 3,
+      "false_alerts": 0,
+      "changed": 0
+    },
+    "brightness_125": {
+      "accepted": 8,
+      "correct": 8,
+      "alerts": 3,
+      "false_alerts": 0,
+      "changed": 2
+    },
+    "contrast_075": {
+      "accepted": 10,
+      "correct": 10,
+      "alerts": 3,
+      "false_alerts": 0,
+      "changed": 0
+    },
+    "mirror": {
+      "accepted": 10,
+      "correct": 10,
+      "alerts": 3,
+      "false_alerts": 0,
+      "changed": 0
+    }
+  }
+}

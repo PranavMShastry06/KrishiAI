@@ -15,3 +15,7 @@ Validation selected the lower bound 0.5, reducing validation loss from 0.498 to 
 Install once with `python -m ml.secondary soybean --fresh --calibrate --deploy`. This checks deployment gates, validates the checkpoint hash and refuses to overwrite an existing deployment. Restart FastAPI to refresh models. Next obtain an independent field-separated panel with chewing, healthy and diverse non-insect injury examples, recording insect visibility and provenance.
 
 Verified all 19 test chewing photos at 224 by 224. They show leaf tissue loss with no obvious insect subject at model resolution. Tiny organisms cannot be ruled out. The model may also respond to yellowing, framing and background. Nine Python tests passed including the approved-manifest and scaling regression checks. Local deployment SHA-256 matched the calibrated report.
+
+## December 27 lighting and orientation sensitivity
+
+Run python -m ml.soy_robustness in the existing virtual environment. The [validation results](metrics/soy-robustness.json) use 14 reviewed originals, including five chewing, five healthy and four non-insect examples. Ten originals were accepted correctly. Brightness multiplied by 1.25 reduced that to eight with two changed decisions. Multiplying brightness or contrast by 0.75 separately and horizontal mirroring each left decisions unchanged. Every variant produced three chewing alerts and no false pest alert. The photographs are repeated observations. Independent camera and background tests remain necessary. No test-set tuning or replacement.
