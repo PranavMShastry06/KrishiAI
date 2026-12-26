@@ -1,6 +1,7 @@
 """Verify a private demo bundle. Device operations require the explicit deploy subcommand."""
 from pathlib import Path
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "KrishiAI-v0.1.0-demo.4"
+VERSION = "KrishiAI-v0.1.0-demo.5"
 PACKAGE = "in.krishi.krishi_ai"
 SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or r"C:\Android\Sdk")
 
@@ -30,12 +31,24 @@ def verify(folder: Path) -> Path:
         seen.add(path)
     if apk not in seen:
         raise ValueError("Missing APK checksum")
+    metadata = folder / "docs/metrics/mobile-assets.json"
+    if metadata not in seen:
+        raise ValueError("Model inventory missing from manifest")
+    approved = json.loads(metadata.read_text(encoding="utf8"))
+    expected_names = {f"{crop}.{ext}" for crop in ("maize","rice","soybean")
+                      for ext in ("onnx","json")}
+    if set(approved) != expected_names:
+        raise ValueError("Unexpected model inventory")
     with zipfile.ZipFile(apk) as archive:
         if archive.testzip():
             raise ValueError("Damaged APK")
-        for crop in ("maize", "rice", "soybean"):
-            for ext in ("onnx", "json"):
-                archive.getinfo(f"assets/{crop}.{ext}")
+        graphs = [name for name in archive.namelist() if name.endswith(".onnx")]
+        if sorted(graphs) != sorted("assets/"+n for n in expected_names if n.endswith(".onnx")):
+            raise ValueError("Unexpected embedded graph")
+        for filename, expected in approved.items():
+            with archive.open("assets/"+filename) as member:
+                if hashlib.file_digest(member,"sha256").hexdigest() != expected:
+                    raise ValueError("Changed model asset: "+filename)
     print("Verified files:", len(seen), "APK:", apk)
     return apk
 

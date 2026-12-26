@@ -1,5 +1,7 @@
 """Exercise offline package integrity and deployment policy without executing ADB."""
 import tempfile
+import hashlib
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -31,8 +33,22 @@ class DeliveryTests(unittest.TestCase):
                 for crop in ("rice","maize","soybean"):
                     for suffix in ("json","onnx"):
                         z.writestr(f"assets/{crop}.{suffix}",b"fixture")
-            (folder/"SHA256SUMS.txt").write_text(delivery.digest(apk)+" android/KrishiAI-debug.apk")
+            metadata = folder/"docs/metrics/mobile-assets.json"
+            metadata.parent.mkdir(parents=True)
+            approved = {f"{crop}.{suffix}":hashlib.sha256(b"fixture").hexdigest()
+                        for crop in ("rice","maize","soybean") for suffix in ("json","onnx")}
+            metadata.write_text(json.dumps(approved))
+            def manifest():
+                (folder/"SHA256SUMS.txt").write_text(
+                    delivery.digest(apk)+" android/KrishiAI-debug.apk\n"+
+                    delivery.digest(metadata)+" docs/metrics/mobile-assets.json")
+            manifest()
             self.assertEqual(delivery.verify(folder),apk)
+            approved["rice.onnx"] = hashlib.sha256(b"other").hexdigest()
+            metadata.write_text(json.dumps(approved))
+            manifest()
+            with self.assertRaisesRegex(ValueError,"Changed model asset"):
+                delivery.verify(folder)
             apk.write_bytes(b"broken")
             with self.assertRaises(ValueError):
                 delivery.verify(folder)
