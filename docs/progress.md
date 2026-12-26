@@ -79,3 +79,6 @@ Flutter analysis clean and 14 additional widget tests passed. Open-Meteo returne
 
 ## December 26 | Recovery from 5b8f2c2
 Saved AGENTS.md, docs/MASTER_PLAN.md and docs/EXECUTION_TRACKER.md. ADB lists one authorized device. Backend discovery ran 16 tests OK, repeat failed test_roundtrip during Flutter work. Retest isolated. See tracker for model metrics, blockers and next commands.
+
+## December 26 | Presentation after 4064838
+Added ER, use case and scan sequence views in docs/diagrams.md and a ten-minute walkthrough in docs/rehearsal.md. Checked seven Mermaid blocks and ten timed sections. Existing offline export still covers the original four diagrams. Next verify Android and CPU export per tracker.

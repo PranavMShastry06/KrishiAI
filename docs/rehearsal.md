@@ -1,5 +1,27 @@
 # Krishi AI · Demonstration and viva
 
+## Ten-minute presentation with live demonstration
+
+**0:00–1:00 | Open with a leaf.** Show a credited maize example. “Imagine finding this leaf after the feeding insect has left. Where would you look next? Our starting point is the damage that remains. We use a photograph to suggest a cause worth investigating. Several insects can produce similar symptoms, so we keep the recommendation provisional.” Ask the audience to identify the visible symptom before revealing the label.
+
+**1:00–2:00 | Show the farmer's workflow.** Choose a language and open the crop list. “A crop choice determines which model evaluates the image. We kept wheat visible to show what happens when a model lacks adequate evidence.” Select wheat and demonstrate the unavailable response. Return to maize.
+
+**2:00–3:00 | Explain the evidence.** Show the gallery index. Trace one image to its source, licence and group. “We check for duplicates and separate related examples before evaluating. Index ranges help when session information is missing. They cannot establish that the farms are independent.” Point to a healthy control and a non-insect example.
+
+**3:00–4:00 | Walk through the architecture.** Show the sequence diagram. “The Android app sends an image to a private FastAPI server. The server decodes it, corrects orientation and limits its dimensions. A CPU model produces a score for each label. The database stores a scan record so that we can revisit the result.” Identify where the photograph resides and why a working connection matters.
+
+**4:00–5:00 | Run the scan.** Open a credited maize photo. Pause at the preview and inspect focus and framing. Submit it and read the actual response aloud. “A chewing pattern may suggest fall armyworm. When the evidence is weak, the app can request a better photograph.” If the result differs from the replay, show both results and keep the discrepancy visible.
+
+**5:00–6:00 | Explain uncertainty.** Show a completed example with an overlay. “The brighter regions indicate areas that influenced this class score. They do not outline a confirmed insect. We also compare the image representation with reviewed examples. A clear-looking score alone may still fail that check.” Try a blank image and read the response.
+
+**6:00–7:00 | Read the evaluation table.** “In our recorded HTTP replay, 99 of 117 reviewed images received a completed match. The other 18 were uncertain. The damage examples tell a more specific story. Maize produced 14 correct alerts from 14 examples, rice 13 from 14, and soybean 13 from 19.” Pause on the six missed soybean alerts. Explain why the panel size and previous calibration review limit generalization.
+
+**7:00–8:00 | Show accessibility.** Change language and reopen a saved result. Demonstrate spoken output if the device has the required voice. “The same stored scan can be explained in another language. The user decides whether to save or share a report.” Use a demonstration record and cancel the share sheet.
+
+**8:00–9:00 | Demonstrate service limits.** Show weather and the timestamp. Explain the location permission. Open nearby shops and show the external search option if the provider fails. “A map listing does not verify stock or a dealer licence.” If location is denied, demonstrate the error and return to history.
+
+**9:00–10:00 | Close with evidence gaps.** “We need independent farms and capture sessions, stronger soybean coverage and a reviewed fourth crop. Tomato has duplicate photographs with different labels. Wheat collections include photographs of visible insects and unrelated plants.” Return to the opening leaf. “Our contribution is to turn a visible symptom into a cautious inspection suggestion, with a way to decline uncertain cases.” Invite questions.
+
 Open [the slides](presentation.html) in a browser. Use the arrow keys to move, Home or End to jump, and Print for a landscape PDF. Use [the diagrams](diagrams.md) for questions about the system. The slide viewer works offline. The scanning app requires its backend.
 
 ## Before the timer starts

@@ -1,5 +1,74 @@
 # Krishi AI diagrams
 
+## Persistent data
+
+SQLite holds one table for scan history. The following diagram shows the logical relationship to files. The file entries are outside SQLite.
+
+```mermaid
+erDiagram
+    SCANS {
+        integer id PK
+        string crop
+        string pest
+        string damage_type
+        float confidence
+        string image_path
+        string recommendation
+        string language
+        string status
+        datetime created_at
+    }
+    SCANS }o--o| PHOTO : references
+    PHOTO ||--o| OVERLAY : explains
+```
+
+## Use cases
+
+```mermaid
+flowchart LR
+    farmer[Farmer] --> select([Select language and crop])
+    farmer --> scan([Submit a photograph])
+    farmer --> history([Search previous scans])
+    farmer --> report([Read, hear or share report])
+    farmer --> weather([Request forecast])
+    farmer --> shops([Find shops])
+    scan --> server[Private CPU server]
+    history --> server
+    weather --> meteo[Open-Meteo]
+    shops --> osm[Overpass]
+    shops --> maps[External maps]
+```
+
+## Scan sequence
+
+```mermaid
+sequenceDiagram
+    actor Farmer
+    participant App as Flutter
+    participant API as FastAPI
+    participant Model as CPU classifier
+    participant DB as SQLite
+    Farmer->>App: Select crop and photo
+    App->>API: POST /scan/
+    alt Invalid input
+        API-->>App: Reject request
+    else Valid input
+        API->>API: Normalize and save JPEG
+        alt Model available
+            API->>Model: Evaluate image
+            Model-->>API: Accepted or uncertain
+        else No deployment
+            API->>API: Mark unsupported
+        end
+        API->>DB: Commit scan
+        API-->>App: Return scan ID and result
+        opt Explanation available
+            App->>API: GET /history/{id}/explanation
+            API-->>App: Grad-CAM JPEG
+        end
+    end
+```
+
 Open this file in a Markdown viewer with Mermaid support. The [offline slides](presentation.html) include a simplified architectural view. The [rehearsal guide](rehearsal.md) explains how to walk through the system.
 
 ## 1. System architecture
