@@ -45,4 +45,10 @@ A targeted search for cereal leaf beetle feeding injury again found [GranoScan](
 
 ## December 16 delivery review
 
+### December 26 follow-up
+
+The public [GranoScan paper](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1298791/full) still does not establish a usable grouped damage-only collection for this project. [TLID v2](https://data.mendeley.com/datasets/kt64b2kh89/2) was audited again using python -m ml.tomato_manifest. All four original archive digests matched. Of 9,519 images, 8 belonged to cross-label pixel clusters, 126 to other exact duplicate groups, and 4,367 additional images triggered a 64-bit difference hash review at distance four or less. A flag is a candidate for inspection. Image similarity alone cannot establish that photos are duplicates. The other 5,018 still require verified labels and capture groups. The local CSV preserves membership and marks every row ineligible. No training or threshold changes.
+
+An alternative [BRACOL coffee collection](https://data.mendeley.com/datasets/yy2k5y8mxg/1) lists expert-assisted labels, healthy and disease controls and leaf miner injury under CC BY 4.0. Whole leaves may have multiple stresses. Symptom crops must remain grouped with the original leaf. Both public archive endpoints returned HTTP 403 in this session, so no coffee image or split was approved.
+
 The final search found no downloadable GranoScan beetle injury panel with verified reuse rights. [EasyAphid](https://www.sciencedirect.com/science/article/abs/pii/S0168169926003613) concerns visible aphid counts. Neither established reusable pest-absent wheat injury originals with verified causal labels, controls and group provenance. Keep wheat unavailable. Tomato leaf miner remains a proposal pending approval and the quality checks above.

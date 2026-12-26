@@ -103,3 +103,6 @@ Java tensor matches on 27 of 27 decoded gallery images after matching Pillow 13 
 
 ## December 26 | feat: verify private bundle and add future data-preserving deployment after ea0e110
 Three isolated delivery tests passed using mocked subprocess calls only. No physical device operations. Scripts verify manifest and asset presence. Next inspect native build.
+
+## December 26 | feat: quarantine conflicting and similar tomato images before grouping after 278a85b
+Audited 9519 TLID files and kept all rows local and ineligible. Eight cross-label rows, 126 other duplicate rows and 4367 near candidates. BRACOL public files returned HTTP 403. No replacement or tuning. Next check Flutter tests and Gradle compilation.
