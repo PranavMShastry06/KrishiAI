@@ -76,3 +76,6 @@ All 11 live Flutter cases passed via 192.168.31.239 on an isolated port with act
 
 ## December 16 | Demo delivery
 Flutter analysis clean and 14 additional widget tests passed. Open-Meteo returned three days and Overpass repeatedly returned 502. ADB still empty. Preflight verified 85 checksums, one APK, all sample hashes, four offline diagrams, replay counts, PDF and private weight fingerprints. Temporary packaged runtime loaded three local checkpoints, accepted a real maize sample and recovered its SQLite record across process restart. See verification.md for evidence, offline procedure and limits. Release under artifacts/release/KrishiAI. Tag v0.1.0-demo.2.
+
+## December 26 | Recovery from 5b8f2c2
+Saved AGENTS.md, docs/MASTER_PLAN.md and docs/EXECUTION_TRACKER.md. ADB lists one authorized device. Backend discovery ran 16 tests OK, repeat failed test_roundtrip during Flutter work. Retest isolated. See tracker for model metrics, blockers and next commands.
