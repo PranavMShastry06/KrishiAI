@@ -37,7 +37,7 @@ def verify():
         photos = sorted({gallery/"images"/row["file"] for row in csv.DictReader(stream)})
     assert len(photos) == 27
     jdk = Path(os.getenv("JDK_HOME", r"C:\Program Files\Android\Android Studio\jbr"))/"bin"
-    source = Path("mobile/android/app/src/main/kotlin/in/krishi/krishi_ai/Pixels.java")
+    source = Path("mobile/android/app/src/main/java/in/krishi/krishi_ai/Pixels.java")
     with TemporaryDirectory() as folder:
         check = Path(folder)/"Check.java"
         check.write_text(HARNESS)

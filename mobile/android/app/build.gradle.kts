@@ -5,6 +5,8 @@ plugins {
 }
 
 android {
+    // Private verified exports only. Never expose the whole artifacts directory.
+    sourceSets["main"].assets.srcDir("../../../artifacts/mobile")
     namespace = "in.krishi.krishi_ai"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -46,4 +48,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    val runtime = file("../../../artifacts/ort.aar")
+    if (runtime.exists()) {
+        implementation(files(runtime))
+    } else {
+        implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    }
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
 }

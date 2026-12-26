@@ -7,25 +7,54 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private var pending: Pair<String, MethodChannel.Result>? = null
+    private var pending: Pair<ByteArray, MethodChannel.Result>? = null
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val field by lazy { FieldEngine(applicationContext) }
+
+    override fun onDestroy() {
+        worker.execute { field.close() }
+        worker.shutdown()
+        super.onDestroy()
+    }
     private val saveReport = 7241
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "krishi/field")
+            .setMethodCallHandler { call, result ->
+                worker.execute {
+                    try {
+                        fun arg(name: String) = requireNotNull(call.argument<String>(name))
+                        when (call.method) {
+                            "scan" -> result.success(field.scan(arg("crop"),arg("path"),arg("timestamp")))
+                            "history" -> result.success(field.history())
+                            "delete" -> result.success(field.delete(arg("id")))
+                            "pdf" -> result.success(ReportPdf.render(arg("text"),call.argument("photo"),call.argument("overlay")))
+                            else -> result.notImplemented()
+                        }
+                    } catch (e: Exception) {
+                        result.error(if (e is IllegalArgumentException) "invalid" else "unavailable",e.javaClass.simpleName,null)
+                    } catch (e: LinkageError) {
+                        result.error("unavailable","Native runtime unavailable",null)
+                    }
+                }
+            }
         MethodChannel(engine.dartExecutor.binaryMessenger, "krishi/reports")
             .setMethodCallHandler { call, result ->
                 val text = call.argument<String>("text")
+                val pdf = call.argument<ByteArray>("pdf")
                 when {
                     call.method != "save" -> result.notImplemented()
-                    pending != null || text.isNullOrBlank() ->
+                    pending != null || (text.isNullOrBlank() && pdf == null) ->
                         result.error("invalid", "No report or save in progress", null)
                     else -> {
-                        pending = text to result
+                        pending = (pdf ?: requireNotNull(text).toByteArray(Charsets.UTF_8)) to result
                         try {
                             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TITLE, "Krishi-${System.currentTimeMillis()}.txt")
+                                type = if (pdf == null) "text/plain" else "application/pdf"
+                                val ext = if (pdf == null) "txt" else "pdf"
+                                putExtra(Intent.EXTRA_TITLE, "Krishi-${System.currentTimeMillis()}.$ext")
                             }, saveReport)
                         } catch (e: Exception) {
                             pending = null
@@ -51,7 +80,7 @@ class MainActivity : FlutterActivity() {
             try {
                 val uri = requireNotNull(data?.data)
                 requireNotNull(contentResolver.openOutputStream(uri)).use {
-                    it.write(text.toByteArray(Charsets.UTF_8))
+                    it.write(text)
                 }
                 result.success(true)
             } catch (e: Exception) {

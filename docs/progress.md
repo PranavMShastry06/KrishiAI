@@ -112,3 +112,6 @@ Flutter analysis clean. All 16 widget tests passed including six locales, channe
 
 ## December 26 | test: compare ONNX gates and class scores across 117 reviewed images after 8d1c655
 CPU replay agreed with PyTorch on all 117 decisions. 99 accepted correct, 40/47 damage alerts, 0/70 false alerts. Soybean missed six chewing cases, four score rejections and two similarity rejections. Kept frozen calibration. Open-Meteo returned seven days and primary Overpass returned eight elements at the test coordinates. Next verify APK contents.
+
+## December 26 | feat: run private ONNX graphs and generate local Android reports after 40781f0
+Gradle compiled FieldEngine, MainActivity and ReportPdf after explicit PDF close fix. Updated Java source path and app 0.1.1+2. Verified Maven Central ORT 1.32.0 AAR digest against publisher, removed telemetry initializer. Next verify packaged contents and live server integration. Native execution awaits later phone phase.
