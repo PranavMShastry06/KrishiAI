@@ -109,3 +109,6 @@ Audited 9519 TLID files and kept all rows local and ineligible. Eight cross-labe
 
 ## December 26 | feat: add local scan workflow, comparison, PDF actions and localized controls after 7f4c682
 Flutter analysis clean. All 16 widget tests passed including six locales, channel-mocked offline preview, comparison and confirmed deletion, voice and map handoff. Added explicit server switch, GPS override, radii and cached distance ordering. Await native build and cold device checks deferred per latest instructions.
+
+## December 26 | test: compare ONNX gates and class scores across 117 reviewed images after 8d1c655
+CPU replay agreed with PyTorch on all 117 decisions. 99 accepted correct, 40/47 damage alerts, 0/70 false alerts. Soybean missed six chewing cases, four score rejections and two similarity rejections. Kept frozen calibration. Open-Meteo returned seven days and primary Overpass returned eight elements at the test coordinates. Next verify APK contents.
