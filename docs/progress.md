@@ -100,3 +100,6 @@ Identical attachment SHA256 4380EC7BFAA71D41ACB4F5BD3DD9470A8C046F9B850FFAC65CA9
 
 ## December 26 | feat: match Pillow resizing and normalization on the JVM after ae66b7b
 Java tensor matches on 27 of 27 decoded gallery images after matching Pillow 13 pass order. Blank rejected. Includes RGB conversion and scaling after decode only. Next compile native inference worker.
+
+## December 26 | feat: verify private bundle and add future data-preserving deployment after ea0e110
+Three isolated delivery tests passed using mocked subprocess calls only. No physical device operations. Scripts verify manifest and asset presence. Next inspect native build.
