@@ -106,3 +106,6 @@ Three isolated delivery tests passed using mocked subprocess calls only. No phys
 
 ## December 26 | feat: quarantine conflicting and similar tomato images before grouping after 278a85b
 Audited 9519 TLID files and kept all rows local and ineligible. Eight cross-label rows, 126 other duplicate rows and 4367 near candidates. BRACOL public files returned HTTP 403. No replacement or tuning. Next check Flutter tests and Gradle compilation.
+
+## December 26 | feat: add local scan workflow, comparison, PDF actions and localized controls after 7f4c682
+Flutter analysis clean. All 16 widget tests passed including six locales, channel-mocked offline preview, comparison and confirmed deletion, voice and map handoff. Added explicit server switch, GPS override, radii and cached distance ordering. Await native build and cold device checks deferred per latest instructions.

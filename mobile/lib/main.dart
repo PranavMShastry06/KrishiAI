@@ -1,6 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show MethodChannel;
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
@@ -45,6 +48,28 @@ class Krishi extends StatefulWidget {
 }
 
 class _KrishiState extends State<Krishi> {
+  static const field = MethodChannel('krishi/field');
+  // Keep existing configured servers. Fresh installations never upload implicitly.
+  late bool offline =
+      widget.prefs.getBool('offline') ?? !widget.prefs.containsKey('server');
+  XFile? pendingPhoto;
+  Map? comparison;
+  String? filter;
+  bool listening = false;
+  bool manual = false;
+  final latitude = TextEditingController(), longitude = TextEditingController();
+  int radius = 15;
+  ({String key, DateTime time, List rows})? supplierCache;
+
+  @override
+  void dispose() {
+    host.dispose();
+    latitude.dispose();
+    longitude.dispose();
+    if (listening) speech.cancel();
+    super.dispose();
+  }
+
   late String code = widget.prefs.getString('lang') ?? 'en';
   late final host = TextEditingController(
     text: widget.prefs.getString('server') ?? 'http://127.0.0.1:8000',
@@ -75,6 +100,8 @@ class _KrishiState extends State<Krishi> {
       crops.contains(key) ? labels[crops.indexOf(key)] : key;
   void go(String next) => setState(() => page = next);
   void previous() => go(switch (page) {
+    'preview' => 'capture',
+    'compare' || 'pdf' || 'remove' => 'report',
     'capture' => 'crop',
     'report' => back,
     'cam' => 'report',
@@ -117,6 +144,11 @@ class _KrishiState extends State<Krishi> {
             imageQuality: 92,
           );
     if (image == null) return;
+    if (offline) {
+      pendingPhoto = image;
+      go('preview');
+      return;
+    }
     final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
     req.fields.addAll({
       'crop': crop,
@@ -143,26 +175,68 @@ class _KrishiState extends State<Krishi> {
     back = 'home';
     go('report');
   });
+  Future<void> analyse() => run(() async {
+    try {
+      final raw = await field.invokeMethod<String>('scan', {
+        'path': pendingPhoto!.path,
+        'crop': crop,
+        'timestamp': DateTime.now().toIso8601String(),
+      });
+      report = jsonDecode(raw!);
+      pendingPhoto = null;
+      back = 'home';
+      go('report');
+    } on PlatformException catch (error) {
+      messenger.currentState?.showSnackBar(
+        SnackBar(
+          content: Text(
+            error.code == 'invalid' ? t.invalidPhoto : t.modelMissing,
+          ),
+        ),
+      );
+    }
+  }, label: t.analysis);
+
+  Future<List> loadRecords() async {
+    if (!offline) return await getJson(Uri.parse('$base/history/'));
+    final rows = await field.invokeListMethod<String>('history');
+    return rows!.map((row) => jsonDecode(row)).toList();
+  }
+
   Future<void> history() => run(() async {
     historyQuery = '';
-    records = await getJson(Uri.parse('$base/history/'));
+    filter = null;
+    records = await loadRecords();
     go('history');
   }, label: t.history);
   Future<void> nearby(bool weather) => run(() async {
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
+    double north, east;
+    if (manual) {
+      north = double.parse(latitude.text);
+      east = double.parse(longitude.text);
+      if (!north.isFinite ||
+          !east.isFinite ||
+          north.abs() > 90 ||
+          east.abs() > 180) {
+        throw const FormatException();
+      }
+    } else {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever ||
+          !await Geolocator.isLocationServiceEnabled()) {
+        throw Exception();
+      }
+      final pos = await Geolocator.getCurrentPosition().timeout(
+        const Duration(seconds: 25),
+      );
+      north = pos.latitude;
+      east = pos.longitude;
     }
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever ||
-        !await Geolocator.isLocationServiceEnabled()) {
-      throw Exception();
-    }
-    final pos = await Geolocator.getCurrentPosition().timeout(
-      const Duration(seconds: 25),
-    );
-    final lat = pos.latitude.toStringAsFixed(3),
-        lon = pos.longitude.toStringAsFixed(3);
+    final lat = north.toStringAsFixed(3), lon = east.toStringAsFixed(3);
     if (weather) {
       final cached = weatherCache;
       final location = '$lat,$lon';
@@ -201,12 +275,20 @@ class _KrishiState extends State<Krishi> {
       go('weather');
     } else {
       final query =
-          '[out:json][timeout:20];nwr["shop"~"^(agrarian|agricultural_supplies|pesticide)\$"](around:15000,$lat,$lon);out center 40;';
+          '[out:json][timeout:8];(nwr["shop"~"^(agrarian|agricultural_supplies|pesticide)\$"](around:${radius * 1000},$lat,$lon);nwr["office"="government"]["name"~"agriculture|krishi vigyan",i](around:${radius * 1000},$lat,$lon););out center 40;';
       shopSearch = Uri.https('www.google.com', '/maps/search/', {
         'api': '1',
         'query': 'agricultural pesticide shops near $lat,$lon',
       });
       shopLookupFailed = false;
+      final cached = supplierCache;
+      if (cached != null &&
+          cached.key == query &&
+          DateTime.now().difference(cached.time).inMinutes < 15) {
+        shops = cached.rows;
+        go('shops');
+        return;
+      }
       shops = [];
       for (final host in ['overpass-api.de', 'overpass.kumi.systems']) {
         try {
@@ -214,7 +296,26 @@ class _KrishiState extends State<Krishi> {
             Uri.https(host, '/api/interpreter', {'data': query}),
           ).timeout(const Duration(seconds: 10));
           if (response['remark'] != null) throw const FormatException();
-          shops = response['elements'] as List;
+          shops = [];
+          for (final item in response['elements'] as List) {
+            final point = item['center'] ?? item;
+            if (point['lat'] is! num ||
+                point['lon'] is! num ||
+                item['tags'] is! Map) {
+              continue;
+            }
+            final distance = Geolocator.distanceBetween(
+              north,
+              east,
+              (point['lat'] as num).toDouble(),
+              (point['lon'] as num).toDouble(),
+            );
+            shops.add({...item as Map, 'distance': distance});
+          }
+          shops.sort(
+            (a, b) => (a['distance'] as double).compareTo(b['distance']),
+          );
+          supplierCache = (key: query, time: DateTime.now(), rows: shops);
           shopLookupFailed = false;
           break;
         } catch (_) {
@@ -224,7 +325,8 @@ class _KrishiState extends State<Krishi> {
       go('shops');
     }
   }, label: weather ? t.weather : t.shops);
-  String get summary {
+  String get summary => describe(report);
+  String describe(Map report) {
     final d = report['damage_type'];
     final label = switch (d) {
       'healthy' => t.healthy,
@@ -240,7 +342,10 @@ class _KrishiState extends State<Krishi> {
       'Caterpillar or semilooper' => t.caterpillar,
       _ => '',
     };
-    final cause = pest.isEmpty ? '' : '\n${t.probable} · $pest';
+    final species = report['pest'] == 'Fall armyworm'
+        ? ' (Spodoptera frugiperda)'
+        : '';
+    final cause = pest.isEmpty ? '' : '\n${t.probable} · $pest$species';
     final result = switch (report['status']) {
       'completed' =>
         '$label$cause\n${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%',
@@ -254,11 +359,68 @@ class _KrishiState extends State<Krishi> {
     return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${d == 'healthy' ? t.monitor : t.advice}";
   }
 
+  /// Android renders localized text with system fonts and returns a real PDF.
+  Future<void> exportPdf(bool share) => run(() async {
+    Uint8List? overlay;
+    if (!offline && report['status'] == 'completed') {
+      try {
+        final response = await http
+            .get(
+              Uri.parse(
+                "$base/history/${report['id'] ?? report['scan_id']}/explanation",
+              ),
+            )
+            .timeout(const Duration(seconds: 8));
+        if (response.statusCode == 200) overlay = response.bodyBytes;
+      } catch (_) {
+        // A missing explanation should not prevent exporting the written report.
+      }
+    }
+    final bytes = await field.invokeMethod<Uint8List>('pdf', {
+      'text': overlay == null ? summary : '$summary\n\nGrad-CAM · ${t.focus}',
+      'photo': offline ? report['photo'] : null,
+      'overlay': overlay,
+    });
+    if (bytes == null ||
+        bytes.length < 5 ||
+        ascii.decode(bytes.take(5).toList()) != '%PDF-') {
+      throw const FormatException();
+    }
+    if (share) {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
+          fileNameOverrides: ['Krishi.pdf'],
+        ),
+      );
+    } else {
+      await const MethodChannel('krishi/reports')
+          .invokeMethod<bool>('save', {'pdf': bytes});
+    }
+  });
+
+  Widget photograph(String path) => ClipRRect(
+    borderRadius: BorderRadius.circular(18),
+    child: Image.file(
+      File(path),
+      cacheWidth: 800,
+      height: 220,
+      fit: BoxFit.contain,
+      errorBuilder: (_, e, s) => Text(t.invalidPhoto),
+    ),
+  );
+
   Future<void> speak(String text) => run(() async {
     if (await audio.setLanguage('$code-IN') != 1) throw Exception();
     if (await audio.speak(text) != 1) throw Exception();
   });
-  Widget row(IconData icon, String title, VoidCallback action) => ListTile(
+  Widget row(
+    IconData icon,
+    String title,
+    VoidCallback action, {
+    String? detail,
+  }) => ListTile(
+    subtitle: detail == null ? null : Text(detail),
     contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
     leading: Icon(icon, color: const Color(0xff236045)),
     title: Text(title),
@@ -295,6 +457,17 @@ class _KrishiState extends State<Krishi> {
   );
   Map<String, VoidCallback> get commands => {
     t.scan: () => go('crop'),
+    t.crop: () => go('crop'),
+    t.settings: () => go('settings'),
+    t.languageLabel: () => go('settings'),
+    if (page != 'home') t.backLabel: previous,
+    if (page == 'preview') t.analysePhoto: analyse,
+    if (page == 'report') t.report: () => speak(summary),
+    for (final entry in names.entries)
+      entry.value: () {
+        widget.prefs.setString('lang', entry.key);
+        setState(() => code = entry.key);
+      },
     t.history: history,
     t.weather: () => nearby(true),
     t.shops: () => nearby(false),
@@ -307,11 +480,24 @@ class _KrishiState extends State<Krishi> {
     if (page == 'capture') t.camera: () => capture(ImageSource.camera),
   };
   Future<void> listen() => run(() async {
-    if (!await speech.initialize(onError: (_) => fail())) throw Exception();
+    if (!await speech.initialize(
+      onError: (_) {
+        if (mounted) setState(() => listening = false);
+        fail();
+      },
+      onStatus: (status) {
+        if (mounted) setState(() => listening = status == 'listening');
+      },
+    )) {
+      throw Exception();
+    }
     final ids = await speech.locales();
     final id = ids.firstWhere((e) => e.localeId.startsWith(code)).localeId;
     await speech.listen(
-      listenOptions: SpeechListenOptions(localeId: id),
+      listenOptions: SpeechListenOptions(
+        localeId: id,
+        listenFor: const Duration(seconds: 15),
+      ),
       onResult: (r) {
         if (!r.finalResult) return;
         final words = r.recognizedWords.trim().toLowerCase();
@@ -361,11 +547,35 @@ class _KrishiState extends State<Krishi> {
             t.gallery,
             () => capture(ImageSource.gallery),
           ),
-          Text(base),
+          Text(offline ? t.onDevice : base),
+        ];
+      case 'preview':
+        return [
+          heading(t.preview),
+          photograph(pendingPhoto!.path),
+          Text(local(crop)),
+          Text(t.offlineHint),
+          const SizedBox(height: 16),
+          primary(t.analysePhoto, analyse),
+          row(Icons.arrow_back, t.backLabel, previous),
         ];
       case 'history':
         return [
           heading(t.history),
+          Text(offline ? t.onDevice : base),
+          if (records.isNotEmpty)
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final key in crops)
+                  FilterChip(
+                    label: Text(local(key)),
+                    selected: filter == key,
+                    onSelected: (selected) =>
+                        setState(() => filter = selected ? key : null),
+                  ),
+              ],
+            ),
           if (records.isEmpty) Text(t.empty),
           if (records.isNotEmpty)
             TextFormField(
@@ -377,9 +587,10 @@ class _KrishiState extends State<Krishi> {
               onChanged: (value) => setState(() => historyQuery = value),
             ),
           for (final r in records)
-            if ("${local(r['crop'])} #${r['id']} ${r['created_at']}"
-                .toLowerCase()
-                .contains(historyQuery.trim().toLowerCase()))
+            if ((filter == null || filter == r['crop']) &&
+                "${local(r['crop'])} #${r['id']} ${r['created_at']}"
+                    .toLowerCase()
+                    .contains(historyQuery.trim().toLowerCase()))
               row(
                 Icons.article_outlined,
                 "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
@@ -390,15 +601,58 @@ class _KrishiState extends State<Krishi> {
                 },
               ),
         ];
+      case 'compare':
+        return [
+          heading(t.compare),
+          for (final item in [report, comparison!]) ...[
+            if (offline && item['photo'] != null) photograph(item['photo']),
+            Text(describe(item)),
+            const Divider(height: 32),
+          ],
+        ];
+      case 'remove':
+        return [
+          heading('${t.removeScan}?'),
+          Text(summary),
+          row(Icons.arrow_back, t.backLabel, previous),
+          primary(
+            t.removeScan,
+            () => run(() async {
+              if (await field.invokeMethod<bool>('delete', {
+                    'id': report['id'],
+                  }) !=
+                  true) {
+                throw Exception();
+              }
+              records = await loadRecords();
+              report = {};
+              comparison = null;
+              go('history');
+            }),
+          ),
+        ];
+      case 'pdf':
+        return [
+          heading('Krishi AI · PDF'),
+          if (offline && report['photo'] != null) photograph(report['photo']),
+          Text(summary),
+          row(Icons.download_outlined, t.save, () => exportPdf(false)),
+          row(Icons.share_outlined, t.share, () => exportPdf(true)),
+        ];
       case 'report':
         return [
           heading(t.report),
+          if (offline) ...[
+            Text(t.localSaved),
+            if (report['photo'] != null) photograph(report['photo']),
+          ],
           SelectableText(
             summary,
             style: const TextStyle(fontSize: 20, height: 1.55),
           ),
           const Divider(height: 44),
-          if (report['status'] == 'completed')
+          if (offline) Text(t.offlineHint),
+          if (!offline && report['status'] == 'completed')
             row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
           row(Icons.volume_up_outlined, t.report, () => speak(summary)),
           row(
@@ -418,6 +672,33 @@ class _KrishiState extends State<Krishi> {
               );
             }, label: t.share),
           ),
+          row(Icons.picture_as_pdf_outlined, 'PDF', () => go('pdf')),
+          row(
+            Icons.history,
+            t.compare,
+            () => run(() async {
+              final rows = await loadRecords();
+              final index = rows.indexWhere(
+                (r) => r['id'] == (report['id'] ?? report['scan_id']),
+              );
+              comparison = index < 0
+                  ? null
+                  : rows
+                        .skip(index + 1)
+                        .where((r) => r['crop'] == report['crop'])
+                        .firstOrNull;
+              if (comparison == null) {
+                messenger.currentState?.showSnackBar(
+                  SnackBar(content: Text(t.empty)),
+                );
+              } else {
+                go('compare');
+              }
+            }),
+          ),
+          row(Icons.storefront, t.shops, () => nearby(false)),
+          if (offline)
+            row(Icons.delete_outline, t.removeScan, () => go('remove')),
         ];
       case 'cam':
         return [
@@ -431,6 +712,42 @@ class _KrishiState extends State<Krishi> {
       case 'settings':
         return [
           heading(t.settings),
+          SwitchListTile(
+            title: const Text('GPS'),
+            value: !manual,
+            onChanged: (value) => setState(() => manual = !value),
+          ),
+          if (manual) ...[
+            TextField(
+              controller: latitude,
+              decoration: const InputDecoration(labelText: '↕  −90° … +90°'),
+            ),
+            TextField(
+              controller: longitude,
+              decoration: const InputDecoration(labelText: '↔  −180° … +180°'),
+            ),
+          ],
+          Text(t.shops),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final km in [5, 15, 30])
+                ChoiceChip(
+                  label: Text('$km km'),
+                  selected: radius == km,
+                  onSelected: (_) => setState(() => radius = km),
+                ),
+            ],
+          ),
+          SwitchListTile(
+            title: Text(t.onDevice),
+            subtitle: Text(t.offlineHint),
+            value: offline,
+            onChanged: (value) {
+              widget.prefs.setBool('offline', value);
+              setState(() => offline = value);
+            },
+          ),
           language,
           const SizedBox(height: 24),
           TextField(
@@ -487,13 +804,13 @@ class _KrishiState extends State<Krishi> {
         return [
           heading(t.shops),
           Text(t.unverified),
-          const Text('15 km · © OpenStreetMap contributors · Overpass'),
+          Text('$radius km · © OpenStreetMap contributors · Overpass'),
           if (shops.isEmpty) Text(shopLookupFailed ? t.failed : t.empty),
           row(Icons.map_outlined, 'Google Maps', () => openMap(shopSearch)),
           for (final item in shops)
             row(
               Icons.directions_outlined,
-              item['tags']['name'] ?? item['tags']['shop'],
+              item['tags']['name'] ?? t.shops,
               () {
                 final p = item['center'] ?? item;
                 openMap(
@@ -503,6 +820,8 @@ class _KrishiState extends State<Krishi> {
                   }),
                 );
               },
+              detail:
+                  "${(item['distance'] / 1000).toStringAsFixed(1)} km  ${item['tags']['phone'] ?? item['tags']['contact:phone'] ?? ''}",
             ),
         ];
       default:
@@ -511,7 +830,11 @@ class _KrishiState extends State<Krishi> {
             padding: const EdgeInsets.all(24),
             margin: const EdgeInsets.only(bottom: 22),
             decoration: BoxDecoration(
-              color: const Color(0xffdeedcf),
+              gradient: const LinearGradient(
+                colors: [Color(0xffdeedcf), Color(0xfff4ecd0)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(26),
             ),
             child: Column(
@@ -523,6 +846,10 @@ class _KrishiState extends State<Krishi> {
                   color: Color(0xff205537),
                 ),
                 heading(t.scan),
+                Text(
+                  offline ? t.onDevice : base,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 Text(t.intro),
                 const SizedBox(height: 24),
                 primary(t.crop, () => go('crop')),
@@ -570,11 +897,18 @@ class _KrishiState extends State<Krishi> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               actions: [
-                if (!busy && ['home', 'crop', 'capture'].contains(page))
+                if (!busy && page != 'intro')
                   IconButton(
                     tooltip: t.voice,
-                    onPressed: listen,
-                    icon: const Icon(Icons.mic_none),
+                    onPressed: listening
+                        ? () async {
+                            await speech.cancel();
+                            if (mounted) setState(() => listening = false);
+                          }
+                        : listen,
+                    icon: Icon(
+                      listening ? Icons.stop_circle_outlined : Icons.mic_none,
+                    ),
                   ),
               ],
             ),
