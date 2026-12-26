@@ -36,8 +36,29 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(history.get_history(db)), 4)
             with self.assertRaises(HTTPException):
                 await scan.scan_crop(UploadFile(BytesIO(b"bad")), "rice", "Hindi", db)
+            photo = Path(tmp) / record.image_path
+            overlay = photo.with_suffix(".cam.jpg")
+            overlay.touch()
             history.delete_scan(record.id, db)
+            self.assertFalse(photo.exists())
+            self.assertFalse(overlay.exists())
             self.assertEqual(len(history.get_history(db)), 3)
+
+    def test_delete_preserves_shared_and_unmanaged_files(self):
+        engine = create_engine("sqlite://")
+        Base.metadata.create_all(engine)
+        with TemporaryDirectory() as tmp, Session(engine) as db, patch.object(
+                image_service, "UPLOAD_DIR", Path(tmp)):
+            shared = "a" * 32 + ".jpg"
+            for name in (shared, "notes.jpg"):
+                (Path(tmp) / name).touch()
+            for name in (shared, shared, "notes.jpg"):
+                db.add(history.Scan(crop="rice", image_path=name))
+            db.commit()
+            history.delete_scan(1, db)
+            history.delete_scan(3, db)
+            self.assertTrue((Path(tmp) / shared).exists())
+            self.assertTrue((Path(tmp) / "notes.jpg").exists())
 
     async def test_failed_inference_removes_generated_files(self):
         def fail(path, crop):

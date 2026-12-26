@@ -1,5 +1,9 @@
 
+import logging
+import re
+
 from fastapi import APIRouter, Depends, HTTPException
+from backend.app.services import image_service
 from sqlalchemy.orm import Session
 
 from backend.app.core.database import get_db
@@ -42,10 +46,22 @@ def delete_scan(scan_id: int, db: Session = Depends(get_db)):
             detail="Scan not found"
         )
 
+    filename = scan.image_path
     db.delete(scan)
     db.commit()
 
+    if (filename and re.fullmatch(r"[0-9a-f]{32}\.jpg", filename)
+            and not db.query(Scan.id).filter(Scan.image_path == filename).first()):
+        photo = image_service.UPLOAD_DIR / filename
+        for path in (photo, photo.with_suffix(".cam.jpg")):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                logging.getLogger(__name__).warning("File cleanup failed for scan %d", scan_id)
+
     return {"message": "Scan deleted successfully"}
+
+
 @router.get("/{scan_id}/explanation")
 def explanation(scan_id: int, db: Session = Depends(get_db)):
     from fastapi.responses import FileResponse

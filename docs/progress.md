@@ -82,3 +82,6 @@ Saved AGENTS.md, docs/MASTER_PLAN.md and docs/EXECUTION_TRACKER.md. ADB lists on
 
 ## December 26 | Presentation after 4064838
 Added ER, use case and scan sequence views in docs/diagrams.md and a ten-minute walkthrough in docs/rehearsal.md. Checked seven Mermaid blocks and ten timed sections. Existing offline export still covers the original four diagrams. Next verify Android and CPU export per tracker.
+
+## December 26 | fix: clean up managed photos after history deletion after 06e3f8c
+Delete managed JPEG and overlay after committing scan deletion. Preserve shared and unrelated files. All 17 backend tests passed including HTTP retry. Next verify mobile services.
