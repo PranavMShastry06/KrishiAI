@@ -1,8 +1,8 @@
-KRISHI AI | Windows and Android demonstration
+KRISHI AI | Windows and Android demonstration | v0.1.0-demo.3
 
 Open docs/presentation.html in a web browser or read docs/presentation.pdf.
-Read docs/rehearsal.md for the five-minute walkthrough and 50 viva answers.
-Open docs/diagrams.html for the four diagrams or docs/diagrams.md for source.
+Read docs/rehearsal.md for five- and ten-minute walkthroughs and 50 viva answers.
+Open docs/diagrams.html for the four diagrams or docs/diagrams.md for seven diagrams.
 Read docs/submission.md for methodology, evidence and limitations.
 See docs/verification.md and docs/metrics/ for test results.
 See models.txt for the verified private checkpoint fingerprints.

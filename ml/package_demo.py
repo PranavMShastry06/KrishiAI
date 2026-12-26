@@ -41,6 +41,8 @@ def assemble(folder):
     tracked = subprocess.check_output(["git", "ls-files", "docs", "backend/app"], cwd=ROOT,
                                       text=True).splitlines()
     for name in tracked:
+        if name in {"docs/MASTER_PLAN.md", "docs/EXECUTION_TRACKER.md"}:
+            continue
         if ((name.startswith("docs/") and name.endswith((".md", ".html", ".json")))
                 or (name.startswith("backend/app/") and name.endswith(".py"))):
             put(ROOT / name, name)
@@ -86,7 +88,7 @@ def assemble(folder):
 
 
 def main():
-    destination = OUT / "release" / "KrishiAI"
+    destination = OUT / "release" / "KrishiAI-v0.1.0-demo.3"
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         raise FileExistsError(f"Preserving {destination}. Archive it before rebuilding.")

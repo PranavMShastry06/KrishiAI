@@ -7,3 +7,8 @@ Baseline 5b8f2c2, v0.1.0-demo.2 preserved in artifacts/release/KrishiAI. Use git
 No retraining. Historical HTTP replay in docs/metrics/http.json and README. Local checkpoints maize 704b02195ffc (35/40, 14/14 alerts), rice 9b2bb3273ed9 (31/34, 13/14), soybean eb38ffc51483-temperature-v1 (33/43, 13/19). Wheat has mixed hosts and visible insects. Tomato has four conflicting pixel matches and missing session IDs. Hold training.
 
 Active work covers weather, provider failover and history. Next run .venv\Scripts\python -m unittest discover -s tests -v in isolation. Check Flutter analysis and tests, verify APK signature, then adb install -r and adb reverse tcp:8000 tcp:8000 with one authorized device. Check foreground activity and app logs. Preserve the existing database. Remaining scope includes independent data, offline export and parity, voice, reports, UI, device scenarios and release verification per MASTER_PLAN.md.
+
+## December 26 verification update
+4064838 recovery, 06e3f8c diagrams and talk, f629681 history cleanup, 78caced CPU exports, 48f08aa mobile. 17 backend tests, 14 Flutter widgets, services rerun and analysis passed. Real HTTP replay preserved all 117 outcomes by aggregate counts with 99 correct accepted and 18 uncertain. CPU parity on 27 gallery photos. One phone installed and opened the debug build. See docs/verification.md for boundaries.
+
+Next run C:\Android\Sdk\platform-tools\adb.exe devices and start.bat on the prepared laptop, then verify a credited scan on the unlocked phone. Validate offline preprocessing and Android runtime separately. Master plan items remain open for additional crops, independent data, PDF generation, comparison, UI, hands-free voice and live provider QA.

@@ -91,3 +91,6 @@ Ran .venv Python -m ml.export_mobile with onnx 1.24.0 and onnxruntime 1.32.0. Lo
 
 ## December 26 | feat: extend forecasts, retry shop lookup and filter scan history after 78caced
 Six localized seven-day forecasts, 15 minute location cache, two Overpass attempts before Maps and local crop/date/ID history search. Analysis clean, 14 widgets passed, 3 services retested with host checks. Debug APK v2 verified, adb install -r successful, cold launch 3930 ms, dashboard controls seen. Later crop button unavailable for automation. Live providers and physical captures pending.
+
+## December 26 | build: package verified Android demo 3 alongside stable demo after 48f08aa
+Replayed 117 images via CPU API. 99 correct accepted, 18 uncertain, 99 overlays. Alert counts unchanged. Pillow warned about large source during resizing. Packaged artifacts/release/KrishiAI-v0.1.0-demo.3 and independently verified all 85 manifest hashes. Preserved demo.2. Next validate the unlocked phone workflow per tracker.

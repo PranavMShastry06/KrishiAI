@@ -1,4 +1,14 @@
-﻿# Verification for December 17
+﻿# Verification and release notes
+
+## December 26, v0.1.0-demo.3
+
+Debug APK SHA-256 B19ADAC388AD9BC5671C03685364A44665453FD325705419BCAC18F38E0D72E4, 204803041 bytes. Flutter SHA-1 matched and apksigner verified v2. Kotlin migration warning. No production signing configured. ADB installed with -r on one authorized phone and started MainActivity cold in 3930 ms. The dashboard exposed crop chooser, history, weather, shops, settings and help. Later the crop control was unavailable. Physical capture, permissions, speech, sharing and GPS await validation.
+
+Analysis clean. Fourteen Flutter widget tests passed and three services tests passed again with host checks. Live supplier reliability remains unverified. Backend passed 17 tests including shared-file retention and HTTP persistence. One earlier HTTP test failed under load for an undetermined reason.
+
+Desktop CPU ONNX agreed with PyTorch on class and both decision gates for 12 rice, 9 maize and 6 soybean gallery images. Maximum absolute output difference below 0.000008. Android execution and end-to-end offline scanning remain open.
+
+## Historical checks for December 17
 
 ## Android demo build
 
