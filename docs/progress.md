@@ -121,3 +121,6 @@ Rendered all seven Mermaid views and slide PDF using local headless Chrome. Andr
 
 ## December 26 | test: verify seven-day cache and local PDF channel handoff after cfc3fb2
 17 Flutter tests passed. Analysis clean. PDF fixture validates Dart transport only. Real Android font rendering remains pending. Next run python -m ml.package_demo and verify checksums.
+
+## December 27 | build: verify private model assets and package Android demo 4 after 82dddd8
+91 checksums verified twice and root verify.bat passed. APK v2 verified for three Android ABIs, target 36 and minimum 24. Next extend offline UI and repeat laptop verification.

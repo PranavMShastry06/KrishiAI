@@ -15,3 +15,7 @@ Next run C:\Android\Sdk\platform-tools\adb.exe devices and start.bat on the prep
 
 ## Demo.4 supersedes earlier phone actions
 No device checks until explicitly requested. Base 21d14e6. Verify Java preprocessing with .venv\Scripts\python -m ml.verify_pixels. Integrate private ONNX assets, test and package locally. Preserve the demo.3 release.
+
+## December 27 | Demo.4 verified
+Base 21d14e6. ae66b7b scope, ea0e110 pixels, 278a85b deployment, 7f4c682 tomato, 8d1c655 Flutter, 40781f0 ONNX parity, 704cbc2 native runtime, cfc3fb2 docs, 82dddd8 tests. See git log --name-only for paths. Models unchanged. 20 Python, 17 widgets, 11 live Flutter tests and analysis passed. All 117 CPU decisions matched across frameworks. 27 exact RGB tensor matches. APK Android 0.1.1+2 private debug verified, 91 manifest files. Run verify.bat. Do not run deploy.bat until the phone phase. Prior device observations apply only to older releases.
+Next improve embedded map interaction, speech routing and self-checks. Fourth crop blocked by label and grouping gaps. Preserve the current checkpoints and package. Real hardware and signing remain pending.

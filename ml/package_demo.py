@@ -2,11 +2,13 @@
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import zipfile
+from delivery import VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts"
@@ -30,13 +32,31 @@ def assemble(folder):
         shutil.copyfile(source, path)
 
     require(digest(APK, "sha1") == Path(str(APK) + ".sha1").read_text().strip(), "APK digest")
+    sdk = Path(os.getenv("ANDROID_SDK_ROOT", r"C:\Android\Sdk")) / "build-tools/36.0.0"
+    java = Path(r"C:\Program Files\Android\Android Studio\jbr\bin\java.exe")
+    subprocess.run([str(java) if java.exists() else "java", "-jar", sdk/"lib/apksigner.jar",
+                    "verify", "--verbose", APK], check=True)
+    info = subprocess.check_output([sdk/"aapt.exe", "dump", "badging", APK],
+                                   encoding="utf8",errors="replace")
+    for marker in ("name='in.krishi.krishi_ai'", "versionCode='2'", "versionName='0.1.1'",
+                   "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
+                   "android.permission.ACCESS_FINE_LOCATION"):
+        require(marker in info, marker)
+    assets = json.loads((ROOT/"docs/metrics/mobile-assets.json").read_text())
     with zipfile.ZipFile(APK) as archive:
+        for name, expected in assets.items():
+            require(hashlib.sha256(archive.read("assets/"+name)).hexdigest() == expected, name)
+        for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
+            for lib in ("onnxruntime", "onnxruntime4j_jni"):
+                archive.getinfo(f"lib/{abi}/lib{lib}.so")
+        require({p for p in archive.namelist() if p.endswith(".onnx")} ==
+                {"assets/"+crop+".onnx" for crop in ("rice","maize","soybean")}, "Graph inventory")
         require(archive.testzip() is None, "Invalid APK")
         require(not any(n.endswith((".pt", ".pth", ".db", ".env")) for n in archive.namelist()),
                 "Unexpected private APK content")
     put(APK, "android/KrishiAI-debug.apk")
     for name in ("setup.bat", "start.bat", "stop.bat", "demo_launcher.py", "demo_wifi.py", "requirements.txt",
-                 "ml/model.py", "docs/START-HERE.txt"):
+                 "delivery.py", "verify.bat", "deploy.bat", "ml/model.py", "docs/START-HERE.txt"):
         put(ROOT / name, Path(name).name if name.startswith("docs/") else name)
     tracked = subprocess.check_output(["git", "ls-files", "docs", "backend/app"], cwd=ROOT,
                                       text=True).splitlines()
@@ -49,12 +69,12 @@ def assemble(folder):
     for name in ("presentation.html", "rehearsal.md", "diagrams.md", "submission.md",
                  "demo-samples.md", "verification.md"):
         require((folder / "docs" / name).is_file(), name)
-    pdf = OUT / "presentation.pdf"
+    pdf = OUT / "demo4-slides.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Presentation PDF")
     put(pdf, "docs/presentation.pdf")
-    diagrams = OUT / "diagrams.html"
+    diagrams = OUT / "demo4-diagrams.html"
     content = diagrams.read_text(encoding="utf8")
-    require(content.count("<svg") == 4 and "<script" not in content, "Diagram export")
+    require(content.count("<svg") == 7 and "<script" not in content, "Diagram export")
     put(diagrams, "docs/diagrams.html")
     samples = OUT / "demo-samples"
     for name in ("README.md", "index.csv"):
@@ -76,7 +96,7 @@ def assemble(folder):
                 require(results[crop][key] == expected, f"Changed {crop} {key}. Review metrics first.")
     put(OUT / "http.json", "docs/metrics/final-replay.json")
     with (folder / "models.txt").open("w", encoding="utf8") as report:
-        print("Experimental deployments verified on the demo laptop. Weights stay private.", file=report)
+        print("Private APK contains three ONNX graphs. Keep this bundle local. Server checkpoints separate.", file=report)
         for crop, data in results.items():
             name = crop + ".pt"
             print(name, data["version"], "SHA256", digest(OUT / name), file=report)
@@ -88,7 +108,7 @@ def assemble(folder):
 
 
 def main():
-    destination = OUT / "release" / "KrishiAI-v0.1.0-demo.3"
+    destination = OUT / "release" / VERSION
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         raise FileExistsError(f"Preserving {destination}. Archive it before rebuilding.")
