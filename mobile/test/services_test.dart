@@ -74,10 +74,12 @@ void main() {
         find.widgetWithText(ListTile, 'Nearby farm shops'),
       );
       Uri? requested;
+      final hosts = <String>[];
       http.runWithClient(
         () => tile.onTap!(),
         () => MockClient((req) async {
           requested = req.url;
+          hosts.add(req.url.host);
           if (outage) return http.Response('', 503);
           return http.Response(
             jsonEncode({
@@ -93,6 +95,10 @@ void main() {
         }),
       );
       await tester.pumpAndSettle();
+      expect(hosts, [
+        'overpass-api.de',
+        if (outage) 'overpass.kumi.systems',
+      ]);
       expect(
         requested?.queryParameters['data'],
         contains('15000,12.970,77.590'),

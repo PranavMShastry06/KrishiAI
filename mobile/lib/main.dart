@@ -59,6 +59,8 @@ class _KrishiState extends State<Krishi> {
   Map report = {};
   List records = [], shops = [];
   String forecast = '';
+  ({String location, DateTime at, dynamic data})? weatherCache;
+  String historyQuery = '';
   bool shopLookupFailed = false;
   late Uri shopSearch;
 
@@ -142,6 +144,7 @@ class _KrishiState extends State<Krishi> {
     go('report');
   });
   Future<void> history() => run(() async {
+    historyQuery = '';
     records = await getJson(Uri.parse('$base/history/'));
     go('history');
   }, label: t.history);
@@ -161,16 +164,28 @@ class _KrishiState extends State<Krishi> {
     final lat = pos.latitude.toStringAsFixed(3),
         lon = pos.longitude.toStringAsFixed(3);
     if (weather) {
-      final data = await getJson(
-        Uri.https('api.open-meteo.com', '/v1/forecast', {
-          'latitude': lat,
-          'longitude': lon,
-          'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
-          'timezone': 'auto',
-          'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum',
-          'forecast_days': '3',
-        }),
-      );
+      final cached = weatherCache;
+      final location = '$lat,$lon';
+      final now = DateTime.now();
+      final dynamic data;
+      if (cached != null &&
+          cached.location == location &&
+          !now.isBefore(cached.at) &&
+          now.difference(cached.at).inMinutes < 15 &&
+          now.day == cached.at.day) {
+        data = cached.data;
+      } else {
+        data = await getJson(
+          Uri.https('api.open-meteo.com', '/v1/forecast', {
+            'latitude': lat,
+            'longitude': lon,
+            'current': 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
+            'timezone': 'auto',
+            'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum',
+            'forecast_days': '7',
+          }),
+        );
+      }
       final c = data['current'];
       forecast =
           "${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
@@ -179,6 +194,9 @@ class _KrishiState extends State<Krishi> {
       for (var i = 0; i < daily['time'].length; i++) {
         forecast +=
             "\n${daily['time'][i]}\n${daily['temperature_2m_min'][i]}–${daily['temperature_2m_max'][i]} °C  ·  ${daily['precipitation_sum'][i]} mm";
+      }
+      if (cached?.data != data) {
+        weatherCache = (location: location, at: now, data: data);
       }
       go('weather');
     } else {
@@ -189,13 +207,19 @@ class _KrishiState extends State<Krishi> {
         'query': 'agricultural pesticide shops near $lat,$lon',
       });
       shopLookupFailed = false;
-      try {
-        shops = (await getJson(
-          Uri.https('overpass-api.de', '/api/interpreter', {'data': query}),
-        ))['elements'];
-      } catch (_) {
-        shops = [];
-        shopLookupFailed = true;
+      shops = [];
+      for (final host in ['overpass-api.de', 'overpass.kumi.systems']) {
+        try {
+          final response = await getJson(
+            Uri.https(host, '/api/interpreter', {'data': query}),
+          ).timeout(const Duration(seconds: 10));
+          if (response['remark'] != null) throw const FormatException();
+          shops = response['elements'] as List;
+          shopLookupFailed = false;
+          break;
+        } catch (_) {
+          shopLookupFailed = true;
+        }
       }
       go('shops');
     }
@@ -343,16 +367,28 @@ class _KrishiState extends State<Krishi> {
         return [
           heading(t.history),
           if (records.isEmpty) Text(t.empty),
-          for (final r in records)
-            row(
-              Icons.article_outlined,
-              "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
-              () {
-                report = r;
-                back = 'history';
-                go('report');
-              },
+          if (records.isNotEmpty)
+            TextFormField(
+              initialValue: historyQuery,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                labelText: t.history,
+              ),
+              onChanged: (value) => setState(() => historyQuery = value),
             ),
+          for (final r in records)
+            if ("${local(r['crop'])} #${r['id']} ${r['created_at']}"
+                .toLowerCase()
+                .contains(historyQuery.trim().toLowerCase()))
+              row(
+                Icons.article_outlined,
+                "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
+                () {
+                  report = r;
+                  back = 'history';
+                  go('report');
+                },
+              ),
         ];
       case 'report':
         return [

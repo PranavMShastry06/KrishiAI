@@ -88,3 +88,6 @@ Delete managed JPEG and overlay after committing scan deletion. Preserve shared 
 
 ## December 26 | feat: export CPU ONNX classifiers and verify gallery parity after f629681
 Ran .venv Python -m ml.export_mobile with onnx 1.24.0 and onnxruntime 1.32.0. Local artifacts/mobile graphs matched PyTorch class and both gates for 12 rice, 9 maize and 6 soybean gallery photos. Maximum absolute deviations 4.18e-7, 7.93e-6 and 3.88e-7 or less. Classifier only, no new accuracy claim. Next validate preprocessing, contrast rejection, memory and latency on Android before offline use.
+
+## December 26 | feat: extend forecasts, retry shop lookup and filter scan history after 78caced
+Six localized seven-day forecasts, 15 minute location cache, two Overpass attempts before Maps and local crop/date/ID history search. Analysis clean, 14 widgets passed, 3 services retested with host checks. Debug APK v2 verified, adb install -r successful, cold launch 3930 ms, dashboard controls seen. Later crop button unavailable for automation. Live providers and physical captures pending.
