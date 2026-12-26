@@ -85,3 +85,6 @@ Added ER, use case and scan sequence views in docs/diagrams.md and a ten-minute 
 
 ## December 26 | fix: clean up managed photos after history deletion after 06e3f8c
 Delete managed JPEG and overlay after committing scan deletion. Preserve shared and unrelated files. All 17 backend tests passed including HTTP retry. Next verify mobile services.
+
+## December 26 | feat: export CPU ONNX classifiers and verify gallery parity after f629681
+Ran .venv Python -m ml.export_mobile with onnx 1.24.0 and onnxruntime 1.32.0. Local artifacts/mobile graphs matched PyTorch class and both gates for 12 rice, 9 maize and 6 soybean gallery photos. Maximum absolute deviations 4.18e-7, 7.93e-6 and 3.88e-7 or less. Classifier only, no new accuracy claim. Next validate preprocessing, contrast rejection, memory and latency on Android before offline use.
