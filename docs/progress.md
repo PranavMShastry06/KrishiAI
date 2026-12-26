@@ -97,3 +97,6 @@ Replayed 117 images via CPU API. 99 correct accepted, 18 uncertain, 99 overlays.
 
 ## Demo.4 recovery from 21d14e6
 Identical attachment SHA256 4380EC7BFAA71D41ACB4F5BD3DD9470A8C046F9B850FFAC65CA97236E4B80DED. Confirmed three export pairs and user formatting diff. Updated AGENTS.md, MASTER_PLAN and EXECUTION_TRACKER. Next run Java pixel parity. Physical deployment deferred.
+
+## December 26 | feat: match Pillow resizing and normalization on the JVM after ae66b7b
+Java tensor matches on 27 of 27 decoded gallery images after matching Pillow 13 pass order. Blank rejected. Includes RGB conversion and scaling after decode only. Next compile native inference worker.
