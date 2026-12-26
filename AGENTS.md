@@ -2,3 +2,5 @@
 Use .venv, CPU inference and free services only. Preserve user files. Check status and ignore rules before staging. Test and log each milestone in docs/progress.md, commit scoped conventional changes and push main when authorized. Keep data, secrets, uploads, weights and builds local. Maintain six Flutter locales.
 
 Follow docs/MASTER_PLAN.md for project-scoped authorization, deadline and delivery requirements. Resume at docs/EXECUTION_TRACKER.md and docs/progress.md. Preserve demo.2, use non-destructive Android installs, inspect staged diffs and push verified scoped commits to main. Tomato may supplement the four selectors only after all training gates pass. Continue independent tasks when blocked.
+
+For demo.4 use the latest scope at the end of docs/MASTER_PLAN.md. Preserve demo.3. Phone checks, installation and physical acceptance are deferred until explicitly requested. No emulator. Only bundle verified exports in private local APKs.

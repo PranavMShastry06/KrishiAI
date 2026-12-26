@@ -94,3 +94,6 @@ Six localized seven-day forecasts, 15 minute location cache, two Overpass attemp
 
 ## December 26 | build: package verified Android demo 3 alongside stable demo after 48f08aa
 Replayed 117 images via CPU API. 99 correct accepted, 18 uncertain, 99 overlays. Alert counts unchanged. Pillow warned about large source during resizing. Packaged artifacts/release/KrishiAI-v0.1.0-demo.3 and independently verified all 85 manifest hashes. Preserved demo.2. Next validate the unlocked phone workflow per tracker.
+
+## Demo.4 recovery from 21d14e6
+Identical attachment SHA256 4380EC7BFAA71D41ACB4F5BD3DD9470A8C046F9B850FFAC65CA97236E4B80DED. Confirmed three export pairs and user formatting diff. Updated AGENTS.md, MASTER_PLAN and EXECUTION_TRACKER. Next run Java pixel parity. Physical deployment deferred.

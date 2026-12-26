@@ -12,3 +12,6 @@ Active work covers weather, provider failover and history. Next run .venv\Script
 4064838 recovery, 06e3f8c diagrams and talk, f629681 history cleanup, 78caced CPU exports, 48f08aa mobile. 17 backend tests, 14 Flutter widgets, services rerun and analysis passed. Real HTTP replay preserved all 117 outcomes by aggregate counts with 99 correct accepted and 18 uncertain. CPU parity on 27 gallery photos. One phone installed and opened the debug build. See docs/verification.md for boundaries.
 
 Next run C:\Android\Sdk\platform-tools\adb.exe devices and start.bat on the prepared laptop, then verify a credited scan on the unlocked phone. Validate offline preprocessing and Android runtime separately. Master plan items remain open for additional crops, independent data, PDF generation, comparison, UI, hands-free voice and live provider QA.
+
+## Demo.4 supersedes earlier phone actions
+No device checks until explicitly requested. Base 21d14e6. Verify Java preprocessing with .venv\Scripts\python -m ml.verify_pixels. Integrate private ONNX assets, test and package locally. Preserve the demo.3 release.
