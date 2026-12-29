@@ -40,6 +40,11 @@ void main() {
       await tester.scrollUntilVisible(button.hitTestable(), 100);
       await tester.tap(button);
       await tester.pumpAndSettle();
+      if (feature == 'Voice') {
+        expect(calls, isNot(contains('initialize')));
+        await tester.tap(find.text('Speak a menu option').last);
+        await tester.pumpAndSettle();
+      }
       expect(find.text(failed), findsOneWidget);
       expect(
         calls,

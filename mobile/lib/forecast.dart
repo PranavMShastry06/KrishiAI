@@ -1,0 +1,61 @@
+/// A single location stays in memory. Never reuse a different farm's weather.
+class ForecastCache {
+  ({String key, DateTime at, Map data})? _last;
+
+  Future<({Map data, bool stale})> read(
+    String key,
+    DateTime now,
+    Future<dynamic> Function() fetch,
+  ) async {
+    final old = _last;
+    final usable =
+        old != null &&
+        old.key == key &&
+        !now.isBefore(old.at) &&
+        now.day == old.at.day &&
+        now.difference(old.at) < const Duration(hours: 2);
+    if (usable && now.difference(old.at) < const Duration(minutes: 15)) {
+      return (data: old.data, stale: false);
+    }
+    try {
+      final data = await fetch();
+      if (data is! Map) throw const FormatException();
+      final current = data['current'];
+      final daily = data['daily'];
+      if (current is! Map ||
+          current['time'] is! String ||
+          daily is! Map ||
+          daily['time'] is! List ||
+          daily['time'].length != 7 ||
+          !daily['time'].every((v) => v is String)) {
+        throw const FormatException();
+      }
+      for (final key in [
+        'temperature_2m',
+        'relative_humidity_2m',
+        'precipitation',
+        'wind_speed_10m',
+      ]) {
+        if (current[key] is! num) throw const FormatException();
+      }
+      for (final key in [
+        'temperature_2m_min',
+        'temperature_2m_max',
+        'precipitation_sum',
+        if (daily['weather_code'] != null) 'weather_code',
+      ]) {
+        final values = daily[key];
+        if (values is! List ||
+            values.length != 7 ||
+            values.any((v) => v is! num || !v.isFinite)) {
+          throw const FormatException();
+        }
+      }
+      _last = (key: key, at: now, data: data);
+      return (data: data, stale: false);
+    } on Exception {
+      if (usable) return (data: old.data, stale: true);
+      rethrow;
+    }
+  }
+}

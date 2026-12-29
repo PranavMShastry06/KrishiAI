@@ -81,6 +81,9 @@ void main() {
     await home(tester);
     await tester.tap(find.byIcon(Icons.mic_none));
     await tester.pumpAndSettle();
+    expect(find.textContaining('may send audio online'), findsOneWidget);
+    await tester.tap(find.text('Speak a menu option').last);
+    await tester.pumpAndSettle();
     final result = jsonEncode({
       'alternates': [
         {'recognizedWords': 'Scan crop', 'confidence': -1.0},

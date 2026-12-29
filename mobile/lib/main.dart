@@ -1,3 +1,5 @@
+import 'forecast.dart';
+
 import 'dart:convert';
 
 import 'dart:io';
@@ -94,6 +96,9 @@ class _KrishiState extends State<Krishi> {
   String? filter;
   bool listening = false;
   bool manual = false;
+  late bool dark = widget.prefs.getBool('dark') ?? false;
+  late bool large = widget.prefs.getBool('large') ?? false;
+  bool stale = false;
   final latitude = TextEditingController(), longitude = TextEditingController();
   int radius = 15;
   ({String key, DateTime time, List rows})? supplierCache;
@@ -121,7 +126,7 @@ class _KrishiState extends State<Krishi> {
   Map report = {};
   List records = [], shops = [];
   String forecast = '';
-  ({String location, DateTime at, dynamic data})? weatherCache;
+  final weatherCache = ForecastCache();
   String historyQuery = '';
   bool shopLookupFailed = false;
   late Uri shopSearch;
@@ -284,18 +289,10 @@ class _KrishiState extends State<Krishi> {
     }
     final lat = north.toStringAsFixed(3), lon = east.toStringAsFixed(3);
     if (weather) {
-      final cached = weatherCache;
-      final location = '$lat,$lon';
-      final now = DateTime.now();
-      final dynamic data;
-      if (cached != null &&
-          cached.location == location &&
-          !now.isBefore(cached.at) &&
-          now.difference(cached.at).inMinutes < 15 &&
-          now.day == cached.at.day) {
-        data = cached.data;
-      } else {
-        data = await getJson(
+      final reading = await weatherCache.read(
+        '$lat,$lon',
+        DateTime.now(),
+        () => getJson(
           Uri.https('api.open-meteo.com', '/v1/forecast', {
             'latitude': lat,
             'longitude': lon,
@@ -304,8 +301,10 @@ class _KrishiState extends State<Krishi> {
             'daily': 'temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code',
             'forecast_days': '7',
           }),
-        );
-      }
+        ),
+      );
+      stale = reading.stale;
+      final data = reading.data;
       final c = data['current'];
       forecast =
           "${weatherSymbol(c['weather_code'])}  ${c['time']}\n\n🌡  ${c['temperature_2m']} °C\n💧  ${c['relative_humidity_2m']} %\n🌧  ${c['precipitation']} mm\n🍃  ${c['wind_speed_10m']} km/h";
@@ -314,9 +313,6 @@ class _KrishiState extends State<Krishi> {
       for (var i = 0; i < daily['time'].length; i++) {
         forecast +=
             "\n${weatherSymbol(daily['weather_code']?[i])}  ${daily['time'][i]}\n${daily['temperature_2m_min'][i]}–${daily['temperature_2m_max'][i]} °C  ·  ${daily['precipitation_sum'][i]} mm";
-      }
-      if (cached?.data != data) {
-        weatherCache = (location: location, at: now, data: data);
       }
       go('weather');
     } else {
@@ -330,6 +326,7 @@ class _KrishiState extends State<Krishi> {
       final cached = supplierCache;
       if (cached != null &&
           cached.key == query &&
+          !DateTime.now().isBefore(cached.time) &&
           DateTime.now().difference(cached.time).inMinutes < 15) {
         shops = cached.rows;
         go('shops');
@@ -342,12 +339,16 @@ class _KrishiState extends State<Krishi> {
             Uri.https(host, '/api/interpreter', {'data': query}),
           ).timeout(const Duration(seconds: 10));
           if (response['remark'] != null) throw const FormatException();
-          shops = [];
+          final candidates = <Map>[];
           for (final item in response['elements'] as List) {
             final point = item['center'] ?? item;
             if (point['lat'] is! num ||
                 point['lon'] is! num ||
-                item['tags'] is! Map) {
+                point['lat'].abs() > 90 ||
+                point['lon'].abs() > 180 ||
+                item['tags'] is! Map ||
+                (item['tags']['name'] != null &&
+                    item['tags']['name'] is! String)) {
               continue;
             }
             final distance = Geolocator.distanceBetween(
@@ -363,12 +364,13 @@ class _KrishiState extends State<Krishi> {
               (point['lat'] as num).toDouble(),
               (point['lon'] as num).toDouble(),
             );
-            shops.add({
+            candidates.add({
               ...item as Map,
               'distance': distance,
               'bearing': bearing,
             });
           }
+          shops = candidates;
           shops.sort(
             (a, b) => (a['distance'] as double).compareTo(b['distance']),
           );
@@ -498,7 +500,10 @@ class _KrishiState extends State<Krishi> {
     subtitle: detail == null ? null : Text(detail),
     contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
     leading: thumbnail == null
-        ? Icon(icon, color: const Color(0xff236045))
+        ? Icon(
+            icon,
+            color: dark ? const Color(0xffade5bd) : const Color(0xff236045),
+          )
         : ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Image.file(
@@ -523,11 +528,11 @@ class _KrishiState extends State<Krishi> {
     padding: const EdgeInsets.symmetric(vertical: 18),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 30,
         height: 1.16,
         fontWeight: FontWeight.w700,
-        color: Color(0xff173f31),
+        color: dark ? const Color(0xffdef6dc) : const Color(0xff173f31),
       ),
     ),
   );
@@ -655,13 +660,37 @@ class _KrishiState extends State<Krishi> {
         return [
           heading(t.crop),
           for (final key in crops)
-            row(Icons.eco_outlined, local(key), commands[local(key)]!),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
+                leading: CircleAvatar(
+                  child: Icon(switch (key) {
+                    'rice' => Icons.grass,
+                    'maize' => Icons.spa_outlined,
+                    'soybean' => Icons.eco_outlined,
+                    _ => Icons.grain,
+                  }),
+                ),
+                title: Text(
+                  local(key),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: key == 'wheat' ? Text(t.unsupported) : null,
+                trailing: const Icon(Icons.chevron_right),
+                onTap: commands[local(key)],
+              ),
+            ),
         ];
       case 'capture':
         return [
           heading(local(crop)),
-          Text(t.pilot),
+          Text(crop == 'wheat' ? t.unsupported : t.pilot),
           Text(t.intro),
+          Text(t.photoTip),
           const SizedBox(height: 28),
           primary(t.camera, () => capture(ImageSource.camera)),
           row(
@@ -776,6 +805,18 @@ class _KrishiState extends State<Krishi> {
       case 'report':
         return [
           heading(t.report),
+          if (report['status'] == 'completed' && report['confidence'] is num)
+            LinearProgressIndicator(
+              value: (report['confidence'] as num).toDouble().clamp(0, 1),
+              minHeight: 10,
+              borderRadius: BorderRadius.circular(6),
+              semanticsLabel: t.score,
+            )
+          else if (report['status'] == 'uncertain')
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Icon(Icons.warning_amber_rounded, size: 36),
+            ),
           if (offline) ...[
             Text(t.localSaved),
             if (report['photo'] != null) photograph(report['photo']),
@@ -848,6 +889,22 @@ class _KrishiState extends State<Krishi> {
       case 'settings':
         return [
           heading(t.settings),
+          SwitchListTile(
+            title: Text(t.darkMode),
+            value: dark,
+            onChanged: (v) {
+              widget.prefs.setBool('dark', v);
+              setState(() => dark = v);
+            },
+          ),
+          SwitchListTile(
+            title: Text(t.larger),
+            value: large,
+            onChanged: (v) {
+              widget.prefs.setBool('large', v);
+              setState(() => large = v);
+            },
+          ),
           SwitchListTile(
             title: const Text('GPS'),
             value: !manual,
@@ -927,6 +984,7 @@ class _KrishiState extends State<Krishi> {
       case 'help':
         return [
           heading(t.help),
+          Text(t.micNotice),
           Text(
             '${t.intro}\n\n${t.advice}\n\n${t.focus}\n\n${t.voice}\n${commands.keys.join(" · ")}',
           ),
@@ -935,6 +993,13 @@ class _KrishiState extends State<Krishi> {
       case 'weather':
         return [
           heading(t.weather),
+          if (stale)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.update),
+                title: Text(t.stale),
+              ),
+            ),
           Text(forecast, style: const TextStyle(fontSize: 22, height: 1.8)),
           row(
             Icons.open_in_new,
@@ -978,8 +1043,10 @@ class _KrishiState extends State<Krishi> {
             padding: const EdgeInsets.all(24),
             margin: const EdgeInsets.only(bottom: 22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xffdeedcf), Color(0xfff4ecd0)],
+              gradient: LinearGradient(
+                colors: dark
+                    ? const [Color(0xff183f31), Color(0xff303a2b)]
+                    : const [Color(0xffdeedcf), Color(0xfff4ecd0)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -1020,6 +1087,24 @@ class _KrishiState extends State<Krishi> {
     locale: Locale(code),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+    darkTheme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xff84ce98),
+        brightness: Brightness.dark,
+      ),
+    ),
+    builder: (context, child) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: large
+            ? media.copyWith(
+                textScaler: media.textScaler.clamp(minScaleFactor: 1.2),
+              )
+            : media,
+        child: child!,
+      );
+    },
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff18583d)),
       scaffoldBackgroundColor: const Color(0xfffafbf5),
@@ -1052,7 +1137,32 @@ class _KrishiState extends State<Krishi> {
                             await speech.cancel();
                             if (mounted) setState(() => listening = false);
                           }
-                        : listen,
+                        : () async {
+                            if (!(widget.prefs.getBool('micNotice') ?? false)) {
+                              final accepted = await showDialog<bool>(
+                                context: context,
+                                builder: (dialog) => AlertDialog(
+                                  title: Text(t.voice),
+                                  content: Text(t.micNotice),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialog, false),
+                                      child: Text(t.backLabel),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialog, true),
+                                      child: Text(t.voice),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (accepted != true || !mounted) return;
+                              await widget.prefs.setBool('micNotice', true);
+                            }
+                            if (mounted) await listen();
+                          },
                     icon: Icon(
                       listening ? Icons.stop_circle_outlined : Icons.mic_none,
                     ),

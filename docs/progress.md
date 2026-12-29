@@ -191,3 +191,10 @@ passed training or external validation gates. No change to thresholds or weights
 JPEG cleanup tests. ml.verify_api checked no-store headers on live history
 and replayed 117 scans with 99 readable explanations. Large source image
 warning reproduced before resizing. No change to response shapes.
+
+## December 30 | Farmer interface and service recovery
+Added localized photo guidance, microphone disclosure, crop cards, score
+bar, persistent dark mode and accessible text size. Bounded stale weather
+to the same location and day under two hours. Discard incomplete map
+results. Flutter analysis passed, 24 standard tests and 11 live cases passed.
+Physical speech and GPS remain deferred.

@@ -1,4 +1,9 @@
 {
+  "darkMode": "Dark theme",
+  "larger": "Larger text",
+  "stale": "Update failed. Showing an earlier forecast.",
+  "micNotice": "Tap the microphone for one command. Your speech service may send audio online. Tap stop to cancel.",
+  "photoTip": "Keep the damaged area in focus. Avoid glare and heavy shadows.",
   "areaMap": "Area map",
   "voiceScan": "Scan my crop",
   "voiceCamera": "Open camera",
