@@ -173,3 +173,9 @@ Gradle 9.5.0 configured on JBR 25.0.4.1. ./build_mac.sh passed and verified
 all six exports inside the private 0.1.2+3 APK. apksigner verified v2 and
 aapt confirmed the package. See MIGRATION_REPORT.md for the digest and
 toolchain warnings. GitHub rejected pushes with 403. No phone was accessed.
+
+## December 30 | Recovery
+GitHub now matches the Mac migration. Counted 5,463 dataset files. Ran
+source mac_env.sh, .venv/bin/python -m ml.package_demo and .venv/bin/python
+delivery.py verify against the pre-change build. Verified the reconstructed
+demo.5 bundle including signature, archive and all six model assets.

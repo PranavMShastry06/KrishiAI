@@ -25,3 +25,9 @@ See [migration report](MIGRATION_REPORT.md) and [setup](MAC_SETUP.md).
 Local CPU, ONNX, Flutter and debug assembly checks passed. GitHub push
 blocked by HTTP 403. Resume by syncing main after authentication, then
 reconcile the missing demo.5 bundle. Phone acceptance remains deferred.
+
+## December 30 | Final laptop delivery
+Verified local and remote c00e04c, 114 commits, clean Git integrity.
+Recovered demo.5 from the verified Mac APK and original gallery. All 94
+entries passed delivery.py verify. Keep this baseline unchanged. Next audit
+training eligibility, strengthen runtime safety, test and assemble demo.6.
