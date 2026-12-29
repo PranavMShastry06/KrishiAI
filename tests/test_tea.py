@@ -29,3 +29,21 @@ class InventoryTests(unittest.TestCase):
             return dict(id=name, dhash=d, phash=p)
         for d, p, expected in [(15,63,1),(31,31,1),(31,63,0)]:
             self.assertEqual(len(list(pairs([row("a",0,0), row("b",d,p)]))), expected)
+
+
+class DeploymentTests(unittest.TestCase):
+    def test_each_gate_is_mandatory(self):
+        from ml.tea_train import passes
+        baseline = {"macro avg": {"f1-score": .70}, "accepted":20, "correct_accepted":17,
+                    "false_alerts":0, "accepted_damage_correct":5, "damage_only":10}
+        self.assertTrue(passes(baseline))
+        for key, value in [("macro avg",{"f1-score":.699}), ("false_alerts",1),
+                           ("correct_accepted",16), ("accepted_damage_correct",4),
+                           ("accepted",0), ("damage_only",0)]:
+            self.assertFalse(passes({**baseline, key:value}))
+
+    def test_unapproved_manifest_is_rejected(self):
+        from ml.tea_train import panel, APPROVED
+        from pathlib import Path
+        with self.assertRaises(ValueError):
+            panel(Path(__file__), APPROVED)

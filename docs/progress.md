@@ -251,3 +251,11 @@ Use python -m ml.tea_audit ABC --pairs after the remaining downloads.
 Reviewed A class examples and 803 shortlisted thumbnails. Locked 452
 training and 128 validation images by EXIF date after visual exclusions.
 Run python -m ml.tea_review. See docs/TEA.md for the pre-score protocol.
+
+## December 30 | First tea models
+Ran python -m ml.tea_train on MPS. Cached five training views per image
+and one validation view. MobileNetV3 Small beat EfficientNet-B0 on April
+macro F1 (0.899 vs 0.836), accepted damage (16 vs 12 of 30) and size
+(6.22 vs 16.36 MB). Both had zero accepted control alerts on calibration
+data. Select MobileNet for independent testing. No production changes.
+Five test_tea.py checks passed with unittest.
