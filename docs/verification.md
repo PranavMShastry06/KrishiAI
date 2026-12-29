@@ -1,5 +1,39 @@
 ﻿# Verification and release notes
 
+## December 30 | Demo.7 on Apple Silicon
+
+Private Android 0.1.4+5, verified on the laptop. Both debug APKs passed
+apksigner v2, archive CRC, four ONNX and four metadata SHA-256 checks,
+ARM64, ARMv7 and x86_64 native runtime checks, package ID, launch
+activity and requested permission checks. No installation or emulator.
+The separate Field app accommodates signing conflicts.
+
+| APK | Bytes | SHA-256 |
+|---|---:|---|
+| Primary | 183924763 | 978dbfd0617aa3c74fa15fa7020e8ded6ee1ed08f3f2ac987f542a1b56fc30c6 |
+| Field | 183924775 | d93d4a08855fe819e11123f3741608b85e38d30a0daa357f6439013936019a9e |
+
+| Executed | Outcome |
+|---|---|
+| ./verify_mac.sh | pip check clean. MPS available. Earlier bundles verified. 33 Python tests, clean Flutter analysis, 25 tests. 16 live tests run separately |
+| python -m ml.check_launcher | Startup, four models, conflict handling and stop passed on Mac |
+| python -m ml.verify_api | 202 real panel requests, 162 completed, 161 correct, 162 Grad-CAM images decoded, 40 uncertain. All original three aggregate outcomes retained |
+| python -m ml.flutter_check | 16 passed, including maize and tea in six locales. Picker, voice and PDF delivery use mocks |
+| python -m ml.verify_pixels | 124 exact host Java tensor and backing decisions, same decoded pixels |
+| python -m ml.verify_decisions | 202 ORT decisions matched Java, 12 similarity and 28 score rejections |
+| python -m ml.evidence | Four CPU panels matched stored decisions, maximum tea absolute error below 0.000005 |
+| python -m ml.render_docs | Seven offline diagrams and 13 PDF pages |
+
+The [tea study](TEA.md) records the failed first transfer, grouped test,
+independent field failure and mirid challenge. See [confusion matrices](evaluation.html)
+and [API counts](metrics/http.json). Earlier results below are historical.
+
+Warnings included a large original image before HTTP simulation, the
+flutter_tts Kotlin migration and JDK native access in signing tools.
+Keep upload limits in force. Native Android execution, speech, PDF
+rendering, performance, physical acceptance and native-speaker review
+remain open. No production key was configured.
+
 ## December 30 | Demo.6 on Apple Silicon
 
 Private Android 0.1.3+4. Both APKs passed v2 signature, ZIP integrity, six

@@ -5,7 +5,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 from PIL import Image, ImageOps
-from ml.pilot import reviewed
+from ml.pilot import crop_panel
 
 
 def fingerprint(photo):
@@ -31,8 +31,8 @@ def main():
     summary = dict(decoded=len(images), unreadable=len(errors),
                    repeated_pixels=len(images)-len({p for p, _ in images.values()}))
     flags = []
-    for name in ("maize", "rice", "soybean_fresh"):
-        rows = reviewed(Path("ml") / (name + ".csv"))
+    for name in ("maize", "rice", "soybean_fresh", "tea"):
+        rows = crop_panel(name.removesuffix("_fresh"))
         counts = Counter()
         for a, b in combinations(rows, 2):
             p, x = images[a["path"]]

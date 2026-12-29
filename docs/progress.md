@@ -352,3 +352,13 @@ its gated evidence. Pin all four checkpoint digests for assembly and
 check gallery versions against the HTTP replay. python -m ml.check_launcher
 verified four models, a port conflict, unrelated listener survival and
 clean stop on Mac. Final API replay counts matched the pinned evidence.
+
+## December 30 | Resume at 6803060
+The four-crop APKs, ten tea objects, two training rounds and 202
+regression cases were complete. Preflight assembled and verified a
+temporary 131-entry package. No permanent demo.7 directory had been
+created. Recovered the completed python -m ml.panel_audit report. Of
+13,656 loose files all decoded, including 859 tea records with zero
+flagged pairs inside the selected panel. This loose-file snapshot predates
+the Brazilian challenge. No interrupted training or tea download to repeat.
+Next qualify independent soybean evidence, then seal the private release.

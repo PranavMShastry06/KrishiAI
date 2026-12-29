@@ -1677,3 +1677,20 @@ evidence before changing calibration. No phone, emulator or public
 distribution during this phase. Target private Android 0.1.3+4, two signing
 compatibility options, six locales and a reproducible Mac verification run.
 Use docs/EXECUTION_TRACKER.md and docs/verification.md for measured progress.
+
+## December 30, 2026 | Demo.7 supersedes the earlier crop scope
+
+Deliver private Android 0.1.4+5 before December 31. The four operational
+selectors are maize, rice, soybean and tea. Preserve the prior three models
+and demo.2 through demo.6. Wheat is an unsupported future candidate.
+Retain all four rejection rules for experimental deployment in TEA.md.
+Allow tea only within the tested plain paper protocol. Independent
+natural-background validation failed. No field or species guarantee.
+Next obtain separately grouped gardens and reviewed look-alikes before
+another field evaluation. Keep the earlier external panels for regression
+only. No phone, emulator, paid service or public model distribution.
+
+The December 30 follow-up requests independent soybean validation before
+closing demo.7. Preserve the deployed model unless a candidate demonstrates
+a verified improvement without unacceptable regressions. No UI redesign
+or phone access. Deadline remains December 31. No additional expenditure.

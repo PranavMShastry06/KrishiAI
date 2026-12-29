@@ -65,3 +65,25 @@ Starting from synchronized ae69c85. Deadline for tea work is before Dec 31.
 Use .venv/bin/python -m ml.tea_fetch to resume pinned AgML mirrors A, B, C.
 Keep demo.6 and the original three deployments intact. Replace the wheat
 selector only after tea passes the existing gates and independent evaluation.
+
+## December 30 | Demo.7 scoped qualification
+
+The first independent Assam transfer failed. The second model passed
+validation and the grouped paper test using disjoint families. Independent
+field generalization failed. The replacement is explicitly limited to
+plain paper. Read TEA.md before reporting any result. See verification.md
+for the 202-case parity checks. Original checkpoints and releases retained.
+Current build command is ./build_mac.sh. Use python -m ml.package_demo
+only with a fresh destination. Use python delivery.py verify to check it.
+
+Resume with new garden-separated, single-leaf photos and expert-reviewed
+green mirid, blister and mite controls. Keep the current thresholds frozen.
+No phone steps until requested. See offline.md for future installation.
+
+## December 30 | Soybean follow-up after tea
+
+Recovered at 6803060 with a successful package preflight. Compare the
+preserved calibrated soybean model against an experimental candidate.
+Keep all external sources out of selection. Preserve current deployment
+unless a strictly better, safe result is verified. Complete the permanent
+demo.7 package after recording that decision.

@@ -1,7 +1,7 @@
 {
-  "decoded": 5440,
+  "decoded": 13656,
   "unreadable": 0,
-  "repeated_pixels": 137,
+  "repeated_pixels": 926,
   "maize": {
     "rows": 185,
     "pairs": {},
@@ -43,6 +43,20 @@
       "train": 46,
       "val": 14,
       "test": 43
+    }
+  },
+  "tea": {
+    "rows": 859,
+    "pairs": {},
+    "classes": {
+      "punctures": 211,
+      "healthy": 294,
+      "non_insect": 354
+    },
+    "splits": {
+      "train": 603,
+      "val": 171,
+      "test": 85
     }
   }
 }
