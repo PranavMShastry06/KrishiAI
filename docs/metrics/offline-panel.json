@@ -68,8 +68,8 @@
       0.875
     ],
     "macro_f1": 0.9555555555555555,
-    "median_ort_ms": 2.33,
-    "max_abs_error": 2.5033950805664062e-06,
+    "median_ort_ms": 1.8,
+    "max_abs_error": 2.205371856689453e-06,
     "bytes": 6107891
   },
   "maize": {
@@ -127,8 +127,8 @@
       0.7272727272727273
     ],
     "macro_f1": 0.9235588972431078,
-    "median_ort_ms": 13.18,
-    "max_abs_error": 1.7285346984863281e-06,
+    "median_ort_ms": 7.0,
+    "max_abs_error": 1.6689300537109375e-06,
     "bytes": 16052467
   },
   "soybean": {
@@ -188,8 +188,70 @@
       0.6666666666666666
     ],
     "macro_f1": 0.8708333333333332,
-    "median_ort_ms": 12.97,
-    "max_abs_error": 1.430511474609375e-06,
+    "median_ort_ms": 6.97,
+    "max_abs_error": 1.3709068298339844e-06,
     "bytes": 16052467
+  },
+  "tea": {
+    "version": "927454bd33ad-mixed",
+    "labels": [
+      "punctures",
+      "healthy",
+      "non_insect"
+    ],
+    "columns": [
+      "punctures",
+      "healthy",
+      "non_insect",
+      "uncertain"
+    ],
+    "matrix": [
+      [
+        13,
+        0,
+        0,
+        9
+      ],
+      [
+        0,
+        27,
+        1,
+        3
+      ],
+      [
+        0,
+        0,
+        22,
+        10
+      ]
+    ],
+    "rejections": {
+      "punctures_similarity": 6,
+      "punctures_score": 3,
+      "healthy_score": 3,
+      "non_insect_score": 8,
+      "non_insect_similarity": 2
+    },
+    "tested": 85,
+    "completed": 63,
+    "correct": 62,
+    "damage_hits": 13,
+    "damage_total": 22,
+    "false_alerts": 0,
+    "controls": 63,
+    "precision": [
+      1.0,
+      1.0,
+      0.9565217391304348
+    ],
+    "recall": [
+      0.5909090909090909,
+      0.8709677419354839,
+      0.6875
+    ],
+    "macro_f1": 0.8246305418719212,
+    "median_ort_ms": 1.87,
+    "max_abs_error": 4.708766937255859e-06,
+    "bytes": 6195682
   }
 }

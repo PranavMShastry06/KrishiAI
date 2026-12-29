@@ -12,9 +12,9 @@ from PIL import Image, ImageOps
 import torch
 
 from backend.app.services.registry import load_crop, MODELS
-from ml.export_mobile import Classifier, decision
+from ml.export_mobile import runtime_options, Classifier, decision
 from ml.model import image_tensor
-from ml.pilot import reviewed
+from ml.pilot import crop_panel
 
 
 def picker(path):
@@ -34,8 +34,7 @@ def picker(path):
 @torch.no_grad()
 def evaluate(crop):
     root = Path("artifacts/mobile")
-    manifest = Path("ml") / ("soybean_fresh.csv" if crop=="soybean" else crop+".csv")
-    rows = [row for row in reviewed(manifest) if row["split"]=="test"]
+    rows = [row for row in crop_panel(crop) if row["split"]=="test"]
     meta = json.loads((root/(crop+".json")).read_text())
     if not load_crop(crop):
         raise ValueError(crop)
@@ -45,14 +44,14 @@ def evaluate(crop):
         if source != meta[key]:
             raise ValueError(key)
     reference = Classifier(model,original["centroids"]).eval()
-    options = ort.SessionOptions()
-    options.intra_op_num_threads=2
+    options = runtime_options(crop)
     session = ort.InferenceSession(str(root/(crop+".onnx")),options,providers=["CPUExecutionProvider"])
     labels = meta["labels"]
     matrix = np.zeros((len(labels),len(labels)+1),dtype=int)
     times, errors, rejected = [], [], Counter()
     for row in rows:
-        image = image_tensor(picker(row["path"]))[None]
+        photo = picker(row["path"])
+        image = image_tensor(photo)[None]
         expected = [v.numpy() for v in reference(image)]
         start = perf_counter()
         actual = session.run(None,{"image":image.numpy()})
@@ -63,7 +62,11 @@ def evaluate(crop):
         if decision(actual,meta) != decision(expected,meta):
             raise ValueError("Decision mismatch")
         index,similar,confident = decision(actual,meta)
-        if not similar or not confident:
+        from ml.tea_photo import plain_backing
+        if crop == "tea" and not plain_backing(photo):
+            rejected["backing"] += 1
+            index = len(labels)
+        elif not similar or not confident:
             rejected[row["label"]+("_score" if similar else "_similarity")]+=1
             index=len(labels)
         matrix[labels.index(row["label"]),index]+=1
@@ -86,7 +89,7 @@ def evaluate(crop):
 
 if __name__=="__main__":
     results={}
-    for crop in ("rice","maize","soybean"):
+    for crop in ("rice","maize","soybean","tea"):
         results[crop]=evaluate(crop)
         print(crop,results[crop],flush=True)
     Path("artifacts/offline-panel.json").write_text(json.dumps(results,indent=2)+"\n")

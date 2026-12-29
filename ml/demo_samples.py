@@ -16,6 +16,7 @@ from ml.verify_api import instance
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 DATA = "https://data.mendeley.com/datasets/"
 SOURCES = {
+    "tea": ("Megha Gupta, CS-D Assam (Project-AgML mirror)", DATA + "94fzcdz8gz/1"),
     "maize": ("Faruk Ahmed, MLD", DATA + "3myfctrgk3/1"),
     "rice": ("Chonchal Khan and Md Assaduzzaman", DATA + "hnfjs42d5g/1"),
     "rice_control": ("Sadia Afrin Rimi and Md Jalal Uddin Chowdhury, RiceLeafBD",
@@ -55,8 +56,17 @@ def selection():
                 if crop == "rice" and folder in {"healthy_control", "blight", "spot"}:
                     source = "rice_control"
                 selected.append((crop, f"{crop}-{folder.lower()}-{i}.jpg", source, row))
+    from ml.pilot import crop_panel
+    from ml.tea_mixed import DEV
+    versions["tea"] = DEV[:12] + "-mixed"
+    rows = crop_panel("tea")
+    excluded.update(r["sha256"] for r in rows if r["split"] != "test")
+    for label in sorted({r["source_label"] for r in rows if r["split"]=="test"}):
+        options = [r for r in rows if r["source_label"]==label and r["split"]=="test"]
+        for i,row in enumerate(sorted(options,key=lambda r:r["sha256"])[:2],1):
+            selected.append(("tea",f"tea-{label.lower()}-{i}.jpg","tea",row))
     chosen = {row["sha256"] for _, _, _, row in selected}
-    if len(chosen) != len(selected) or chosen & excluded or len(selected) != 26:
+    if len(chosen) != len(selected) or chosen & excluded or len(selected) != 38:
         raise ValueError("Test selection changed or overlaps a training/validation file")
     return selected, versions, excluded
 
@@ -105,7 +115,7 @@ def build(root):
                           exported_sha256=digest, group=row["group"]))
     blank = images / "blank.jpg"
     Image.new("RGB", (256, 256), "gray").save(blank)
-    for crop, expected in (("maize", "uncertain"), ("wheat", "unsupported")):
+    for crop, expected in (("maize", "uncertain"), ("tea", "uncertain")):
         cases.append(dict(file=blank.name, crop=crop, expected=expected, source="Generated flat gray",
                           credit="Krishi AI technical control", url="", licence="No external content",
                           original_sha256="", exported_sha256=hashlib.sha256(blank.read_bytes()).hexdigest(),
@@ -133,7 +143,7 @@ def build(root):
 
 Copy images/ to the phone and keep index.csv with the files for attribution.
 Use the crop column, including the two different checks using blank.jpg.
-The 26 photos are JPEG derivatives (orientation applied, longest edge capped
+The 38 photos are JPEG derivatives (orientation applied, longest edge capped
 at 1600 pixels, quality 92). Each is licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Source credits, URLs, licence,
 hashes and raw model outputs are in index.csv. Soybean mirror:
@@ -155,7 +165,7 @@ may alter borderline results. A dash means the server supplied no value.
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--folder", default="demo-samples", help="New folder name under artifacts")
+    parser.add_argument("--folder", default="demo7-samples", help="New folder name under artifacts")
     name = parser.parse_args().folder
     if not name or Path(name).name != name or name in {".", ".."}:
         parser.error("Supply a new folder name only")

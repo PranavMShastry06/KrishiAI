@@ -286,3 +286,11 @@ to a single tea leaf on light paper. python -m ml.verify_api served all
 four models, checked legacy unsupported wheat, history and 162 Grad-CAM
 overlays in 202 cases. Original three crops retained their prior counts.
 Large soybean source warning during picker simulation. No phone checks.
+
+## December 30 | Gallery and mobile graph
+python -m ml.demo_samples --folder demo7-samples created 38 attributed
+derivatives plus a blank control. The first tea ONNX gallery comparison
+failed at 0.00001866 above 0.00001. Disabled folding and ORT optimization
+for tea only. python -c 'from ml.export_mobile import export; export("tea")'
+passed at 0.00000436 or less. python -m ml.offline_panel matched 202
+decisions, including 85 tea cases. Original graphs unchanged.

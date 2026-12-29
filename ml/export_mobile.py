@@ -31,13 +31,22 @@ def decision(outputs, meta):
             bool(scores.max() >= meta["threshold"]))
 
 
+def runtime_options(crop):
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    # Folding tea batch normalization changed scores beyond the gallery tolerance.
+    if crop == "tea":
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    return options
+
+
 @torch.no_grad()
 def export(crop):
     if not load_crop(crop):
         raise FileNotFoundError(crop)
     model, meta = MODELS.pop(crop)
     graph = Classifier(model, meta["centroids"]).eval()
-    gallery = Path("artifacts/demo-samples")
+    gallery = Path("artifacts/demo7-samples")
     with (gallery / "index.csv").open(encoding="utf-8-sig") as stream:
         paths = sorted({gallery / "images" / row["file"] for row in csv.DictReader(stream)
                         if row["crop"] == crop})
@@ -48,10 +57,9 @@ def export(crop):
     with TemporaryDirectory(dir=root) as tmp:
         path = Path(tmp) / (crop + ".onnx")
         torch.onnx.export(graph, tensor(paths[0])[None], str(path), dynamo=False,
-                          opset_version=17, input_names=["image"],
+                          opset_version=17, do_constant_folding=crop != "tea", input_names=["image"],
                           output_names=["probabilities", "similarity"])
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
+        options = runtime_options(crop)
         session = ort.InferenceSession(path.read_bytes(), options, providers=["CPUExecutionProvider"])
         error = 0.0
         for photo in paths:
@@ -72,5 +80,5 @@ def export(crop):
 
 
 if __name__ == "__main__":
-    for name in ("rice", "maize", "soybean"):
+    for name in ("rice", "maize", "soybean", "tea"):
         export(name)
