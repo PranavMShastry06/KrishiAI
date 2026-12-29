@@ -22,107 +22,115 @@ void main() {
     }
   });
 
-  testWidgets(
-    'Device preview, abstention, comparison and delete require no server',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({'lang': 'en'});
-      const channel = MethodChannel('krishi/field');
-      final messenger = tester.binding.defaultBinaryMessenger;
-      final rows = [
-        for (final id in ['current', 'older'])
-          jsonEncode({
-            'id': id,
-            'crop': 'rice',
-            'status': 'uncertain',
-            'created_at': '2026-12-26',
-          }),
-      ];
-      final calls = <String>[];
-      const reports = MethodChannel('krishi/reports');
-      bool saved = false;
-      messenger.setMockMethodCallHandler(reports, (call) async {
-        expect(call.method, 'save');
-        expect(call.arguments['pdf'], ascii.encode('%PDF-fixture'));
-        saved = true;
-        return true;
-      });
-      addTearDown(() => messenger.setMockMethodCallHandler(reports, null));
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        calls.add(call.method);
-        switch (call.method) {
-          case 'scan':
-            expect(call.arguments['crop'], 'rice');
-            return rows.first;
-          case 'history':
-            return rows;
-          case 'previewPdf':
-            expect(call.arguments['bytes'], ascii.encode('%PDF-fixture'));
-            return [
-              base64Decode(
-                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-              ),
-            ];
-          case 'pdf':
-            expect(call.arguments['text'], contains('#current'));
-            expect(call.arguments['text'], contains('Uncertain.'));
-            expect(call.arguments['overlay'], isNull);
-            return Uint8List.fromList(ascii.encode('%PDF-fixture'));
-          case 'delete':
-            expect(call.arguments['id'], 'current');
-            rows.removeAt(0);
-            return true;
-          default:
-            throw UnsupportedError(call.method);
-        }
-      });
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      await tester.pumpWidget(
-        Krishi(
-          await SharedPreferences.getInstance(),
-          pick: (_) async => XFile('missing.jpg'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      Future<void> tap(String label) async {
-        final button = find.text(label);
-        await tester.scrollUntilVisible(
-          button,
-          180,
-          scrollable: find.byType(Scrollable).first,
+  for (final crop in ['Rice', 'Tea']) {
+    testWidgets(
+      '$crop device preview, abstention, comparison and delete require no server',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({'lang': 'en'});
+        const channel = MethodChannel('krishi/field');
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final rows = [
+          for (final id in ['current', 'older'])
+            jsonEncode({
+              'id': id,
+              'crop': crop.toLowerCase(),
+              'status': 'uncertain',
+              'created_at': '2026-12-26',
+            }),
+        ];
+        final calls = <String>[];
+        const reports = MethodChannel('krishi/reports');
+        bool saved = false;
+        messenger.setMockMethodCallHandler(reports, (call) async {
+          expect(call.method, 'save');
+          expect(call.arguments['pdf'], ascii.encode('%PDF-fixture'));
+          saved = true;
+          return true;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(reports, null));
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          switch (call.method) {
+            case 'scan':
+              expect(call.arguments['crop'], crop.toLowerCase());
+              return rows.first;
+            case 'history':
+              return rows;
+            case 'previewPdf':
+              expect(call.arguments['bytes'], ascii.encode('%PDF-fixture'));
+              return [
+                base64Decode(
+                  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+                ),
+              ];
+            case 'pdf':
+              expect(call.arguments['text'], contains('#current'));
+              expect(call.arguments['text'], contains('Uncertain.'));
+              if (crop == 'Tea') {
+                expect(call.arguments['text'], contains('Place one tea leaf'));
+              }
+              expect(call.arguments['overlay'], isNull);
+              return Uint8List.fromList(ascii.encode('%PDF-fixture'));
+            case 'delete':
+              expect(call.arguments['id'], 'current');
+              rows.removeAt(0);
+              return true;
+            default:
+              throw UnsupportedError(call.method);
+          }
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        await tester.pumpWidget(
+          Krishi(
+            await SharedPreferences.getInstance(),
+            pick: (_) async => XFile('missing.jpg'),
+          ),
         );
         await tester.pumpAndSettle();
-        await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
-        await tester.pumpAndSettle();
-        expect(button.hitTestable(), findsOneWidget);
-        await tester.tap(button);
-        await tester.pumpAndSettle();
-      }
+        Future<void> tap(String label) async {
+          final button = find.text(label);
+          await tester.scrollUntilVisible(
+            button,
+            180,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          await Scrollable.ensureVisible(
+            tester.element(button),
+            alignment: 0.5,
+          );
+          await tester.pumpAndSettle();
+          expect(button.hitTestable(), findsOneWidget);
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+        }
 
-      for (final label in ['Choose crop', 'Rice', 'Gallery', 'Analyse photo']) {
-        await tap(label);
-      }
-      expect(find.textContaining('Uncertain.'), findsOneWidget);
-      expect(find.text('Grad-CAM'), findsNothing);
-      await tap('PDF');
-      await tap('Save');
-      expect(saved, isTrue);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tap('Compare');
-      expect(find.textContaining('#older'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      await tap('Delete');
-      await tap('Delete');
-      expect(find.textContaining('#older'), findsOneWidget);
-      expect(calls, [
-        'scan',
-        'pdf',
-        'previewPdf',
-        'history',
-        'delete',
-        'history',
-      ]);
-    },
-  );
+        for (final label in ['Choose crop', crop, 'Gallery', 'Analyse photo']) {
+          await tap(label);
+        }
+        expect(find.textContaining('Uncertain.'), findsOneWidget);
+        expect(find.text('Grad-CAM'), findsNothing);
+        await tap('PDF');
+        await tap('Save');
+        expect(saved, isTrue);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tap('Compare');
+        expect(find.textContaining('#older'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tap('Delete');
+        await tap('Delete');
+        expect(find.textContaining('#older'), findsOneWidget);
+        expect(calls, [
+          'scan',
+          'pdf',
+          'previewPdf',
+          'history',
+          'delete',
+          'history',
+        ]);
+      },
+    );
+  }
 }

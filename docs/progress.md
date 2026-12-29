@@ -309,3 +309,10 @@ report, PDF and speech text. Preserved old wheat history labels. Ran
 flutter pub get, flutter gen-l10n, flutter analyze (clean), flutter test
 (24 passed at this stage) and python -m ml.flutter_check (16 passed,
 including real tea and maize requests in all six languages).
+
+## December 30 | Regression and assembly
+Extended live tests with tea in every locale and parameterized the
+offline channel test for rice and tea. flutter test --no-pub
+test/offline_test.dart passed all three cases including comparison and
+PDF text. ./build_mac.sh built and verified both 0.1.4+5 APKs. No
+installation. Kotlin plugin migration and Java native-access warnings.

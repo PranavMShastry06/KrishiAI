@@ -9,7 +9,7 @@ from PIL import Image
 import requests
 
 from ml.verify_api import instance
-from ml.pilot import reviewed
+from ml.pilot import crop_panel
 
 
 def main():
@@ -25,9 +25,9 @@ def main():
         Image.new("RGB", (256, 256)).save(root / "blank.jpg")
         (root / "invalid.jpg").write_bytes(b"invalid")
         # Select positive smoke fixtures only. ml.verify_api measures the full panel.
-        for crop, name, label in (("rice", "rice", "dead_heart"),
-                                  ("soybean", "soybean_fresh", "chewing")):
-            for row in reviewed(Path("ml") / (name + ".csv")):
+        for crop, label in (("rice", "dead_heart"), ("tea", "punctures"),
+                            ("soybean", "chewing")):
+            for row in crop_panel(crop):
                 if row["split"] != "test" or row["label"] != label:
                     continue
                 target = root / (crop + ".jpg")

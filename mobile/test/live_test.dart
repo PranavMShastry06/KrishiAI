@@ -18,7 +18,8 @@ void main() {
   const fixtures = String.fromEnvironment('KRISHI_FIXTURES');
   for (final (locale, scenario) in [
     for (final loc in AppLocalizations.supportedLocales) (loc, 'maize'),
-    for (final key in ['rice', 'soybean', 'wheat', 'blank', 'invalid'])
+    for (final loc in AppLocalizations.supportedLocales) (loc, 'tea'),
+    for (final key in ['rice', 'soybean', 'blank', 'invalid'])
       (const Locale('en'), key),
   ]) {
     testWidgets('[$locale] Real $scenario upload through Flutter', (
@@ -28,14 +29,12 @@ void main() {
       final (crop, expected) = switch (scenario) {
         'rice' => (t.rice, t.borer),
         'soybean' => (t.soybean, t.caterpillar),
-        'wheat' => (t.wheat, t.unsupported),
+        'tea' => (t.tea, t.teaBug),
         'blank' => (t.maize, t.uncertain),
         'invalid' => (t.maize, t.invalidPhoto),
         _ => (t.maize, t.armyworm),
       };
-      final photo = ['maize', 'wheat'].contains(scenario)
-          ? path
-          : '$fixtures/$scenario.jpg';
+      final photo = scenario == 'maize' ? path : '$fixtures/$scenario.jpg';
       final original = HttpOverrides.current;
       HttpOverrides.global = null;
       addTearDown(() {
@@ -71,10 +70,14 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.textContaining(expected), findsOneWidget);
-      if (['invalid', 'blank', 'wheat'].contains(scenario)) {
+      if (['invalid', 'blank'].contains(scenario)) {
         expect(find.textContaining(t.score), findsNothing);
         expect(find.text('Grad-CAM'), findsNothing);
         return;
+      }
+      if (scenario == 'tea') {
+        expect(find.textContaining(t.checkTea), findsOneWidget);
+        expect(find.textContaining(t.probable), findsOneWidget);
       }
       expect(find.textContaining(t.advice), findsOneWidget);
       expect(find.textContaining(t.score), findsOneWidget);
