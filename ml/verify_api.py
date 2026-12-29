@@ -61,7 +61,7 @@ def verify():
     from collections import Counter
     from PIL import Image, ImageOps
     import requests
-    from ml.pilot import reviewed
+    from ml.pilot import crop_panel
 
     with instance() as url, requests.Session() as client:
         def read(path):
@@ -79,11 +79,13 @@ def verify():
         health = read("/health")
         assert "no-store" in client.get(url + "/history/", timeout=10).headers["Cache-Control"]
         print(health, flush=True)
-        assert "maize" in health["loaded_crops"]
+        assert set(health["loaded_crops"]) == set(scan.SUPPORTED_CROPS)
+        assert read("/crops")["supported_crops"] == [k.title() for k in scan.SUPPORTED_CROPS]
         models = read("/models")
         reports = {}
         blank = io.BytesIO()
         Image.new("RGB", (224, 224)).save(blank, format="JPEG")
+        assert upload(blank.getvalue(), "wheat")["status"] == "unsupported"
         for crop in scan.SUPPORTED_CROPS:
             rejected = upload(blank.getvalue(), crop)
             assert rejected["pest"] is None
@@ -91,11 +93,11 @@ def verify():
                 assert rejected["status"] == "unsupported"
                 continue
             assert rejected["status"] == "uncertain"
-            manifest = Path("ml") / ("soybean_fresh.csv" if crop == "soybean" else crop + ".csv")
+
             before = len(read("/history/"))
             stats = Counter()
             times = []
-            for row in reviewed(manifest):
+            for row in crop_panel(crop):
                 if row["split"] != "test":
                     continue
                 data = Path(row["path"]).read_bytes()

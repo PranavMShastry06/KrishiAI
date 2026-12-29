@@ -2,7 +2,7 @@
 from pathlib import Path
 import logging
 
-CROPS = ("maize", "rice", "soybean", "wheat")
+CROPS = ("maize", "rice", "soybean", "tea")
 MODELS = {}
 
 

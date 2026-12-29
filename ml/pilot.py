@@ -27,6 +27,16 @@ def save(path, data):
     temp.replace(path)
 
 
+def crop_panel(crop):
+    """Return the reviewed records used by the private regression runners."""
+    if crop == "tea":
+        from ml.tea_mixed import PANEL
+        from ml.tea_train import panel
+        return panel(OUT / "tea/panel.csv", PANEL)
+    name = "soybean_fresh" if crop == "soybean" else crop
+    return reviewed(Path("ml") / (name + ".csv"))
+
+
 def reviewed(manifest=MANIFEST):
     with manifest.open() as f:
         rows = list(csv.DictReader(f))

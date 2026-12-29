@@ -277,3 +277,12 @@ A+B images. Frozen split 603/171/85. Both models retrained from ImageNet.
 Select MobileNet before opening the test. With paper check, CPU validation
 accepted 24/40 damage vs 18/40, 104/108 correct accepted vs 74/76.
 Zero accepted false alerts each. Separate external C assessment pending.
+
+## December 30 | Tea grouped pass and API
+python -m ml.tea_release --deploy rechecked the validation and grouped
+gates before creating artifacts/tea.pt exclusively. Test 84/85 raw, 62/63
+correct accepted, 13/22 damage correct accepted, no false alerts. Scoped
+to a single tea leaf on light paper. python -m ml.verify_api served all
+four models, checked legacy unsupported wheat, history and 162 Grad-CAM
+overlays in 202 cases. Original three crops retained their prior counts.
+Large soybean source warning during picker simulation. No phone checks.

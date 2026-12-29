@@ -1,4 +1,4 @@
-﻿from backend.app.services.registry import MODELS, load_models, availability
+﻿from backend.app.services.registry import CROPS, MODELS, load_models, availability
 
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
@@ -51,12 +51,7 @@ def health():
 @app.get("/crops")
 def crops():
     return {
-        "supported_crops": [
-            "Rice",
-            "Maize",
-            "Wheat",
-            "Soybean"
-        ]
+        "supported_crops": [crop.title() for crop in CROPS]
     }
 
 @app.get("/languages")

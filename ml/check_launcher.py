@@ -47,7 +47,7 @@ def main():
         else:
             raise RuntimeError("Server did not become ready.")
         assert health["status"] == "healthy"
-        assert set(health["loaded_crops"]) == {"maize", "rice", "soybean"}
+        assert set(health["loaded_crops"]) == {"maize", "rice", "soybean", "tea"}
         print(health)
         time.sleep(2)
     finally:

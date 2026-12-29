@@ -1,4 +1,14 @@
 {
+  "maize": {
+    "completed": 35,
+    "correct": 35,
+    "true_alert": 14,
+    "cam": 35,
+    "uncertain": 5,
+    "median_http_ms": 71.91,
+    "tested": 40,
+    "version": "704b02195ffc"
+  },
   "rice": {
     "completed": 31,
     "correct": 31,
@@ -6,19 +16,9 @@
     "true_alert": 13,
     "uncertain": 3,
     "resized": 4,
-    "median_http_ms": 214.95,
+    "median_http_ms": 30.21,
     "tested": 34,
     "version": "9b2bb3273ed9"
-  },
-  "maize": {
-    "completed": 35,
-    "correct": 35,
-    "true_alert": 14,
-    "cam": 35,
-    "uncertain": 5,
-    "median_http_ms": 191.15,
-    "tested": 40,
-    "version": "704b02195ffc"
   },
   "soybean": {
     "resized": 43,
@@ -27,8 +27,18 @@
     "correct": 33,
     "true_alert": 13,
     "cam": 33,
-    "median_http_ms": 679.27,
+    "median_http_ms": 102.06,
     "tested": 43,
     "version": "eb38ffc51483-temperature-v1"
+  },
+  "tea": {
+    "completed": 63,
+    "correct": 62,
+    "true_alert": 13,
+    "cam": 63,
+    "uncertain": 22,
+    "median_http_ms": 25.77,
+    "tested": 85,
+    "version": "927454bd33ad-mixed"
   }
 }

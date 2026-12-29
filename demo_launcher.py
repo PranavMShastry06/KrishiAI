@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 ART = ROOT / "artifacts"
 ACTIVE = ART / "launcher.id"
 HOST, PORT = "127.0.0.1", 8000
-CROPS = ("rice", "maize", "soybean", "wheat")
+CROPS = ("maize", "rice", "soybean", "tea")
 
 
 def missing():

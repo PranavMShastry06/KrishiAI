@@ -19,9 +19,9 @@ router = APIRouter(
     tags=["Crop Scan"]
 )
 
-SUPPORTED_CROPS = [
-    "rice", "maize", "wheat", "soybean"
-]
+from backend.app.services.registry import CROPS
+
+SUPPORTED_CROPS = list(CROPS)
 
 SUPPORTED_LANGUAGES = [
     "english", "kannada", "hindi",
@@ -38,7 +38,8 @@ async def scan_crop(
     crop = crop.strip().lower()
     language = language.strip().lower()
 
-    if crop not in SUPPORTED_CROPS:
+    # Older clients may still request wheat and expect an unsupported record.
+    if crop not in SUPPORTED_CROPS and crop != "wheat":
         raise HTTPException(
             status_code=400,
             detail="Unsupported crop"
