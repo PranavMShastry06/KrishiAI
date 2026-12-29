@@ -167,3 +167,9 @@ The initial live Malayalam test looked for a lazily built row before scrolling.
 Kept the assertion and scrolled to the visible Grad-CAM action. No app changes.
 ./verify_mac.sh passed with clean analysis, 23 Python and 20 Flutter tests.
 All 11 separately enabled live cases passed with python -m ml.flutter_check.
+
+## December 29 | Android debug assembly
+Gradle 9.5.0 configured on JBR 25.0.4.1. ./build_mac.sh passed and verified
+all six exports inside the private 0.1.2+3 APK. apksigner verified v2 and
+aapt confirmed the package. See MIGRATION_REPORT.md for the digest and
+toolchain warnings. GitHub rejected pushes with 403. No phone was accessed.

@@ -10,11 +10,27 @@ brew install python@3.11
 brew install --cask flutter android-studio android-commandlinetools
 code --install-extension Dart-Code.flutter --install-extension Dart-Code.dart-code
 source ./mac_env.sh
+flutter --version
+mkdir -p "$ANDROID_HOME/cmdline-tools"
+if [ ! -e "$ANDROID_HOME/cmdline-tools/latest" ]; then
+  ln -s "$(brew --prefix)/share/android-commandlinetools/cmdline-tools/latest" "$ANDROID_HOME/cmdline-tools/latest"
+fi
 sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
 ./setup_mac.sh
 ./verify_mac.sh
 ./build_mac.sh
 ```
+
+Use Flutter 3.50.4 with Dart 3.14.4 or a compatible stable SDK.
+If Homebrew provides 3.50.1, upgrade Flutter before setup. This migration
+used the existing local SDK tag with a clean SDK checkout.
+
+```bash
+(cd /opt/homebrew/share/flutter && git merge --ff-only 3.50.4 && flutter --version)
+```
+
+Gradle installs NDK 28.2.13676358 on the first build. Allow time for the
+download. No virtual device or iOS toolchain is needed.
 
 Review the Android SDK licence prompt before accepting. Override JAVA_HOME
 or ANDROID_HOME before sourcing mac_env.sh for a custom installation.
