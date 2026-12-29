@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "KrishiAI-v0.1.0-demo.5"
+VERSION = "KrishiAI-v0.1.3-demo.6"
 PACKAGE = "in.krishi.krishi_ai"
 SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or
            (r"C:\Android\Sdk" if os.name == "nt" else Path.home()/"Library/Android/sdk"))
@@ -20,7 +20,7 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def verify(folder: Path) -> Path:
+def verify(folder: Path, *, field=False) -> Path:
     """Check every manifest entry, including the APK, before reading any device state."""
     apk = folder / "android/KrishiAI-debug.apk"
     seen = set()
@@ -37,6 +37,13 @@ def verify(folder: Path) -> Path:
         raise ValueError("Model inventory missing from manifest")
     approved = json.loads(metadata.read_text(encoding="utf8"))
     verify_apk(apk, approved)
+    sibling = folder / "android/KrishiAI-Field.apk"
+    if sibling in seen:
+        verify_apk(sibling, approved)
+    elif field or sibling.exists() or folder.name == VERSION:
+        raise ValueError("Missing Field APK checksum")
+    if field:
+        apk = sibling
     print("Verified files:", len(seen), "APK:", apk)
     return apk
 
@@ -66,7 +73,7 @@ def serial_from(output: str) -> str:
     return devices[0][0]
 
 
-def deploy(apk: Path) -> None:
+def deploy(apk: Path, *, field=False) -> None:
     """Install only the checked APK. Never uninstall or clear an existing package."""
     adb = shutil.which("adb") or str(SDK/"platform-tools"/("adb.exe" if os.name == "nt" else "adb"))
     if not Path(adb).is_file():
@@ -90,19 +97,21 @@ def deploy(apk: Path) -> None:
         print("Optional backend forwarding configured.")
     except subprocess.SubprocessError:
         print("USB forwarding unavailable. Use on-device mode.")
-    status = run("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    package = PACKAGE + ".field" if field else PACKAGE
+    status = run("shell", "am", "start", "-W", "-n", package + "/" + PACKAGE + ".MainActivity")
     print(status)
-    if "Status: ok" not in status or not run("shell", "pidof", PACKAGE).strip():
+    if "Status: ok" not in status or not run("shell", "pidof", package).strip():
         raise RuntimeError("Launch could not be confirmed.")
 
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] not in (["verify"], ["deploy"]):
-            raise ValueError("Use verify or deploy")
+        if sys.argv[1:] not in (["verify"], ["deploy"], ["deploy-field"]):
+            raise ValueError("Use verify, deploy or deploy-field")
         bundle = ROOT if (ROOT/"SHA256SUMS.txt").exists() else ROOT/"artifacts/release"/VERSION
-        verified = verify(bundle)
-        if sys.argv[1] == "deploy":
-            deploy(verified)
+        field = sys.argv[1] == "deploy-field"
+        verified = verify(bundle, field=field)
+        if sys.argv[1] != "verify":
+            deploy(verified, field=field)
     except (OSError, ValueError, RuntimeError, KeyError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         sys.exit(f"{error} Check package files, Platform-Tools and signing. Preserve existing data.")

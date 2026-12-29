@@ -4,7 +4,10 @@ cd /d "%~dp0" || exit /b 1
 set "PYTHON=.venv\Scripts\python.exe"
 if not exist "%PYTHON%" set "PYTHON=python"
 
-"%PYTHON%" delivery.py deploy || goto failed
+set "ACTION=deploy"
+if /I "%~1"=="--field" set "ACTION=deploy-field"
+if not "%~1"=="" if /I not "%~1"=="--field" goto failed
+"%PYTHON%" delivery.py %ACTION% || goto failed
 if not defined KRISHI_UNATTENDED pause
 exit /b 0
 :failed

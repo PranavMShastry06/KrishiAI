@@ -82,3 +82,14 @@ class DeliveryTests(unittest.TestCase):
             apk.write_bytes(b"broken")
             with self.assertRaises(ValueError):
                 delivery.verify(folder)
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_field_uses_separate_id_and_original_activity(self, command, output, which):
+        command.side_effect = ["usb device", "Success", "", "Status: ok", "123"]
+        delivery.deploy(Path("field.apk"), field=True)
+        calls = [args.args[0] for args in command.call_args_list]
+        self.assertEqual(calls[1][-3:], ["install", "-r", "field.apk"])
+        self.assertEqual(calls[3][-1], "in.krishi.krishi_ai.field/in.krishi.krishi_ai.MainActivity")
+        self.assertEqual(calls[4][-1], "in.krishi.krishi_ai.field")

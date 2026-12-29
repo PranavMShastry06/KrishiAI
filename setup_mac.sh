@@ -8,5 +8,6 @@ mkdir -p artifacts
 sed 's/+cpu//' requirements.txt | .venv/bin/python -m pip install -r /dev/stdin onnx==1.24.0 onnxruntime==1.32.0
 .venv/bin/python -m pip check
 .venv/bin/python demo_launcher.py setup
-cd mobile
-flutter pub get
+if [[ -f mobile/pubspec.yaml ]]; then
+    (cd mobile && flutter pub get)
+fi

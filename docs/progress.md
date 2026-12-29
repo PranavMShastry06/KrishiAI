@@ -208,3 +208,11 @@ ml.verify_decisions replayed 117 ONNX results in the actual Java gate. Four
 failed similarity and 14 failed score. Android history now isolates corrupt
 records. demo.3 and .4 used another signer, so the Field variant has its own
 ID and provider authorities. Both manifests checked with aapt. No phone use.
+
+## December 30 | Delivery tooling
+Both APKs passed validate_apk and all seven mocked delivery checks passed.
+./verify_mac.sh passed 26 Python and 24 Flutter tests, clean analysis and
+both Java parity checks. Live Open-Meteo and Overpass HTTP 200 at public
+sample coordinates returned seven days and eight entries respectively.
+No supplier approval inferred. Mac and Windows scripts select Field only
+when requested. Package staging verifies the manifest before publication.

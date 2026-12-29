@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import zipfile
-from delivery import SDK, VERSION
+from delivery import SDK, VERSION, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts"
@@ -25,25 +25,20 @@ def require(valid, reason):
         raise ValueError(reason)
 
 
-def assemble(folder):
-    def put(source, name):
-        path = folder / name
-        path.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(source, path)
-
-    require(digest(APK, "sha1") == Path(str(APK) + ".sha1").read_text().strip(), "APK digest")
+def validate_apk(apk, package):
     sdk = SDK / "build-tools/36.0.0"
     java = Path(os.getenv("JAVA_HOME", r"C:\Program Files\Android\Android Studio\jbr")) / "bin" / ("java.exe" if os.name == "nt" else "java")
     subprocess.run([str(java) if java.exists() else "java", "-jar", sdk/"lib/apksigner.jar",
-                    "verify", "--verbose", APK], check=True)
-    info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", APK],
+                    "verify", "--verbose", apk], check=True)
+    info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", apk],
                                    encoding="utf8",errors="replace")
-    for marker in ("name='in.krishi.krishi_ai'", "versionCode='3'", "versionName='0.1.2'",
+    for marker in (f"package: name='{package}'", "versionCode='4'", "versionName='0.1.3'",
+                   "launchable-activity: name='in.krishi.krishi_ai.MainActivity'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
                    "android.permission.ACCESS_FINE_LOCATION"):
         require(marker in info, marker)
     assets = json.loads((ROOT/"docs/metrics/mobile-assets.json").read_text())
-    with zipfile.ZipFile(APK) as archive:
+    with zipfile.ZipFile(apk) as archive:
         for name, expected in assets.items():
             require(hashlib.sha256(archive.read("assets/"+name)).hexdigest() == expected, name)
         for abi in ("arm64-v8a", "armeabi-v7a", "x86_64"):
@@ -54,9 +49,23 @@ def assemble(folder):
         require(archive.testzip() is None, "Invalid APK")
         require(not any(n.endswith((".pt", ".pth", ".db", ".env")) for n in archive.namelist()),
                 "Unexpected private APK content")
+
+
+def assemble(folder):
+    def put(source, name):
+        path = folder / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copy(source, path)
+
+    require(digest(APK, "sha1") == Path(str(APK) + ".sha1").read_text().strip(), "APK digest")
+    sibling = OUT / "field/KrishiAI-Field.apk"
+    validate_apk(APK, "in.krishi.krishi_ai")
+    validate_apk(sibling, "in.krishi.krishi_ai.field")
+    put(sibling, "android/KrishiAI-Field.apk")
     put(APK, "android/KrishiAI-debug.apk")
     for name in ("setup.bat", "start.bat", "stop.bat", "demo_launcher.py", "demo_wifi.py", "requirements.txt",
-                 "delivery.py", "verify.bat", "deploy.bat", "ml/model.py", "docs/START-HERE.txt"):
+                 "mac_env.sh", "setup_mac.sh", "start_mac.sh", "stop_mac.sh",
+                 "verify_mac.sh", "deploy_mac.sh", "delivery.py", "verify.bat", "deploy.bat", "ml/model.py", "docs/START-HERE.txt"):
         put(ROOT / name, Path(name).name if name.startswith("docs/") else name)
     tracked = subprocess.check_output(["git", "ls-files", "docs", "backend/app"], cwd=ROOT,
                                       text=True).splitlines()
@@ -69,10 +78,10 @@ def assemble(folder):
     for name in ("presentation.html", "rehearsal.md", "diagrams.md", "submission.md",
                  "demo-samples.md", "verification.md"):
         require((folder / "docs" / name).is_file(), name)
-    pdf = OUT / "demo4-slides.pdf"
+    pdf = OUT / "demo6-slides.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Presentation PDF")
     put(pdf, "docs/presentation.pdf")
-    diagrams = OUT / "demo4-diagrams.html"
+    diagrams = OUT / "demo6-diagrams.html"
     content = diagrams.read_text(encoding="utf8")
     require(content.count("<svg") == 7 and "<script" not in content, "Diagram export")
     put(diagrams, "docs/diagrams.html")
@@ -116,6 +125,7 @@ def main():
         staging = Path(tmp) / "submission"
         staging.mkdir()
         assemble(staging)
+        verify(staging, field=True)
         staging.rename(destination)
     print(destination)
 
