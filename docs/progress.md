@@ -223,3 +223,12 @@ testing guides. Verified local Markdown links and 80 consecutive viva
 answers. Six ARB catalogs have 76 populated keys each. ml.render_docs
 produced seven SVG diagrams and 13 PDF pages with text verified via PDFKit.
 Reviewed later physical acceptance steps. No device or emulator access.
+
+## December 30 | Demo.6 packaged
+The original single-space manifest passed delivery.py but macOS shasum
+rejected its format. Preserved the first candidate under ignored artifacts,
+changed the writer to two spaces and reran python -m ml.package_demo.
+Only the manifest differed. python delivery.py verify, bundled ./verify_mac.sh
+and shasum -a 256 -c SHA256SUMS.txt passed for all 104 entries.
+Manifest SHA-256 45db769462aaf4d08cf58820b3bcdbb3723d810e3c33e7d9f8288f6f63c3121f.
+No weights, datasets, credentials, APKs or release folders staged.

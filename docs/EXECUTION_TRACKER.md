@@ -31,3 +31,31 @@ Verified local and remote c00e04c, 114 commits, clean Git integrity.
 Recovered demo.5 from the verified Mac APK and original gallery. All 94
 entries passed delivery.py verify. Keep this baseline unchanged. Next audit
 training eligibility, strengthen runtime safety, test and assemble demo.6.
+
+## December 30 | Demo.6 handoff
+
+Base c00e04c. Recovery 48d19e0, audit 53e5ff6, backend 907b3e3, Flutter
+3d5fd19, Android 4b46cd7, packaging 983b1de and documentation 14afe4f.
+The local package is artifacts/release/KrishiAI-v0.1.3-demo.6. Start with
+START-HERE.txt. All 104 entries passed independent checksum verification.
+Do not rerun packaging over any existing delivery. The latest manifest
+uses a standard two-space separator. Original demo.2 through .5 are intact.
+
+Acceptance estimate uses 20 equally weighted checks. The 16 passed checks
+are Git recovery, prior bundle recovery, dataset audit, three-model CPU
+replay, ONNX parity, Java preprocessing, Java decisions, HTTP explanations,
+persistence and cleanup, Flutter workflows, six locale catalogs, simulated
+speech and consent, provider checks, two verified debug APKs, academic
+materials and private package integrity. Four remain open, giving 80%
+on this rubric. This is project readiness, separate from model accuracy.
+
+1. Acquire a fourth verified damage panel with source groups and controls.
+2. Obtain unseen soybean sites and freeze a prospective evaluation protocol.
+3. Run the device checklist only after explicit authorization. Choose Field
+   if the existing app was signed on Windows. Do not uninstall.
+4. A production release needs authorized signing and redistribution rights.
+
+Next research task is to obtain permissioned, plant/session-linked originals
+and hard negatives. No external contact, phone operations, continuous
+listening or paid services were used. Optional wake word and government
+integrations remain future work. See docs/verification.md for measured results.

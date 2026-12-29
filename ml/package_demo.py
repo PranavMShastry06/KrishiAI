@@ -113,7 +113,7 @@ def assemble(folder):
     with (folder / "SHA256SUMS.txt").open("w", encoding="utf8") as manifest:
         for path in sorted(folder.rglob("*")):
             if path.is_file() and path.name != "SHA256SUMS.txt":
-                print(digest(path), " ", path.relative_to(folder).as_posix(), sep="", file=manifest)
+                print(digest(path), "  ", path.relative_to(folder).as_posix(), sep="", file=manifest)
 
 
 def main():
