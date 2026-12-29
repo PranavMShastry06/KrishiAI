@@ -362,3 +362,11 @@ created. Recovered the completed python -m ml.panel_audit report. Of
 flagged pairs inside the selected panel. This loose-file snapshot predates
 the Brazilian challenge. No interrupted training or tea download to repeat.
 Next qualify independent soybean evidence, then seal the private release.
+
+## December 30 | Independent soybean protocol
+Pinned CC BY 4.0 mirrors for the 6,410-file Brazilian collection and
+one 196-image Indian shard (40 bacterial blight and 156 Septoria). Both
+initial objects passed SHA-256. Reused tea range downloader with explicit
+source and target free-space check. Seven tea tests passed. Both
+Brazilian mirror names cite one study. Do not count the second mirror
+as new evidence. See soy-progress.md for precommitted comparison rules.

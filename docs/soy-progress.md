@@ -19,3 +19,25 @@ Verified all 19 test chewing photos at 224 by 224. They show leaf tissue loss wi
 ## December 27 lighting and orientation sensitivity
 
 Run python -m ml.soy_robustness in the existing virtual environment. The [validation results](metrics/soy-robustness.json) use 14 reviewed originals, including five chewing, five healthy and four non-insect examples. Ten originals were accepted correctly. Brightness multiplied by 1.25 reduced that to eight with two changed decisions. Multiplying brightness or contrast by 0.75 separately and horizontal mirroring each left decisions unchanged. Every variant produced three chewing alerts and no false pest alert. The photographs are repeated observations. Independent camera and background tests remain necessary. No test-set tuning or replacement.
+
+## December 30 | Prospective external check before scoring
+
+Preserve the deployed EfficientNet-B0 and all its decision cutoffs. Try
+one fresh linear head on the same 46 approved MH training rows, with
+balanced cross-entropy and deterministic extra training views. Keep the
+original frozen encoder, original training centroids, similarity floor,
+temperature 0.5 and 0.70 confidence requirement. Stop and select only by
+loss on the same 14 validation rows. Use the existing 43 test cases for
+regression only. Keep external photographs completely outside fitting,
+calibration and candidate selection.
+
+Audit the independent [Brazil collection](https://data.mendeley.com/datasets/bycbh73438/1)
+and [India disease controls](https://data.mendeley.com/datasets/bshkvgbzpt/1).
+Use a single representative per inferred rotation family, remove ambiguous
+or indistinct damage and obvious insect subjects before inference. Treat
+beetle damage separately as a competing insect challenge. The pooled test
+confounds disease with source. Require improvement beyond 13/19 on MH
+and better accepted damage recall than baseline externally, with both
+panels passing the existing F1, accepted accuracy, coverage and zero
+control alert gates. No reduction in correct accepted controls. Do not
+replace a working checkpoint based only on the familiar panel.

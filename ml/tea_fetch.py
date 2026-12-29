@@ -42,11 +42,11 @@ def check(path, item):
             raise ValueError(f"Integrity failure {path}")
 
 
-def download(path, item, key):
+def download(path, item, key, *, source=None):
     if path.exists():
         check(path, item)
         return
-    name, rev = SOURCES[key]
+    name, rev = source or SOURCES[key]
     url = f"https://huggingface.co/datasets/Project-AgML/{name}/resolve/{rev}/{item['rfilename']}"
     chunks = path.with_suffix(".parts")
     chunks.mkdir(parents=True, exist_ok=True)
@@ -76,7 +76,7 @@ def download(path, item, key):
             time.sleep(2**attempt)
         raise IOError(f"Incomplete range {start}")
 
-    free = shutil.disk_usage(ROOT).free
+    free = shutil.disk_usage(path.parent).free
     print(path, size, "free", free, flush=True)
     if free < size*2 + 6*1024**3:
         raise OSError("Insufficient storage")
