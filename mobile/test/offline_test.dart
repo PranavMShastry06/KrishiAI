@@ -55,6 +55,13 @@ void main() {
             return rows.first;
           case 'history':
             return rows;
+          case 'previewPdf':
+            expect(call.arguments['bytes'], ascii.encode('%PDF-fixture'));
+            return [
+              base64Decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+              ),
+            ];
           case 'pdf':
             expect(call.arguments['text'], contains('#current'));
             expect(call.arguments['text'], contains('Uncertain.'));
@@ -108,7 +115,14 @@ void main() {
       await tap('Delete');
       await tap('Delete');
       expect(find.textContaining('#older'), findsOneWidget);
-      expect(calls, ['scan', 'pdf', 'history', 'delete', 'history']);
+      expect(calls, [
+        'scan',
+        'pdf',
+        'previewPdf',
+        'history',
+        'delete',
+        'history',
+      ]);
     },
   );
 }

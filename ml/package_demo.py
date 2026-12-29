@@ -38,7 +38,7 @@ def assemble(folder):
                     "verify", "--verbose", APK], check=True)
     info = subprocess.check_output([sdk/"aapt.exe", "dump", "badging", APK],
                                    encoding="utf8",errors="replace")
-    for marker in ("name='in.krishi.krishi_ai'", "versionCode='2'", "versionName='0.1.1'",
+    for marker in ("name='in.krishi.krishi_ai'", "versionCode='3'", "versionName='0.1.2'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
                    "android.permission.ACCESS_FINE_LOCATION"):
         require(marker in info, marker)

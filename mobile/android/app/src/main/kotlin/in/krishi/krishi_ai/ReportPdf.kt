@@ -2,6 +2,9 @@ package `in`.krishi.krishi_ai
 
 import android.graphics.*
 import android.graphics.pdf.PdfDocument
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import java.io.File
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -9,6 +12,44 @@ import java.io.ByteArrayOutputStream
 
 /** Android's text shaper uses the same Indic fallback fonts as the system UI. */
 object ReportPdf {
+    /** Rasterize the actual document for preview. Remove the private scratch file on every exit. */
+    fun preview(cache: File, bytes: ByteArray): List<ByteArray> {
+        val file = File.createTempFile("report-", ".pdf", cache)
+        try {
+            file.writeBytes(bytes)
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            val renderer = try {
+                PdfRenderer(descriptor)
+            } catch (failure: Exception) {
+                descriptor.close()
+                throw failure
+            }
+            try {
+                return List(renderer.pageCount) { number ->
+                    val page = renderer.openPage(number)
+                    try {
+                        val image = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+                        try {
+                            image.eraseColor(Color.WHITE)
+                            page.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                            ByteArrayOutputStream().apply {
+                                check(image.compress(Bitmap.CompressFormat.PNG, 100, this))
+                            }.toByteArray()
+                        } finally {
+                            image.recycle()
+                        }
+                    } finally {
+                        page.close()
+                    }
+                }
+            } finally {
+                renderer.close()
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     fun render(text: String, photo: String?, overlay: ByteArray?): ByteArray {
         val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 15f

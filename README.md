@@ -19,7 +19,9 @@ Use [verify.bat](verify.bat) on the prepared laptop. Reserve [deploy.bat](deploy
 - [Five-minute walkthrough and 50 viva answers](docs/rehearsal.md)
 - [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
 
-The private bundle opens at `artifacts/release/KrishiAI-v0.1.0-demo.4/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.3 bundle remains separate.
+The private bundle opens at `artifacts/release/KrishiAI-v0.1.0-demo.5/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.3 and demo.4 bundles remain separate.
+
+This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. Model versions and thresholds are unchanged.
 
 History search accepts localized crop names, dates and scan IDs. Deleting via the API attempts to remove unshared managed files. Weather caches seven days of forecasts in memory for 15 minutes at the same rounded location. Shop lookup may send rounded coordinates to a second Overpass provider on failure.
 

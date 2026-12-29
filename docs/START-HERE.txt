@@ -1,4 +1,4 @@
-KRISHI AI | Windows and Android demonstration | v0.1.0-demo.4
+KRISHI AI | Windows and Android demonstration | v0.1.0-demo.5
 
 Private debug APK with embedded ONNX models. Keep this bundle local.
 Start with docs/offline.md and verify.bat. Phone acceptance is deferred.

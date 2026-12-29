@@ -1,4 +1,4 @@
-from backend.app.services.registry import MODELS, load_models, availability
+﻿from backend.app.services.registry import MODELS, load_models, availability
 
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
@@ -66,3 +66,4 @@ def languages():
 @app.get("/models")
 def models():
     return availability()
+

@@ -30,6 +30,8 @@ class MainActivity : FlutterActivity() {
                             "history" -> result.success(field.history())
                             "delete" -> result.success(field.delete(arg("id")))
                             "pdf" -> result.success(ReportPdf.render(arg("text"),call.argument("photo"),call.argument("overlay")))
+                            "previewPdf" -> result.success(ReportPdf.preview(cacheDir,
+                                requireNotNull(call.argument<ByteArray>("bytes"))))
                             else -> result.notImplemented()
                         }
                     } catch (e: Exception) {
