@@ -1,5 +1,6 @@
 """Render private, offline-readable diagrams and print the slide deck using local Chrome."""
 import html
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -7,7 +8,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/"artifacts"
-CHROME = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+CHROME = Path(os.getenv("CHROME_PATH") or ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+              if os.name != "nt" else r"C:\Program Files\Google\Chrome\Application\chrome.exe"))
 
 
 def render():

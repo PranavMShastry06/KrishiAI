@@ -139,3 +139,12 @@ Five delivery tests passed using mocked subprocesses. Checked missing tools, aut
 
 ## December 27 | test: ensure missing platform tools fail before any deployment command after d588924
 Six deployment tests now passed. Added the missing executable scenario explicitly. Next verify full regression suite after packaging.
+
+## December 29 | Mac recovery and portable launchers
+Recovered ccbefeb with all 110 commits. Git fsck found only dangling objects.
+114 line-ending deltas disappeared with repository-local core.autocrlf input.
+All 531 CSV rows, six exports and 261 release manifest entries matched SHA-256.
+Archived Windows generated files under ignored artifacts/windows-migration.
+bash -n passed on all Mac scripts. Ten launcher and delivery unit tests passed.
+The copied Windows APK passed archive and embedded asset verification.
+No device operations. GitHub push dry run returned 403.

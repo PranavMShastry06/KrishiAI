@@ -11,7 +11,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 VERSION = "KrishiAI-v0.1.0-demo.5"
 PACKAGE = "in.krishi.krishi_ai"
-SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or r"C:\Android\Sdk")
+SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or
+           (r"C:\Android\Sdk" if os.name == "nt" else Path.home()/"Library/Android/sdk"))
 
 
 def digest(path: Path) -> str:
@@ -35,6 +36,12 @@ def verify(folder: Path) -> Path:
     if metadata not in seen:
         raise ValueError("Model inventory missing from manifest")
     approved = json.loads(metadata.read_text(encoding="utf8"))
+    verify_apk(apk, approved)
+    print("Verified files:", len(seen), "APK:", apk)
+    return apk
+
+
+def verify_apk(apk: Path, approved: dict) -> None:
     expected_names = {f"{crop}.{ext}" for crop in ("maize","rice","soybean")
                       for ext in ("onnx","json")}
     if set(approved) != expected_names:
@@ -49,8 +56,6 @@ def verify(folder: Path) -> Path:
             with archive.open("assets/"+filename) as member:
                 if hashlib.file_digest(member,"sha256").hexdigest() != expected:
                     raise ValueError("Changed model asset: "+filename)
-    print("Verified files:", len(seen), "APK:", apk)
-    return apk
 
 
 def serial_from(output: str) -> str:
@@ -63,7 +68,7 @@ def serial_from(output: str) -> str:
 
 def deploy(apk: Path) -> None:
     """Install only the checked APK. Never uninstall or clear an existing package."""
-    adb = shutil.which("adb") or str(SDK/"platform-tools/adb.exe")
+    adb = shutil.which("adb") or str(SDK/"platform-tools"/("adb.exe" if os.name == "nt" else "adb"))
     if not Path(adb).is_file():
         raise RuntimeError("Install Android SDK Platform-Tools or set ANDROID_SDK_ROOT before deployment.")
     serial = serial_from(subprocess.check_output([adb, "devices"], text=True, timeout=20))

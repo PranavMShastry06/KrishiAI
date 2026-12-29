@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import zipfile
-from delivery import VERSION
+from delivery import SDK, VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts"
@@ -32,11 +32,11 @@ def assemble(folder):
         shutil.copyfile(source, path)
 
     require(digest(APK, "sha1") == Path(str(APK) + ".sha1").read_text().strip(), "APK digest")
-    sdk = Path(os.getenv("ANDROID_SDK_ROOT", r"C:\Android\Sdk")) / "build-tools/36.0.0"
-    java = Path(r"C:\Program Files\Android\Android Studio\jbr\bin\java.exe")
+    sdk = SDK / "build-tools/36.0.0"
+    java = Path(os.getenv("JAVA_HOME", r"C:\Program Files\Android\Android Studio\jbr")) / "bin" / ("java.exe" if os.name == "nt" else "java")
     subprocess.run([str(java) if java.exists() else "java", "-jar", sdk/"lib/apksigner.jar",
                     "verify", "--verbose", APK], check=True)
-    info = subprocess.check_output([sdk/"aapt.exe", "dump", "badging", APK],
+    info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", APK],
                                    encoding="utf8",errors="replace")
     for marker in ("name='in.krishi.krishi_ai'", "versionCode='3'", "versionName='0.1.2'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",

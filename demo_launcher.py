@@ -1,6 +1,7 @@
-"""Local Windows demo launcher. Never kill a process by port, name or PID."""
+"""Local demo launcher. Never kill a process by port, name or PID."""
 import importlib.metadata as packages
 import json
+import os
 from pathlib import Path
 import secrets
 import shutil
@@ -24,6 +25,8 @@ def missing():
         if not line.strip() or line.startswith("#"):
             continue
         name, expected = line.split("==")
+        if sys.platform == "darwin":
+            expected = expected.removesuffix("+cpu")
         try:
             if packages.version(name) == expected:
                 continue
@@ -37,7 +40,7 @@ def check(install=False):
     if sys.version_info[:2] != (3, 11) or sys.maxsize < 2**32:
         raise RuntimeError("Use 64-bit Python 3.11.")
     required = missing()
-    if install:
+    if install and sys.platform != "darwin":
         pip = [sys.executable, "-m", "pip", "--disable-pip-version-check"]
         cpu = [line for line in required if line.endswith("+cpu")]
         if cpu:
@@ -48,7 +51,7 @@ def check(install=False):
         subprocess.run(pip + ["check"], check=True)
         required = missing()
     if required:
-        raise RuntimeError("Run setup.bat to restore " + ", ".join(required))
+        raise RuntimeError("Run the platform setup script to restore " + ", ".join(required))
     print("Python dependency versions verified.")
     found = [c for c in CROPS if (ART / f"{c}.pt").is_file()]
     print("Checkpoint files found:", ", ".join(found) or "none")
@@ -121,7 +124,7 @@ def start():
         token = secrets.token_hex(16)
         signal = ART / f"stop-{token}.tmp"
         ACTIVE.write_text(token)
-        print("Loading CPU models. Keep this window open. Use stop.bat or Ctrl+C to finish.")
+        print("Loading CPU models. Keep this window open. Use the platform stop script or Ctrl+C to finish.")
         worker.start()
         try:
             while not server.started and worker.is_alive():
@@ -145,7 +148,8 @@ def start():
                 print("PC IPv4 (reference only, LAN access disabled):", ", ".join(addresses))
             except OSError:
                 print("PC address unavailable. USB uses loopback.")
-            android()
+            if os.name == "nt":
+                android()
             while worker.is_alive() and not signal.exists():
                 time.sleep(.25)
             if not worker.is_alive():
