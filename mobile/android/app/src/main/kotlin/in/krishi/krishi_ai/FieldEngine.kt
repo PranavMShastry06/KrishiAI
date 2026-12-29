@@ -74,13 +74,12 @@ class FieldEngine(private val context: Context) {
             model(crop).run(mapOf("image" to input)).use { output ->
                 val scores = (output[0].value as Array<*>)[0] as FloatArray
                 val similarity = (output[1].value as FloatArray)[0]
-                require(scores.size == meta.getJSONArray("labels").length() &&
-                    scores.all { it in 0f..1f } && similarity.isFinite())
-                val index = scores.indices.maxBy { scores[it] }
-                // Calibration is embedded in the graph. Apply both independent rejection gates.
-                if (similarity < meta.getDouble("min_similarity")) return
-                record.put("confidence",scores[index].toDouble())
-                if (scores[index] < meta.getDouble("threshold")) return
+                check(scores.size == meta.getJSONArray("labels").length())
+                val index = Decision.select(scores, similarity, meta.getDouble("min_similarity"),
+                    meta.getDouble("threshold"))
+                if (index == Decision.UNFAMILIAR) return
+                record.put("confidence", scores.max().toDouble())
+                if (index == Decision.LOW_SCORE) return
                 val label = meta.getJSONArray("labels").getString(index)
                 record.put("damage_type",label).put("status","completed")
                 val pest = meta.getJSONObject("mapping").getString(label)
@@ -112,7 +111,24 @@ class FieldEngine(private val context: Context) {
     }
 
     fun history() = store.listFiles().orEmpty().filter { it.isDirectory && !it.isHidden }
-        .sortedByDescending { it.lastModified() }.map { File(it,"record.json").readText() }
+        .sortedByDescending { it.lastModified() }.mapNotNull { folder ->
+            // Isolate interrupted or corrupt records. Never follow paths supplied by JSON.
+            try {
+                val item = JSONObject(File(folder, "record.json").readText())
+                val id = item.getString("id")
+                if (UUID.fromString(id).toString() != folder.name || id != folder.name ||
+                    item.getString("crop") !in listOf("rice","maize","soybean","wheat") ||
+                    item.getString("status") !in listOf("completed","unsupported","uncertain"))
+                    return@mapNotNull null
+                if (item.getString("status") == "completed" &&
+                    (item.opt("confidence") !is Number || item.optDouble("confidence") !in 0.0..1.0)) return@mapNotNull null
+                val photo = File(folder, "photo.jpg")
+                if (photo.isFile) item.put("photo", photo.path) else item.remove("photo")
+                item.toString()
+            } catch (_: java.io.IOException) { null }
+              catch (_: org.json.JSONException) { null }
+              catch (_: IllegalArgumentException) { null }
+        }
 
     fun delete(id: String): Boolean {
         require(UUID.fromString(id).toString() == id)

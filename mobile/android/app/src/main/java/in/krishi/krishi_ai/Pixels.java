@@ -8,7 +8,7 @@ public final class Pixels {
     private static final float[] MEAN = {.485f,.456f,.406f}, STD = {.229f,.224f,.225f};
 
     // Pillow's separable antialiased bilinear filter rounds to 8 bits after each pass.
-    static int[] resize(int[] src, int width, int height) {
+    static int[] resize(int[] src, int width, int height, boolean vertical) {
         int[] dst = new int[height*N];
         double scale = (double)width/N, radius = Math.max(scale,1);
         for (int x=0; x<N; x++) {
@@ -26,7 +26,8 @@ public final class Pixels {
             for(int y=0;y<height;y++) {
                 int r=1<<21,g=r,b=r;
                 for(int i=0;i<fixed.length;i++) {
-                    int c=src[y*width+start+i], w=fixed[i];
+                    // Stride down a column for a vertical pass without copying the full image.
+                    int c=src[vertical ? (start+i)*height+y : y*width+start+i], w=fixed[i];
                     r+=((c>>16)&255)*w;
                     g+=((c>>8)&255)*w;
                     b+=(c&255)*w;
@@ -48,8 +49,8 @@ public final class Pixels {
         // Pillow 13 chooses the shorter intermediate pass for tall source images.
         boolean vertical=height>N && height-N>2*(width-N);
         int[] square=vertical
-            ? transpose(resize(resize(transpose(rgb,width,height),height,width),width,N),N,N)
-            : resize(resize(rgb,width,height),height,N);
+            ? transpose(resize(resize(rgb,height,width,true),width,N,false),N,N)
+            : resize(resize(rgb,width,height,false),height,N,false);
         float[] result=new float[3*N*N];
         for(int channel=0;channel<3;channel++)
             for(int i=0;i<square.length;i++) {

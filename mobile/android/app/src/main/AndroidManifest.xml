@@ -4,12 +4,12 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
-        android:label="Krishi AI"
+        android:label="${launcherName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <provider android:name="ai.onnxruntime.TelemetryInitializer" tools:node="remove"/>
         <activity
-            android:name=".MainActivity"
+            android:name="in.krishi.krishi_ai.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

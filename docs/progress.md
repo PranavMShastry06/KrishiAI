@@ -198,3 +198,13 @@ bar, persistent dark mode and accessible text size. Bounded stale weather
 to the same location and day under two hours. Discard incomplete map
 results. Flutter analysis passed, 24 standard tests and 11 live cases passed.
 Physical speech and GPS remain deferred.
+
+## December 30 | Native parity and private APKs
+./build_mac.sh built and signature-checked two 0.1.3+4 universal debug APKs.
+Both passed six asset hashes. Three ABIs remain. Compressed native libraries
+reduced the primary APK to 178,188,045 bytes with install-time extraction.
+ml.verify_pixels matched 27 tensors after removing a full-image transpose.
+ml.verify_decisions replayed 117 ONNX results in the actual Java gate. Four
+failed similarity and 14 failed score. Android history now isolates corrupt
+records. demo.3 and .4 used another signer, so the Field variant has its own
+ID and provider authorities. Both manifests checked with aapt. No phone use.
