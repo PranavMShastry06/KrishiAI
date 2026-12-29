@@ -23,6 +23,7 @@ class Check {
             int h=in.readInt();
             int[] rgb=new int[w*h];
             for(int i=0;i<rgb.length;i++) rgb[i]=in.readInt();
+            if (Pixels.plainBacking(rgb,w,h)!=in.readBoolean()) throw new AssertionError("paper");
             for(float value:Pixels.tensor(rgb,w,h)) out.writeFloat(value);
         }
         out.flush();
@@ -32,10 +33,13 @@ class Check {
 
 
 def verify():
-    gallery = Path("artifacts/demo-samples")
+    gallery = Path("artifacts/demo7-samples")
     with (gallery/"index.csv").open(encoding="utf-8-sig") as stream:
         photos = sorted({gallery/"images"/row["file"] for row in csv.DictReader(stream)})
-    assert len(photos) == 27
+    assert len(photos) == 39
+    from ml.pilot import crop_panel
+    from ml.tea_photo import plain_backing
+    photos.extend(Path(r["path"]) for r in crop_panel("tea") if r["split"]=="test")
     jdk = Path(os.getenv("JDK_HOME") or os.getenv("JAVA_HOME") or r"C:\Program Files\Android\Android Studio\jbr")/"bin"
     source = Path("mobile/android/app/src/main/java/in/krishi/krishi_ai/Pixels.java")
     with TemporaryDirectory() as folder:
@@ -49,6 +53,7 @@ def verify():
                     rgb = np.asarray(photo.convert("RGB"),dtype=np.uint32)
                     inputs.write(np.array(photo.size,dtype=">i4").tobytes())
                     inputs.write(((rgb[:,:,0]<<16)|(rgb[:,:,1]<<8)|rgb[:,:,2]).astype(">u4").tobytes())
+                    inputs.write(bytes([plain_backing(photo.convert("RGB"))]))
             inputs.write(bytes(4))
             inputs.seek(0)
             result = subprocess.check_output([str(jdk/"java") if jdk.exists() else "java",

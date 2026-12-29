@@ -294,3 +294,10 @@ failed at 0.00001866 above 0.00001. Disabled folding and ORT optimization
 for tea only. python -c 'from ml.export_mobile import export; export("tea")'
 passed at 0.00000436 or less. python -m ml.offline_panel matched 202
 decisions, including 85 tea cases. Original graphs unchanged.
+
+## December 30 | Android preprocessing
+Added the paper guard, tea runtime options, eight-file Gradle inventory
+and legacy release support. python -m ml.verify_migration --assets,
+python -m ml.verify_pixels and python -m ml.verify_decisions passed.
+124 host RGB tensors and paper decisions matched, as did 202 host Java
+confidence and similarity decisions. Android compilation pending.

@@ -5,10 +5,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 import onnxruntime as ort
-from ml.export_mobile import decision
+from ml.export_mobile import decision, runtime_options
 from ml.model import image_tensor
 from ml.offline_panel import picker
-from ml.pilot import reviewed
+from ml.pilot import crop_panel
 
 HARNESS = """
 import in.krishi.krishi_ai.Decision;
@@ -30,11 +30,10 @@ class Verify {
 def verify():
     root = Path("artifacts/mobile")
     inputs, expected = [], []
-    for crop in ("maize", "rice", "soybean"):
-        name = "soybean_fresh" if crop == "soybean" else crop
+    for crop in ("maize", "rice", "soybean", "tea"):
         meta = json.loads((root / f"{crop}.json").read_text())
-        session = ort.InferenceSession(str(root / f"{crop}.onnx"), providers=["CPUExecutionProvider"])
-        for row in reviewed(Path(f"ml/{name}.csv")):
+        session = ort.InferenceSession(str(root / f"{crop}.onnx"), runtime_options(crop), providers=["CPUExecutionProvider"])
+        for row in crop_panel(crop):
             if row["split"] != "test":
                 continue
             image = image_tensor(picker(row["path"]))[None].numpy()
@@ -52,7 +51,7 @@ def verify():
         subprocess.run(["javac", "-d", folder, source, harness], check=True)
         output = subprocess.check_output(["java", "-cp", folder, "Verify"],
                                          text=True, input="\n".join(inputs))
-    if list(map(int, output.split())) != expected or len(expected) != 117:
+    if list(map(int, output.split())) != expected or len(expected) != 202:
         raise ValueError("Android postprocessing disagreement or incomplete replay")
     print("Android Java decisions matched:", len(expected),
           "unfamiliar:", expected.count(-1), "low score:", expected.count(-2))

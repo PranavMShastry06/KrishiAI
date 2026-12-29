@@ -52,11 +52,11 @@ val verifyExports by tasks.registering {
     inputs.file(inventory)
     doLast {
         val hashes = JsonSlurper().parse(inventory) as Map<*, *>
-        val expected = listOf("rice", "maize", "soybean").flatMap {
+        val expected = listOf("rice", "maize", "soybean", "tea").flatMap {
             listOf("$it.onnx", "$it.json")
         }.toSet()
         check(hashes.keys == expected && exports.list()?.toSet() == expected) {
-            "Restore exactly the six approved mobile assets"
+            "Restore exactly the eight approved mobile assets"
         }
         for (name in expected) {
             val asset = exports.resolve(name)

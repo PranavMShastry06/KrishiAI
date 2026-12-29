@@ -28,6 +28,8 @@ class FieldEngine(private val context: Context) {
             val bytes = context.assets.open("$crop.onnx").use { it.readBytes() }
             session = OrtSession.SessionOptions().use {
                 it.setIntraOpNumThreads(2)
+                // Retain batch normalization for parity with the calibrated tea head.
+                if (crop == "tea") it.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
                 OrtEnvironment.getEnvironment().createSession(bytes, it)
             }
             current = crop
@@ -69,6 +71,7 @@ class FieldEngine(private val context: Context) {
         val pixels = IntArray(w*h)
         photo.getPixels(pixels,0,w,0,0,w,h)
         if (!Pixels.usable(pixels,w,h)) return
+        if (crop == "tea" && !Pixels.plainBacking(pixels,w,h)) return
         val data = FloatBuffer.wrap(Pixels.tensor(pixels,w,h))
         OnnxTensor.createTensor(OrtEnvironment.getEnvironment(),data,longArrayOf(1,3,224,224)).use { input ->
             model(crop).run(mapOf("image" to input)).use { output ->
@@ -89,7 +92,7 @@ class FieldEngine(private val context: Context) {
     }
 
     fun scan(crop: String, path: String, timestamp: String): String {
-        require(crop in listOf("rice","maize","soybean","wheat"))
+        require(crop in listOf("rice","maize","soybean","tea","wheat"))
         val photo = decode(path)
         val id = UUID.randomUUID().toString()
         val temp = File(store,".$id")
@@ -117,7 +120,7 @@ class FieldEngine(private val context: Context) {
                 val item = JSONObject(File(folder, "record.json").readText())
                 val id = item.getString("id")
                 if (UUID.fromString(id).toString() != folder.name || id != folder.name ||
-                    item.getString("crop") !in listOf("rice","maize","soybean","wheat") ||
+                    item.getString("crop") !in listOf("rice","maize","soybean","tea","wheat") ||
                     item.getString("status") !in listOf("completed","unsupported","uncertain"))
                     return@mapNotNull null
                 if (item.getString("status") == "completed" &&

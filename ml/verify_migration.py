@@ -8,7 +8,7 @@ from delivery import digest, verify, verify_apk
 
 def assets(apk=None):
     hashes = json.loads(Path("docs/metrics/mobile-assets.json").read_text())
-    expected = {f"{crop}.{ext}" for crop in ("maize", "rice", "soybean")
+    expected = {f"{crop}.{ext}" for crop in ("maize", "rice", "soybean", "tea")
                 for ext in ("json", "onnx")}
     root = Path("artifacts/mobile")
     if set(hashes) != expected or {p.name for p in root.iterdir()} != expected:
@@ -19,7 +19,7 @@ def assets(apk=None):
             raise ValueError(name)
     if apk:
         verify_apk(apk, hashes)
-    print("Verified six mobile assets", apk or root)
+    print("Verified eight mobile assets", apk or root)
 
 
 def main():
@@ -35,7 +35,7 @@ def main():
     from ml.offline_panel import evaluate
 
     print("MPS available:", torch.backends.mps.is_available())
-    for crop in ("maize", "rice", "soybean"):
+    for crop in ("maize", "rice", "soybean", "tea"):
         result = evaluate(crop)
         print(crop, "CPU decisions matched:", result["tested"])
     for manifest in sorted(Path("artifacts/release").glob("*/SHA256SUMS.txt")):

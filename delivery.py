@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "KrishiAI-v0.1.3-demo.6"
+VERSION = "KrishiAI-v0.1.4-demo.7"
 PACKAGE = "in.krishi.krishi_ai"
 SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or
            (r"C:\Android\Sdk" if os.name == "nt" else Path.home()/"Library/Android/sdk"))
@@ -36,6 +36,8 @@ def verify(folder: Path, *, field=False) -> Path:
     if metadata not in seen:
         raise ValueError("Model inventory missing from manifest")
     approved = json.loads(metadata.read_text(encoding="utf8"))
+    if folder.name == VERSION and "tea.onnx" not in approved:
+        raise ValueError("Missing tea assets")
     verify_apk(apk, approved)
     sibling = folder / "android/KrishiAI-Field.apk"
     if sibling in seen:
@@ -51,6 +53,9 @@ def verify(folder: Path, *, field=False) -> Path:
 def verify_apk(apk: Path, approved: dict) -> None:
     expected_names = {f"{crop}.{ext}" for crop in ("maize","rice","soybean")
                       for ext in ("onnx","json")}
+    # Historical releases retain their original inventory.
+    if "tea.onnx" in approved:
+        expected_names.update({"tea.onnx", "tea.json"})
     if set(approved) != expected_names:
         raise ValueError("Unexpected model inventory")
     with zipfile.ZipFile(apk) as archive:

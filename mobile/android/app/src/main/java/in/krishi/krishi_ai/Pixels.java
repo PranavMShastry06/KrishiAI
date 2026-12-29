@@ -60,6 +60,19 @@ public final class Pixels {
         return result;
     }
 
+    // Same 60 outer pixels and integer cutoffs as ml.tea_photo.plain_backing.
+    public static boolean plainBacking(int[] rgb, int width, int height) {
+        int light = 0;
+        for (int i=0; i<16; i++) for (int j=0; j<16; j++) {
+            if (i!=0 && i!=15 && j!=0 && j!=15) continue;
+            int c = rgb[((2*j+1)*height/32)*width + (2*i+1)*width/32];
+            int r=(c>>16)&255, g=(c>>8)&255, b=c&255;
+            int min=Math.min(r,Math.min(g,b)), max=Math.max(r,Math.max(g,b));
+            if (min>=135 && max-min<=50) light++;
+        }
+        return light>=45;
+    }
+
     public static boolean usable(int[] rgb, int width, int height) {
         if(Math.min(width,height)<64) return false;
         long sum=0,squares=0;
