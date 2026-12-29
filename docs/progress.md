@@ -344,3 +344,11 @@ python -m ml.render_docs rendered seven SVG diagrams and a 13-page PDF.
 Updated report, slides, 80-answer rehearsal, API reference, installation,
 gallery, desktop setup and Windows registry assertion. Ran the Python
 assertion on Mac. Windows execution is unverified.
+
+## December 30 | Release safeguards
+Compared all three original .pt SHA-256 values and the six original
+mobile asset hashes to demo.6. All unchanged. The new tea .pt matches
+its gated evidence. Pin all four checkpoint digests for assembly and
+check gallery versions against the HTTP replay. python -m ml.check_launcher
+verified four models, a port conflict, unrelated listener survival and
+clean stop on Mac. Final API replay counts matched the pinned evidence.

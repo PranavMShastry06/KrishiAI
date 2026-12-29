@@ -32,7 +32,7 @@ def validate_apk(apk, package):
                     "verify", "--verbose", apk], check=True)
     info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", apk],
                                    encoding="utf8",errors="replace")
-    for marker in (f"package: name='{package}'", "versionCode='4'", "versionName='0.1.3'",
+    for marker in (f"package: name='{package}'", "versionCode='5'", "versionName='0.1.4'",
                    "launchable-activity: name='in.krishi.krishi_ai.MainActivity'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
                    "android.permission.ACCESS_FINE_LOCATION"):
@@ -45,7 +45,7 @@ def validate_apk(apk, package):
             for lib in ("onnxruntime", "onnxruntime4j_jni"):
                 archive.getinfo(f"lib/{abi}/lib{lib}.so")
         require({p for p in archive.namelist() if p.endswith(".onnx")} ==
-                {"assets/"+crop+".onnx" for crop in ("rice","maize","soybean")}, "Graph inventory")
+                {"assets/"+crop+".onnx" for crop in ("rice","maize","soybean","tea")}, "Graph inventory")
         require(archive.testzip() is None, "Invalid APK")
         require(not any(n.endswith((".pt", ".pth", ".db", ".env")) for n in archive.namelist()),
                 "Unexpected private APK content")
@@ -65,7 +65,7 @@ def assemble(folder):
     put(APK, "android/KrishiAI-debug.apk")
     for name in ("setup.bat", "start.bat", "stop.bat", "demo_launcher.py", "demo_wifi.py", "requirements.txt",
                  "mac_env.sh", "setup_mac.sh", "start_mac.sh", "stop_mac.sh",
-                 "verify_mac.sh", "deploy_mac.sh", "delivery.py", "verify.bat", "deploy.bat", "ml/model.py", "docs/START-HERE.txt"):
+                 "verify_mac.sh", "deploy_mac.sh", "delivery.py", "verify.bat", "deploy.bat", "ml/model.py", "ml/tea_photo.py", "docs/START-HERE.txt"):
         put(ROOT / name, Path(name).name if name.startswith("docs/") else name)
     tracked = subprocess.check_output(["git", "ls-files", "docs", "backend/app"], cwd=ROOT,
                                       text=True).splitlines()
@@ -78,19 +78,19 @@ def assemble(folder):
     for name in ("presentation.html", "rehearsal.md", "diagrams.md", "submission.md",
                  "demo-samples.md", "verification.md"):
         require((folder / "docs" / name).is_file(), name)
-    pdf = OUT / "demo6-slides.pdf"
+    pdf = OUT / "demo7-slides.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Presentation PDF")
     put(pdf, "docs/presentation.pdf")
-    diagrams = OUT / "demo6-diagrams.html"
+    diagrams = OUT / "demo7-diagrams.html"
     content = diagrams.read_text(encoding="utf8")
     require(content.count("<svg") == 7 and "<script" not in content, "Diagram export")
     put(diagrams, "docs/diagrams.html")
-    samples = OUT / "demo-samples"
+    samples = OUT / "demo7-samples"
     for name in ("README.md", "index.csv"):
         put(samples / name, "samples/" + name)
     with (samples / "index.csv").open(encoding="utf-8-sig") as stream:
         rows = list(csv.DictReader(stream))
-    require(len(rows) == 28 and len({r["file"] for r in rows}) == 27, "Incomplete gallery")
+    require(len(rows) == 40 and len({r["file"] for r in rows}) == 39, "Incomplete gallery")
     for row in rows:
         name = row["file"]
         require(Path(name).name == name and name.endswith(".jpg"), "Unexpected gallery name")
@@ -99,16 +99,23 @@ def assemble(folder):
         put(photo, "samples/images/" + name)
     results = json.loads((OUT / "http.json").read_text())
     pinned = json.loads((ROOT / "docs/metrics/http.json").read_text())
+    checkpoints = json.loads((ROOT / "docs/metrics/checkpoints.json").read_text())
+    require(set(results) == set(pinned) == {"maize","rice","soybean","tea"}, "Incomplete HTTP replay")
     for crop, metrics in pinned.items():
+        name = crop + ".pt"
+        require(digest(OUT/name) == checkpoints[name], "Unreviewed checkpoint " + name)
         for key, expected in metrics.items():
             if key != "median_http_ms":
                 require(results[crop][key] == expected, f"Changed {crop} {key}. Review metrics first.")
+    require(all(row["version"] == results[row["crop"]]["version"] for row in rows),
+            "Sample index has stale model versions")
     put(OUT / "http.json", "docs/metrics/final-replay.json")
     with (folder / "models.txt").open("w", encoding="utf8") as report:
-        print("Private APK contains three ONNX graphs. Keep this bundle local. Server checkpoints separate.", file=report)
+        print("Private APK contains four ONNX graphs. Keep this bundle local. Server checkpoints separate.", file=report)
         for crop, data in results.items():
             name = crop + ".pt"
             print(name, data["version"], "SHA256", digest(OUT / name), file=report)
+        print("Tea is for a single leaf on plain white paper. See docs/TEA.md.", file=report)
         print("Wheat unavailable. No eligible training panel.", file=report)
     with (folder / "SHA256SUMS.txt").open("w", encoding="utf8") as manifest:
         for path in sorted(folder.rglob("*")):
