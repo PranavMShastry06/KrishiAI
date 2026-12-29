@@ -78,6 +78,12 @@ void main() {
       }
       expect(find.textContaining(t.advice), findsOneWidget);
       expect(find.textContaining(t.score), findsOneWidget);
+      // Longer translations can place this row beyond the ListView cache.
+      await tester.scrollUntilVisible(
+        find.text('Grad-CAM').hitTestable(),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Grad-CAM'), findsOneWidget);
       const channel = MethodChannel('krishi/reports');
       final messenger = tester.binding.defaultBinaryMessenger;

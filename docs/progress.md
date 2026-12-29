@@ -159,3 +159,11 @@ under their respective manifest formats. ml.verify_pixels matched 27 tensors.
 ml.verify_api completed 117 HTTP cases with 99 valid explanations and 18
 uncertain results. Pillow warned about a 37,356,544-pixel image during the
 soybean panel. The run passed without changing image safety limits.
+
+## December 29 | Flutter restoration
+Flutter 3.50.1 bundled Dart 3.14.0 and failed the app's ^3.14.3 constraint.
+Advanced the SDK to 3.50.4 with Dart 3.14.4. Setup passed without lock changes.
+The initial live Malayalam test looked for a lazily built row before scrolling.
+Kept the assertion and scrolled to the visible Grad-CAM action. No app changes.
+./verify_mac.sh passed with clean analysis, 23 Python and 20 Flutter tests.
+All 11 separately enabled live cases passed with python -m ml.flutter_check.
