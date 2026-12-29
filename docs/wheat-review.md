@@ -52,3 +52,33 @@ The public [GranoScan paper](https://www.frontiersin.org/journals/plant-science/
 An alternative [BRACOL coffee collection](https://data.mendeley.com/datasets/yy2k5y8mxg/1) lists expert-assisted labels, healthy and disease controls and leaf miner injury under CC BY 4.0. Whole leaves may have multiple stresses. Symptom crops must remain grouped with the original leaf. Both public archive endpoints returned HTTP 403 in this session, so no coffee image or split was approved.
 
 The final search found no downloadable GranoScan beetle injury panel with verified reuse rights. [EasyAphid](https://www.sciencedirect.com/science/article/abs/pii/S0168169926003613) concerns visible aphid counts. Neither established reusable pest-absent wheat injury originals with verified causal labels, controls and group provenance. Keep wheat unavailable. Tomato leaf miner remains a proposal pending approval and the quality checks above.
+
+## December 30 | Eligibility review
+
+The [GranoScan article](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2024.1298791/full)
+describes beetle damage, but this review could not verify a reusable release
+of the original injury images with source and session groups. Keep wheat unavailable.
+The strongest alternative is still [TLID v2](https://data.mendeley.com/datasets/kt64b2kh89/2)
+because it includes leaf miner, healthy and disease classes. Its cross-label
+conflicts and missing capture groups remain unresolved. [Tomato Leaf Damage
+Progression](https://data.mendeley.com/datasets/s96sc8sh6y/1) mixes real,
+cropped and synthetic samples and lists no healthy class. Treat descendants
+as one group with their originals. No verified lineage split was established.
+[BRACOL](https://data.mendeley.com/datasets/yy2k5y8mxg/1) also needs a
+review of multiple stresses per leaf and separation by source.
+
+For soybean, [INSECT12C](https://github.com/EvertonTetila/INSECT12C-Dataset)
+annotates insects, while [Mignoni](https://data.mendeley.com/datasets/bycbh73438/1)
+still lacks matched disease controls. Neither comparison justifies retuning
+the deployed checkpoint. Obtain consented site, plant and session identifiers,
+injury confirmation by a reviewer and insect visibility flags before splitting.
+Keep newly acquired sites entirely outside calibration and training.
+
+Run python -m ml.panel_audit from the activated environment. The [aggregate
+audit](metrics/panel-audit.json) covers loose images, excluding archives.
+There were 137 repeat pixel occurrences in the inventory. Among the three
+deployed panels, no within-panel pairs matched exactly or fell within four
+bits of the 64-bit horizontal difference hash. All reviewed file hashes and
+group assignments passed. Index-derived groups cannot establish farm independence.
+The audit detects neither every crop/rotation nor biological label errors.
+Use only the reviewed CSVs. Do not train from folder names.

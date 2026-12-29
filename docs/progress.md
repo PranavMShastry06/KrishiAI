@@ -179,3 +179,9 @@ GitHub now matches the Mac migration. Counted 5,463 dataset files. Ran
 source mac_env.sh, .venv/bin/python -m ml.package_demo and .venv/bin/python
 delivery.py verify against the pre-change build. Verified the reconstructed
 demo.5 bundle including signature, archive and all six model assets.
+
+## December 30 | Data and evidence
+ml.panel_audit decoded 5,440 loose images, zero failures. No exact or close
+pairs in the three deployed panels. ml.evidence replayed all 117 cases,
+checked pinned metrics and generated docs/evaluation.html. No new source
+passed training or external validation gates. No change to thresholds or weights.

@@ -1,0 +1,48 @@
+{
+  "decoded": 5440,
+  "unreadable": 0,
+  "repeated_pixels": 137,
+  "maize": {
+    "rows": 185,
+    "pairs": {},
+    "classes": {
+      "chewing": 63,
+      "healthy": 67,
+      "non_insect": 55
+    },
+    "splits": {
+      "train": 115,
+      "val": 30,
+      "test": 40
+    }
+  },
+  "rice": {
+    "rows": 167,
+    "pairs": {},
+    "classes": {
+      "non_insect": 45,
+      "dead_heart": 31,
+      "healthy": 55,
+      "white_head": 36
+    },
+    "splits": {
+      "train": 95,
+      "val": 38,
+      "test": 34
+    }
+  },
+  "soybean_fresh": {
+    "rows": 103,
+    "pairs": {},
+    "classes": {
+      "chewing": 40,
+      "healthy": 31,
+      "non_insect": 32
+    },
+    "splits": {
+      "train": 46,
+      "val": 14,
+      "test": 43
+    }
+  }
+}
