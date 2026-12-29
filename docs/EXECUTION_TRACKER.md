@@ -59,3 +59,9 @@ Next research task is to obtain permissioned, plant/session-linked originals
 and hard negatives. No external contact, phone operations, continuous
 listening or paid services were used. Optional wake word and government
 integrations remain future work. See docs/verification.md for measured results.
+
+## December 30 | Tea qualification
+Starting from synchronized ae69c85. Deadline for tea work is before Dec 31.
+Use .venv/bin/python -m ml.tea_fetch to resume pinned AgML mirrors A, B, C.
+Keep demo.6 and the original three deployments intact. Replace the wheat
+selector only after tea passes the existing gates and independent evaluation.

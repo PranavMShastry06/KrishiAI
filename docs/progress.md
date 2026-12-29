@@ -232,3 +232,10 @@ Only the manifest differed. python delivery.py verify, bundled ./verify_mac.sh
 and shasum -a 256 -c SHA256SUMS.txt passed for all 104 entries.
 Manifest SHA-256 45db769462aaf4d08cf58820b3bcdbb3723d810e3c33e7d9f8288f6f63c3121f.
 No weights, datasets, credentials, APKs or release folders staged.
+
+## December 30 | Tea data acquisition
+Checked Git history and origin at 122 commits. Mendeley listings accessible
+but file requests returned 403. Verified the three CC BY 4.0 source records
+and corresponding AgML citations. Installed pyarrow 27.0.0 only in .venv.
+Verified range responses for all mirrors and SHA-256 of the first A shard.
+Private downloads use 16 MiB resumable parts. Run python -m ml.tea_fetch.
