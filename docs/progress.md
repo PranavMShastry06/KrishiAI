@@ -370,3 +370,12 @@ initial objects passed SHA-256. Reused tea range downloader with explicit
 source and target free-space check. Seven tea tests passed. Both
 Brazilian mirror names cite one study. Do not count the second mirror
 as new evidence. See soy-progress.md for precommitted comparison rules.
+
+## December 30 | Soybean frozen-encoder comparison
+python -m ml.soy_candidate used eight views on MPS for 46 training photos
+and CPU head fitting. Best validation epoch 13 of 19. Accepted 5/5 damage,
+13/14 overall, all accepted correct. Ran python -c 'from ml.soy_candidate
+import regression; regression()'. The fixed MH test improved from 13/19
+to 16/19 damage accepted, but produced one false alert on a disease control.
+Disqualified the candidate. Original weights remain deployed. Still measure
+both on external data. Private best head and full checkpoint retained.

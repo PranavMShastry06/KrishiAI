@@ -1,0 +1,67 @@
+{
+  "chewing": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 5.0
+  },
+  "healthy": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 5.0
+  },
+  "non_insect": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4.0
+  },
+  "accuracy": 1.0,
+  "macro avg": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 14.0
+  },
+  "weighted avg": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 14.0
+  },
+  "matrix": [
+    [
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      4
+    ]
+  ],
+  "order": [
+    "chewing",
+    "healthy",
+    "non_insect"
+  ],
+  "accepted": 13,
+  "correct_accepted": 13,
+  "damage_only": 5,
+  "accepted_damage_correct": 5,
+  "correct_controls": 8,
+  "false_alerts": 0,
+  "rejected_similarity": 1,
+  "device": "mps",
+  "epoch": 13,
+  "epochs_run": 19,
+  "checkpoint": "75822bde2e4d248b0e2ca533aa42b19dba29d1260db5bc2aaa09b87946f05a49",
+  "validation_nll": 0.006235788576304913
+}
