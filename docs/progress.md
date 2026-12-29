@@ -327,3 +327,9 @@ A separate 29-image green mirid challenge gave ten offline and nine HTTP
 puncture suggestions. No claim of species specificity. Reproduce with
 python -m ml.tea_inventory and docs/TEA.md commands. Validation suites
 passed before updating the warning (33 Python, 25 widget, 16 live).
+
+## December 30 | Clarify competing injuries
+Named green mirid injury alongside blister blight in the API and all
+six catalogs. Regenerated localizations. Rebuilt both APKs, then repeated
+./verify_mac.sh and python -m ml.flutter_check. 33 Python, 25 Flutter and
+16 live checks passed. No threshold or checkpoint changes.

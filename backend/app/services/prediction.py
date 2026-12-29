@@ -35,7 +35,7 @@ def predict_image(image_path, crop):
         colors = ImageOps.colorize(mask, "#122943", "#ffb020")
         Image.blend(rgb, colors, .44).save(image_path.with_suffix(".cam.jpg"))
     advice = {
-        "punctures": "Check tender tea leaves for dark puncture marks. Blister blight can look similar. Ask a local crop expert before treatment.",
+        "punctures": "Check tender tea leaves for dark puncture marks. Green mirid injury and blister blight can look similar. Ask a local crop expert before treatment.",
         "dead_heart": "Check other central shoots for wilting. Confirm the cause before treatment.",
         "white_head": "Check nearby earheads. Ask a local expert to distinguish other causes of whitening.",
         "chewing": "Look for fresh holes on nearby plants. Confirm the cause with a local crop expert before treatment.",
