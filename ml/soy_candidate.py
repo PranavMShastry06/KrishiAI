@@ -145,3 +145,12 @@ def compare(rows, name):
 
 def regression():
     return compare([r for r in reviewed(MANIFEST) if r["split"]=="test"],"regression")
+
+
+def improves(results):
+    """Apply the same numeric gates and require gains without control loss."""
+    from ml.tea_train import passes
+    old,new = results["baseline"],results["candidate"]
+    return (passes(new) and new["damage_only"]==old["damage_only"]
+            and new["accepted_damage_correct"]>old["accepted_damage_correct"]
+            and new["correct_controls"]>=old["correct_controls"])

@@ -1,0 +1,19 @@
+{
+  "files": 6606,
+  "invalid": 0,
+  "labels": {
+    "blight": 40,
+    "septoria": 156,
+    "healthy": 896,
+    "beetle": 2205,
+    "caterpillar": 3309
+  },
+  "repeated": 70,
+  "eligible_groups": {
+    "blight": 27,
+    "septoria": 29,
+    "healthy": 298,
+    "beetle": 1006,
+    "caterpillar": 1913
+  }
+}

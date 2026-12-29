@@ -379,3 +379,11 @@ import regression; regression()'. The fixed MH test improved from 13/19
 to 16/19 damage accepted, but produced one false alert on a disease control.
 Disqualified the candidate. Original weights remain deployed. Still measure
 both on external data. Private best head and full checkpoint retained.
+
+## December 30 | External soybean grouping
+Downloaded all three pinned objects. Ran python -m ml.soy_groups. All
+6,606 decoded. All 6,410 Brazil JPEG hashes matched the cached publisher
+class index. Added a 196-image India subset. Found 70 byte repeats.
+Screened connected components with eight central rotations against the
+earlier MH panels. Reviewed 200 representatives and retained 65 cases
+and four separate beetle challenges. Three synthetic checks passed.

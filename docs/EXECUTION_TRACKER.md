@@ -87,3 +87,9 @@ preserved calibrated soybean model against an experimental candidate.
 Keep all external sources out of selection. Preserve current deployment
 unless a strictly better, safe result is verified. Complete the permanent
 demo.7 package after recording that decision.
+
+Independent soybean comparison completed. The experimental eight-view
+head produced a false pest alert on both MH regression and independent
+data. Keep the signed-off original checkpoint. See soy-progress.md and
+metrics/soy-external. Do not tune on this challenge. Future work requires
+new labeled sites with same-site disease controls.
