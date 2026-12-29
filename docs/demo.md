@@ -1,6 +1,6 @@
 ﻿# Local demo
 
-For demo.6 start with the [offline guide](offline.md). Use verify.bat for laptop checks. Run deploy.bat only during authorized device acceptance. For a private build restore the six approved files listed in docs/metrics/mobile-assets.json under artifacts/mobile. Keep that folder free of unrelated data. Gradle uses ONNX Runtime Android 1.32.0 and the Android Studio JBR. Gradle rejects missing or changed exports. For earlier Windows-signed installs use the separate Field package as described in the offline guide.
+For demo.7 start with the [offline guide](offline.md). Use verify.bat for laptop checks. Run deploy.bat only during authorized device acceptance. For a private build restore the eight approved files listed in docs/metrics/mobile-assets.json under artifacts/mobile. Keep that folder free of unrelated data. Gradle uses ONNX Runtime Android 1.32.0 and the Android Studio JBR. Gradle rejects missing or changed exports. For earlier Windows-signed installs use the separate Field package as described in the offline guide.
 
 ## Optional backend and later USB instructions
 
@@ -33,7 +33,7 @@ flutter build apk --debug
 ```
 
 For optional server mode, first turn off **On this phone** in Settings.
-Choose a language and crop, then a daylight photo. Camera or gallery selection sends the photo to the configured server immediately. Leave the default loopback address for USB. Verify the same ID in history and share the text report. Tap Save and select Downloads. Reopen the UTF-8 text file. Check Grad-CAM on a completed scan and verify that wheat shows model unavailable. Test permission denial, offline mode and speech with installed voices. Tap the microphone and say the displayed menu label. Touch remains available. Weather and shop lookup send approximate coordinates to external services on demand. [Open-Meteo](https://open-meteo.com/en/terms) is for non-commercial use here. [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass returns possible agricultural suppliers. Stock and licences are unverified.
+Choose a language and crop, then a daylight photo. Camera or gallery selection opens a preview. Confirm analysis to upload to the configured server. Leave the default loopback address for USB. Verify the same ID in history and share the text report. Tap Save and select Downloads. Reopen the UTF-8 text file. Check Grad-CAM on a completed scan and try a tea leaf against plain white paper. Test permission denial, offline mode and speech with installed voices. Tap the microphone and say the displayed menu label. Touch remains available. Weather and shop lookup send approximate coordinates to external services on demand. [Open-Meteo](https://open-meteo.com/en/terms) is for non-commercial use here. [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass returns possible agricultural suppliers. Stock and licences are unverified.
 
 ## One-click controls
 
@@ -41,11 +41,11 @@ Double-click start.bat in the prepared project directory. It checks pinned versi
 
 Use stop.bat from the same directory or press Ctrl+C in the launcher. The stop request identifies a single launcher session in ignored artifacts. It cannot stop a separately started Uvicorn process. An occupied port is left untouched. After an abrupt console close, a new start on a free port replaces stale launcher state. For a lifecycle test on a free port, run `.\.venv\Scripts\python.exe -m ml.check_launcher`.
 
-For a new Windows PC, install Python 3.11 x64 and Android SDK Platform-Tools. Run setup.bat, then restore trusted local artifacts/maize.pt, artifacts/rice.pt and artifacts/soybean.pt before start.bat. The setup script also works when only python is on PATH. The full project can rebuild weights following the training references below. The runtime-only submission has no training data, weights or training scripts.
+For a new Windows PC, install Python 3.11 x64 and Android SDK Platform-Tools. Run setup.bat, then restore trusted local artifacts/maize.pt, artifacts/rice.pt, artifacts/soybean.pt and artifacts/tea.pt before start.bat. The setup script also works when only python is on PATH. The full project can rebuild weights following the training references below. The runtime-only submission has no training data, weights or training scripts.
 
 ## Reproduction and checks
 
-Use the pinned pilots in [maize](maize.md), [rice](rice-progress.md) and [soybean](soy-progress.md). Each guide describes the prerequisites and checkpoint commands. Do not rerun training for an installed checkpoint. With the reviewed photos and weights present, run from the root in the activated environment.
+Use the pinned pilots in [maize](maize.md), [rice](rice-progress.md) [soybean](soy-progress.md) and [tea](TEA.md). Each guide describes the prerequisites and checkpoint commands. Do not rerun training for an installed checkpoint. With the reviewed photos and weights present, run from the root in the activated environment.
 
 ```powershell
 $env:Path = "C:\src\flutter\flutter\bin;$env:Path"

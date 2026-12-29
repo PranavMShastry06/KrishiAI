@@ -59,9 +59,9 @@ before rerunning. For a persistent local API use ./start_mac.sh and run
 ./stop_mac.sh in another terminal. No Mac launcher probes the phone on start.
 
 The primary private debug APK belongs in mobile/build/app/outputs/flutter-apk/.
-Build checks enforce the tracked six-file inventory before and after assembly.
+Build checks enforce the tracked eight-file inventory before and after assembly.
 Keep all APKs local. Only use ./deploy_mac.sh during an explicitly authorized
-phone phase. It requires the verified demo.6 release folder and installs
+phone phase. It requires the verified demo.7 release folder and installs
 with data preservation. For an earlier Windows installation use ./deploy_mac.sh --field
 only during the phone phase. The companion APK is built first under
 artifacts/field. The two applications keep separate histories.
@@ -72,3 +72,8 @@ repository. Rendering requires Chrome and the locally cached Mermaid script.
 Packaging refuses to replace a previous delivery. Verify with
 python delivery.py verify. Use ./verify_mac.sh inside the private bundle
 for manifest verification only. Building and testing require the repository. Never uninstall to bypass a signing mismatch.
+
+For demo.7 keep the reviewed tea panel under artifacts/tea, gallery
+under artifacts/demo7-samples and all four .pt files under artifacts.
+Only a fresh tea audit needs python -m pip install pyarrow==27.0.0.
+See [tea reproduction](TEA.md). Never overwrite the current checkpoints.

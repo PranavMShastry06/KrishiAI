@@ -2,7 +2,7 @@
 
 ## Abstract and problem
 
-A farmer may find damaged leaves or shoots after the insect has gone. Krishi AI explores whether a phone photo of the symptom can suggest a plausible insect group and identify situations where a specialist should inspect the plant. The Android app uses local ONNX models or an optional private CPU server. It supports English, Kannada, Hindi, Telugu, Tamil and Malayalam. The prototype covers selected damage patterns in three crops. Wheat remains selectable with an explicit unavailable result.
+A farmer may find damaged leaves or shoots after the insect has gone. Krishi AI explores whether a phone photo of the symptom can suggest a plausible insect group and identify situations where a specialist should inspect the plant. The Android app uses local ONNX models or an optional private CPU server. It supports English, Kannada, Hindi, Telugu, Tamil and Malayalam. The prototype covers selected damage patterns in four crops. Tea requires a single leaf photographed on white paper.
 
 ## Objectives and implementation
 
@@ -33,10 +33,15 @@ Frozen ImageNet features feed a trained classifier. Training uses augmented view
 | Rice, stem borer | 33/34 | 0.9721 | 31 | 3 | 13/14 |
 | Maize, fall armyworm | 40/40 | 1.0000 | 35 | 5 | 14/14 |
 | Soybean, caterpillar or semilooper | 41/43 | 0.9558 | 33 | 10 | 13/19 |
+| Tea, possible tea mosquito bug | 84/85 | 0.9894 | 62 | 22 | 13/22 |
 
-Raw results use the classifier before rejection. [HTTP replay](metrics/http.json) exercised all 117 reviewed test rows through the deployed server. The test harness resized 47 large originals to approximate mobile uploads. All 99 accepted labels matched the screened labels and all 99 overlays decoded. The 40 damage alerts among 47 screened damage examples measure coverage on this selected subset. There were no accepted pest alerts on the 70 controls. These small, source-specific tests cannot establish independent field accuracy. Scores can reflect background, framing or collection differences. Grad-CAM shows model focus and cannot establish cause or affected area.
+Raw results use the classifier before rejection. [HTTP replay](metrics/http.json) exercised all 202 reviewed test rows through the deployed server. The test harness resized 47 large originals to approximate mobile uploads. Of 162 accepted labels, 161 matched and all 162 overlays decoded. The 53 damage alerts among 69 screened damage examples measure coverage on this selected subset. There were no accepted pest alerts on the 133 controls. These small, source-specific tests cannot establish independent field accuracy. Scores can reflect background, framing or collection differences. Grad-CAM shows model focus and cannot establish cause or affected area.
 
 [Wheat investigation](wheat-review.md) found unresolved provenance, insect visibility or missing causal labels. Separate tomato review found conflicting pixel-identical labels and insufficient grouping. Neither crop has a deployment. Future work needs verified sites, branch or plant identities, hard negatives, diverse disease controls and new unseen field images with insect visibility recorded.
+
+### Tea transfer and limits
+
+The [tea study](TEA.md) uses a screened paper protocol. Training on teaLeafBD alone produced two false pest alerts on an Assam panel. After adding separate Assam families including blister blight, validation favored MobileNetV3 Small. The new grouped test had one accepted healthy leaf mislabeled as non-insect damage. The independent field test failed with zero coverage on 81 cases. A green mirid challenge confirmed that the symptom cannot identify a species.
 
 ## Architecture comparison and rejection
 
@@ -51,19 +56,19 @@ temperature 0.5. The test had already been examined. Prospective
 calibration remains unverified.
 
 In [evaluation charts](evaluation.html), F1 includes rejected cases as
-missed positives in the true class. The score threshold is 0.70 for each crop.
-The Java replay found four failures at the similarity gate and fourteen
+missed positives in the true class. The score threshold is 0.70 for the original crops and 0.923087 for tea.
+The Java replay found 12 failures at the similarity gate and 28
 at the score gate. All samples are from downloaded sources or documented
 technical controls. The team makes no personal field collection claim.
 
 ## Reproduction and demonstration
 
-Follow [setup and training](demo.md) from the repository root. The private APK embeds three graphs. Server mode needs a separate set of checkpoints. Use the existing installed artifacts when present. Keep the API on loopback with one worker. It has no authentication, shares history between users and attempts managed file cleanup after row deletion. Use only non-sensitive images. Keep the debug APK private. Public deployment would require authentication, upload limits before multipart buffering, retention controls, separate users and release signing.
+Follow [setup and training](demo.md) from the repository root. The private APK embeds four graphs. Server mode needs a separate set of checkpoints. Use the existing installed artifacts when present. Keep the API on loopback with one worker. It has no authentication, shares history between users and attempts managed file cleanup after row deletion. Use only non-sensitive images. Keep the debug APK private. Public deployment would require authentication, upload limits before multipart buffering, retention controls, separate users and release signing.
 
-1. Show /health and /models and identify the missing wheat checkpoint.
+1. Show /health and /models and verify four loaded crops.
 2. Choose a language and scan a reviewed maize example from the gallery. The local example used in the test is datasets/raw/maize/3myfctrgk3/Maize dataset/Fall_Armyworm/Fall_Armyworm_433.JPG. The tester must have permission to copy it to a device.
 3. Read the symptom, possible cause, score and inspection advice. Open Grad-CAM. Explain why a highlighted area does not prove pest identity.
-4. Read aloud, save to Downloads, share and reopen the same ID in history. Show an uncertain result with a blank photo and unavailability with wheat.
+4. Read aloud, save and reopen the same ID in history. Use blank.jpg for an uncertain result. Compare a credited tea case with the independent field results.
 5. With permission and connectivity, request weather and shop lookup. Verify a supplier independently. If the provider fails, demonstrate the external Maps action and explain that search results do not establish licence status.
 
 See [the verification log](progress.md) for tested paths and unresolved hardware checks. No field visit or independent agronomic trial is claimed.
@@ -72,12 +77,12 @@ See [the verification log](progress.md) for tested paths and unresolved hardware
 
 | Check | Result |
 |---|---|
-| Backend | 26 Python tests passed including deployment simulations. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
+| Backend | 33 Python tests passed including deployment simulations. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
 | Flutter navigation | Six language flows passed. |
 | Failure paths | Five tests passed. Compact screens with denied location or voice permission, stalled HTTP and HTTP 503. |
 | Platform integration | Three simulated tests passed for voice command routing, supplier directions and map search during an outage. |
-| Live Flutter and FastAPI | Eleven tests passed. Maize in six languages, rice, soybean, wheat, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
+| Live Flutter and FastAPI | Sixteen tests passed. Maize and tea in six languages, rice, soybean, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
 | Providers | Open-Meteo returned seven days for the sample coordinate. Overpass returned eight entries. No real shop or licence was verified. |
-| Hardware | Demo.6 testing is laptop-only. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
+| Hardware | Demo.7 testing is laptop-only. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
 
-The ordinary Flutter suite skips live cases when no private server or fixtures are supplied. Run python -m ml.flutter_check separately as described in the [demo](demo.md). It selects successful rice and soybean fixtures for interface checks. Use the complete HTTP replay for model evidence. The APK uses the debug signing identity. Do not distribute it as a store build.
+The ordinary Flutter suite skips live cases when no private server or fixtures are supplied. Run python -m ml.flutter_check separately as described in the [demo](demo.md). It selects successful rice, tea and soybean fixtures for interface checks. Use the complete HTTP replay for model evidence. The APK uses the debug signing identity. Do not distribute it as a store build.

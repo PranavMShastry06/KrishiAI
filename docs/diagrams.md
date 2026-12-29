@@ -87,7 +87,7 @@ flowchart LR
         A --> D[Save or share text or PDF]
         A --> K[Android field channel]
         K --> O[ONNX Runtime CPU]
-        O --> LocalGate[Similarity and score gates]
+        O --> LocalGate[Tea backing, similarity and score gates]
         LocalGate --> LocalFiles[(Private scan folders)]
         LocalFiles --> A
     end

@@ -10,7 +10,7 @@ The API returns English identifiers. Flutter localizes the report for display.
 | GET / | Application and version |
 | GET /health | Service status, model_loaded and loaded_crops. Inspect the list even when healthy. |
 | GET /models | Per-crop availability, labels, architecture and version where loaded |
-| GET /crops and GET /languages | Known input options. Wheat is a valid selector. |
+| GET /crops and GET /languages | Known input options. The chooser lists maize, rice, soybean and tea. Legacy wheat requests still return unsupported. |
 | POST /scan/ | Multipart image, crop and optional language, default English |
 | GET /history/ | Shared records, newest first with ID as tie breaker |
 | GET /history/{id} | One saved record. Use its numeric id or the scan_id from creation. |
@@ -40,3 +40,8 @@ absent records 404 and failed scan persistence 500. The size check happens
 after multipart parsing. Private no-store responses do not replace authentication.
 SQLite lives at backend/krishi.db and managed files under backend/uploads.
 A failed cleanup can leave orphan files. Review logged cleanup failures privately.
+
+Tea expects a single leaf on plain white paper. An accepted punctures
+label maps to Tea mosquito bug as a possible cause. The recommendation
+mentions green mirid and blister blight. Reject off-domain photos as
+uncertain. Use [the study](TEA.md) to interpret the score and coverage.

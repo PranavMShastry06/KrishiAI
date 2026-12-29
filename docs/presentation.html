@@ -84,7 +84,7 @@ nav{display:none}
 </svg>
 </figure>
 </div>
-<small>Android demonstration · CPU inference · Three experimental crop models</small>
+<small>Android demonstration · CPU inference · Four experimental crop models</small>
 </section>
 
 <section>
@@ -107,7 +107,7 @@ nav{display:none}
 <tr><th scope="row">Rice</th><td>Dead heart or white head</td><td>Stem borer</td></tr>
 <tr><th scope="row">Maize</th><td>Holes or chewed edges</td><td>Fall armyworm</td></tr>
 <tr><th scope="row">Soybean</th><td>Chewing damage</td><td>Caterpillar or semilooper</td></tr>
-<tr><th scope="row">Wheat</th><td>Model unavailable</td><td>No attribution</td></tr>
+<tr><th scope="row">Tea</th><td>Puncture marks on one leaf on white paper</td><td>Tea mosquito bug</td></tr>
 </tbody>
 </table>
 <small>The user selects the crop. A classifier predicts a symptom category. A crop-specific mapping supplies the possible cause. Healthy and non-insect matches carry no pest suggestion.</small>
@@ -122,7 +122,7 @@ nav{display:none}
 <div><h3>Server mode above</h3>FastAPI adds Grad-CAM. SQLite holds separate scan records.</div>
 <div><h3>Response</h3>Flutter renders the returned label, score and guidance in the selected language.</div>
 </div>
-<small>Java matched 27 tensors and 117 decisions on the Mac. Phone execution is pending. Maps and weather use internet services.</small>
+<small>Java matched 124 tensors and 202 decisions on the Mac. Phone execution is pending. Maps and weather use internet services.</small>
 </section>
 
 <section>
@@ -165,7 +165,7 @@ nav{display:none}
 <div class="grid">
 <div class="item"><h3>Photo quality</h3>Reject tiny or low-contrast images before running the classifier.</div>
 <div class="item"><h3>Similarity</h3>Compare the embedding with training class centroids. Require a crop-specific minimum cosine similarity.</div>
-<div class="item"><h3>Model score</h3>Require a top softmax score of at least 0.70. Otherwise ask for another photo or expert review.</div>
+<div class="item"><h3>Model score</h3>Require 0.70 for the original crops and 0.9231 for tea. Ask for review when uncertain.</div>
 </div>
 <p><strong>Soybean</strong> · Validation selected a temperature of 0.5. Accepted correct damage alerts rose from 1/19 to 13/19 on a previously examined test panel.</p>
 <small>The adjustment changes score sharpness while preserving class order. Its retrospective result needs independent verification.</small>
@@ -173,29 +173,31 @@ nav{display:none}
 
 <section>
 <p class="kicker">08 / Evaluation</p>
-<h2>99 accepted scans, 18 deferred</h2>
+<h2>162 accepted scans, 40 deferred</h2>
 <table>
 <thead><tr><th scope="col">Test panel</th><th scope="col">Raw matches</th><th scope="col">Raw macro F1</th><th scope="col">Accepted</th><th scope="col">Deferred</th></tr></thead>
 <tbody>
 <tr><th scope="row">Rice</th><td>33/34</td><td>0.9721</td><td>31</td><td>3</td></tr>
 <tr><th scope="row">Maize</th><td>40/40</td><td>1.0000</td><td>35</td><td>5</td></tr>
 <tr><th scope="row">Soybean</th><td>41/43</td><td>0.9558</td><td>33</td><td>10</td></tr>
+<tr><th scope="row">Tea · paper</th><td>84/85</td><td>0.9894</td><td>63</td><td>22</td></tr>
 </tbody>
 </table>
-<p>All 99 accepted HTTP results matched the screened labels and returned decodable Grad-CAM overlays. Acceptance coverage was 84.6% of 117 images.</p>
-<small>Raw metrics precede rejection. Four photos failed similarity and fourteen failed score. Field accuracy remains unknown.</small>
+<p>161 of 162 accepted HTTP labels matched. One healthy tea leaf was called non-insect damage. All 162 overlays decoded.</p>
+<small>Raw metrics precede rejection. Coverage was 80.2% on the 202 screened cases.</small>
 </section>
 
 <section>
 <p class="kicker">09 / Damage-only evaluation</p>
-<h2>40 correct alerts across 47 damage photos</h2>
+<h2>53 correct alerts across 69 damage photos</h2>
 <div aria-label="Correct accepted damage alerts divided by reviewed damage cases">
 <div class="bar"><b>Rice</b><div><i style="width:92.86%"></i></div><strong>13/14</strong></div>
 <div class="bar"><b>Maize</b><div><i style="width:100%"></i></div><strong>14/14</strong></div>
 <div class="bar"><b>Soybean</b><div><i style="width:68.42%"></i></div><strong>13/19</strong></div>
+<div class="bar"><b>Tea</b><div><i style="width:59.09%"></i></div><strong>13/22</strong></div>
 </div>
-<p>Six soybean damage cases and one rice damage case were deferred. None of the 70 healthy or disease controls triggered an accepted pest alert.</p>
-<small>No obvious insect subject at the reviewed resolution. Maize review used full images, rice used thumbnails and soybean used model resolution. Tiny insects cannot be excluded.</small>
+<p>One rice, six soybean and nine tea damage cases were deferred. None of 133 controls triggered an accepted pest alert.</p>
+<small>No obvious insect subject at the reviewed resolution. Maize review used full images, rice and tea used thumbnails and soybean used model resolution. Tiny insects cannot be excluded.</small>
 </section>
 
 <section>
@@ -215,7 +217,7 @@ nav{display:none}
 <h2>What still needs verification?</h2>
 <div class="grid">
 <div class="item"><h3>Field validity</h3>Small screened panels may reward background and framing. Collect unseen farms, mixed injuries and competing causes.</div>
-<div class="item"><h3>Fourth crop</h3>Wheat data needs verified host, damage cause, reuse rights and capture groups. Tomato remains a separate investigation.</div>
+<div class="item"><h3>Tea scope</h3>All 81 natural-background photos were deferred. Green mirid injury can look similar. Use one leaf on white paper.</div>
 <div class="item"><h3>Deployment</h3>Test the actual phone, microphone, gallery, file picker, GPS and maps. Add authentication and retention controls before broader use.</div>
 </div>
 <small>Automated mobile tests inject photos and simulate Android service delivery. Weather responded in a live check. Overpass returned eight map entries in a test query. Licensing remains unverified.</small>
@@ -226,7 +228,7 @@ nav{display:none}
 <h2>Use damage as a clue for the next inspection.</h2>
 <p class="lead">On the screened panels, Krishi AI connected <strong>40 of 47</strong> damage photos to a plausible pest group without requiring an obvious insect.</p>
 <p>Local CPU inference and six languages make the workflow practical to demonstrate. The next research question is how well those clues transfer to new farms.</p>
-<small>Explore evaluation.html for confusion matrices and per-class results. See wheat-review.md for the fourth-crop decision.</small>
+<small>Explore evaluation.html for confusion matrices and TEA.md for the failed transfer and external checks.</small>
 </section>
 </main>
 <nav hidden aria-label="Slide controls">

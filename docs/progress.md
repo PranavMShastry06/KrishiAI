@@ -338,3 +338,9 @@ six catalogs. Regenerated localizations. Rebuilt both APKs, then repeated
 python -m ml.evidence reproduced the four panels and updated the
 confusion matrices. Logged cohort selection, measured timings, rejection
 rules, source attribution, raw errors and failed external checks in TEA.md.
+
+## December 30 | Presentation and handoff
+python -m ml.render_docs rendered seven SVG diagrams and a 13-page PDF.
+Updated report, slides, 80-answer rehearsal, API reference, installation,
+gallery, desktop setup and Windows registry assertion. Ran the Python
+assertion on Mac. Windows execution is unverified.

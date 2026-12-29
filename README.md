@@ -7,11 +7,13 @@
 | [Maize](docs/maize.md) | EfficientNet-B0 | 35/40 | 14/14 |
 | [Rice](docs/rice-progress.md) | MobileNetV3 Small | 31/34 | 13/14 |
 | [Soybean](docs/soy-progress.md) | EfficientNet-B0 with validation temperature scaling | 33/43 | 13/19 |
-| [Wheat](docs/secondary.md) | Unavailable | n/a | n/a |
+| [Tea](docs/TEA.md) | MobileNetV3 Small, single leaf on white paper | 62/85 | 13/22 |
+
+**Tea is a plain-paper pilot.** It abstained on all 81 independent natural-background cases. Green mirid damage can trigger the same suggestion. Wheat remains unsupported.
 
 These are offline results on screened panels. Index groups cannot guarantee independent farms. Soybean calibration was evaluated on a previously examined test panel. A symptom match suggests a possible pest and cannot confirm a species or justify treatment.
 
-## Demo.6 on macOS
+## Demo.7 on macOS
 
 Read [Mac setup](docs/MAC_SETUP.md) and [installation and field guide](docs/offline.md).
 Use `./verify_mac.sh` for checks and `./build_mac.sh` for both private debug APKs.
@@ -26,13 +28,13 @@ Use [verify.bat](verify.bat) on the prepared laptop. Reserve [deploy.bat](deploy
 - [Ten-minute script and 80 viva answers](docs/rehearsal.md)
 - [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
 
-The private bundle opens at `artifacts/release/KrishiAI-v0.1.3-demo.6/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.3, demo.4 and recovered demo.5 bundles remain separate.
+The private bundle opens at `artifacts/release/KrishiAI-v0.1.4-demo.7/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.2 through demo.6 bundles remain separate.
 
-This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. Model versions and thresholds are unchanged.
+This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. The existing maize, rice and soybean models are unchanged.
 
 History search accepts localized crop names, dates and scan IDs. Deleting via the API attempts to remove unshared managed files. Weather caches seven days of forecasts in memory for 15 minutes at the same rounded location. Shop lookup may send rounded coordinates to a second Overpass provider on failure.
 
-For desktop export install onnx==1.24.0 and onnxruntime==1.32.0 in .venv. With the three checkpoints and credited gallery present run python -m ml.export_mobile. Graphs expect normalized RGB from ml.model.tensor in shape 1 x 3 x 224 x 224. Android handles decoding and quality checks. Grad-CAM requires FastAPI.
+For desktop export install onnx==1.24.0 and onnxruntime==1.32.0 in .venv. With the four checkpoints and credited gallery present run python -m ml.export_mobile. Graphs expect normalized RGB from ml.model.tensor in shape 1 x 3 x 224 x 224. Android handles decoding and quality checks. Grad-CAM requires FastAPI.
 
 From the repository root with the existing Windows environment and verified local checkpoints, run
 
@@ -40,6 +42,6 @@ From the repository root with the existing Windows environment and verified loca
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Check http://127.0.0.1:8000/health for maize, rice and soybean. Only server mode requires USB reverse forwarding or a trusted configured HTTPS server. Weather and maps need internet access. This demo has shared history and no user authentication. Keep the server private.
+Check http://127.0.0.1:8000/health for maize, rice, soybean and tea. Only server mode requires USB reverse forwarding or a trusted configured HTTPS server. Weather and maps need internet access. This demo has shared history and no user authentication. Keep the server private.
 
 Read the [project report](docs/submission.md), [demo and setup](docs/demo.md), [architecture](docs/architecture.md), [dataset review](docs/review.md) and [recovery log](docs/progress.md).
