@@ -22,6 +22,10 @@ void main() {
       for (final locale in AppLocalizations.supportedLocales) {
         final t = await AppLocalizations.delegate.load(locale);
         final actions = [
+          t.tea,
+          t.maize,
+          t.rice,
+          t.soybean,
           t.voiceScan,
           t.voiceCamera,
           t.voicePhoto,

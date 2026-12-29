@@ -74,7 +74,7 @@ void main() {
     expect(prefs.containsKey('micNotice'), isFalse);
     expect(find.byIcon(Icons.mic_none), findsOneWidget);
   });
-  testWidgets('Appearance controls persist and wheat availability is clear', (
+  testWidgets('Appearance controls persist and tea capture scope is clear', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'lang': 'en'});
@@ -97,6 +97,6 @@ void main() {
     await tester.ensureVisible(find.text('Choose crop'));
     await tester.tap(find.text('Choose crop'));
     await tester.pumpAndSettle();
-    expect(find.text('No model available for this crop.'), findsOneWidget);
+    expect(find.textContaining('Place one tea leaf'), findsOneWidget);
   });
 }

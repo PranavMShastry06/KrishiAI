@@ -301,3 +301,11 @@ and legacy release support. python -m ml.verify_migration --assets,
 python -m ml.verify_pixels and python -m ml.verify_decisions passed.
 124 host RGB tensors and paper decisions matched, as did 202 host Java
 confidence and similarity decisions. Android compilation pending.
+
+## December 30 | Six-language tea capture and reports
+Registered tea for chooser and localized voice commands. Added probable
+cause, competing blight warning and plain paper instructions to shared
+report, PDF and speech text. Preserved old wheat history labels. Ran
+flutter pub get, flutter gen-l10n, flutter analyze (clean), flutter test
+(24 passed at this stage) and python -m ml.flutter_check (16 passed,
+including real tea and maize requests in all six languages).

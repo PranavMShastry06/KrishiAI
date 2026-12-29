@@ -68,7 +68,7 @@ const languages = [
   'Tamil',
   'Malayalam',
 ];
-const crops = ['rice', 'maize', 'wheat', 'soybean'];
+const crops = ['maize', 'rice', 'soybean', 'tea'];
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(Krishi(await SharedPreferences.getInstance()));
@@ -137,9 +137,12 @@ class _KrishiState extends State<Krishi> {
     }
   });
   late AppLocalizations t;
-  List<String> get labels => [t.rice, t.maize, t.wheat, t.soybean];
-  String local(String key) =>
-      crops.contains(key) ? labels[crops.indexOf(key)] : key;
+  List<String> get labels => [t.maize, t.rice, t.soybean, t.tea];
+  String local(String key) => key == 'wheat'
+      ? t.wheat
+      : crops.contains(key)
+      ? labels[crops.indexOf(key)]
+      : key;
   void go(String next) => setState(() {
     if (next != 'pdf') {
       pdfBytes = null;
@@ -391,6 +394,7 @@ class _KrishiState extends State<Krishi> {
       'healthy' => t.healthy,
       'non_insect' => t.other,
       'chewing' => t.chewing,
+      'punctures' => t.punctures,
       'dead_heart' => t.deadHeart,
       'white_head' => t.whiteHead,
       _ => t.uncertain,
@@ -398,6 +402,7 @@ class _KrishiState extends State<Krishi> {
     final pest = switch (report['pest']) {
       'Fall armyworm' => t.armyworm,
       'Stem borer' => t.borer,
+      'Tea mosquito bug' => t.teaBug,
       'Caterpillar or semilooper' => t.caterpillar,
       _ => '',
     };
@@ -417,6 +422,9 @@ class _KrishiState extends State<Krishi> {
     }
     final inspection = switch (d) {
       'chewing' => t.checkLeaves,
+      'punctures' => t.checkTea,
+      _ when report['crop'] == 'tea' && report['status'] == 'uncertain' =>
+        t.teaPhoto,
       'dead_heart' || 'white_head' => t.checkShoot,
       _ => '',
     };
@@ -672,14 +680,14 @@ class _KrishiState extends State<Krishi> {
                     'rice' => Icons.grass,
                     'maize' => Icons.spa_outlined,
                     'soybean' => Icons.eco_outlined,
-                    _ => Icons.grain,
+                    _ => Icons.local_florist_outlined,
                   }),
                 ),
                 title: Text(
                   local(key),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: key == 'wheat' ? Text(t.unsupported) : null,
+                subtitle: key == 'tea' ? Text(t.teaPhoto) : null,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: commands[local(key)],
               ),
@@ -688,9 +696,9 @@ class _KrishiState extends State<Krishi> {
       case 'capture':
         return [
           heading(local(crop)),
-          Text(crop == 'wheat' ? t.unsupported : t.pilot),
+          Text(t.pilot),
           Text(t.intro),
-          Text(t.photoTip),
+          Text(crop == 'tea' ? t.teaPhoto : t.photoTip),
           const SizedBox(height: 28),
           primary(t.camera, () => capture(ImageSource.camera)),
           row(
