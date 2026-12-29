@@ -1,6 +1,6 @@
 ﻿# Local demo
 
-For demo.5 start with the [offline guide](offline.md). Use verify.bat for laptop checks. Run deploy.bat only during authorized device acceptance. For a private build restore the six approved files listed in docs/metrics/mobile-assets.json under artifacts/mobile. Keep that folder free of unrelated data. Gradle uses ONNX Runtime Android 1.32.0 and the Android Studio JBR. A build without the assets cannot perform local classification.
+For demo.6 start with the [offline guide](offline.md). Use verify.bat for laptop checks. Run deploy.bat only during authorized device acceptance. For a private build restore the six approved files listed in docs/metrics/mobile-assets.json under artifacts/mobile. Keep that folder free of unrelated data. Gradle uses ONNX Runtime Android 1.32.0 and the Android Studio JBR. Gradle rejects missing or changed exports. For earlier Windows-signed installs use the separate Field package as described in the offline guide.
 
 ## Optional backend and later USB instructions
 
@@ -18,27 +18,21 @@ A fresh clone requires the crop-specific restoration and training steps below be
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Keep the API private. It has shared unauthenticated history and stores photos on disk. Deleting a history record attempts to remove its unshared managed files. Use a trusted USB device with developer debugging approved. In another terminal from root run
+Keep the API private. It has shared unauthenticated history and stores photos on disk. Deleting a history record attempts to remove its unshared managed files. During the authorized phone phase, use the installation table in
+[the field guide](offline.md). Choose Field for signing conflicts.
+
+For a source rebuild on Windows, use the configured Flutter SDK on PATH.
 
 ```powershell
-C:\Android\Sdk\platform-tools\adb.exe devices -l
-C:\Android\Sdk\platform-tools\adb.exe reverse tcp:8000 tcp:8000
-C:\Android\Sdk\platform-tools\adb.exe install -r mobile\build\app\outputs\flutter-apk\app-debug.apk
-```
-
-For a source rebuild, start at the repository root and repeat the install command from the mobile directory as shown below.
-
-```powershell
-$env:Path = "C:\src\flutter\flutter\bin;$env:Path"
 Set-Location mobile
 flutter pub get
 flutter gen-l10n
 flutter analyze
 flutter test
 flutter build apk --debug
-C:\Android\Sdk\platform-tools\adb.exe install -r build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+For optional server mode, first turn off **On this phone** in Settings.
 Choose a language and crop, then a daylight photo. Camera or gallery selection sends the photo to the configured server immediately. Leave the default loopback address for USB. Verify the same ID in history and share the text report. Tap Save and select Downloads. Reopen the UTF-8 text file. Check Grad-CAM on a completed scan and verify that wheat shows model unavailable. Test permission denial, offline mode and speech with installed voices. Tap the microphone and say the displayed menu label. Touch remains available. Weather and shop lookup send approximate coordinates to external services on demand. [Open-Meteo](https://open-meteo.com/en/terms) is for non-commercial use here. [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass returns possible agricultural suppliers. Stock and licences are unverified.
 
 ## One-click controls

@@ -1,13 +1,40 @@
 # Krishi AI field guide and implementation notes
 
+## Android installation and user manual
+
+Both APKs are private, debug signed and target Android API 24 or newer.
+During an explicitly authorized phone session, verify SHA256SUMS.txt with
+the bundled verify script first. Use exactly one of these paths.
+
+| Existing installation | Mac command in the verified folder | Windows equivalent |
+|---|---|---|
+| Fresh phone or matching Mac debug signer | `./deploy_mac.sh` | `deploy.bat` |
+| Windows demo.2 to .4, unknown signer or signing conflict | `./deploy_mac.sh --field` | `deploy.bat --field` |
+
+Field uses in.krishi.krishi_ai.field with its own preferences and history.
+It does not import old records. Do not uninstall, clear storage or bypass
+a signature refusal. Connect a single trusted, unlocked device with USB
+debugging authorized only during that phase. The scripts check the manifest
+before querying devices, install with -r, attempt USB forwarding and verify launch.
+Afterward revoke debugging access if no longer needed.
+
 ## Running the private build
 
-1. On the prepared Windows machine run verify.bat from the repository. The copy in the private release checks the bundle only. Keep the APK, graphs, photos and local history private.
-2. During the later authorized phone phase, connect exactly one trusted Android phone and run deploy.bat. The script validates the selected bundle against its manifest, uses an update install and reports the activity launch. A checksum detects corruption only when the manifest is trusted. If a signing conflict appears, preserve the existing application and its data.
+1. Run ./verify_mac.sh on Mac or verify.bat on Windows. The copy in the private release checks the bundle only. Keep the APK, graphs, photos and local history private.
+2. During the later authorized phone phase, connect exactly one trusted Android phone and run the applicable command above. The script validates the selected bundle against its manifest, uses an update install and reports the activity launch. A checksum detects corruption only when the manifest is trusted. If a signing conflict appears, preserve the existing application and its data.
 3. Choose a language. In Settings inspect **On this phone**. It defaults on for a fresh installation. Previously configured servers retain server mode. Switching modes changes the history being displayed. No automatic upload or synchronization occurs.
 4. Choose a crop, open the camera or gallery, check the local preview and tap the analysis button. Include the whole affected part in daylight. If uncertain, try another angle. If wheat is selected, expect an unsupported result. Neither result identifies an insect.
 5. Open history to filter by crop or search by localized name, date or ID. Compare shows the preceding record for the same crop. Differences may reflect lighting or framing. The app does not measure progression or damaged area.
 6. Open PDF to inspect each page and pinch to zoom. Save opens Android's document picker. Share opens the platform share workflow. Both use the bytes that were previewed. The original text actions remain available. A local report includes a re-encoded photo. Immediately after a server scan, the report can also show the picked photo. Reopened server history has no original-photo endpoint. Server reports can include the available focus overlay. Local deletion requires confirmation and removes the stored scan folder. Copies already exported or shared remain outside the app.
+
+7. Settings offers dark mode and larger type. The larger setting preserves
+higher system text scaling. Use the microphone only after reading the notice.
+Tap stop to cancel. All commands have touch alternatives. If a speech pack
+is missing, use the buttons and read the localized summary.
+8. Use Weather or Nearby farm shops with GPS permission or enter coordinates
+in Settings. A warning means the weather update failed and an older response
+is displayed. Check the time before use. Map positions are approximate.
+No listed shop has verified government approval.
 
 ## Optional connections
 
@@ -58,3 +85,28 @@ The CPU replay accepted 99 of 117 images (84.6% coverage). All 99 accepted cases
 - Export and reopen a PDF in each language. Inspect characters, page breaks, photograph and score. Test cancellation and authorized sharing.
 - Check camera shutter, microphone, stop, spoken output, location consent and external Maps. Verify server mode and Grad-CAM separately.
 - Measure first and repeated scan latency and memory while changing crops. Confirm network loss never redirects a local photograph.
+
+### Acceptance record to fill on the actual device
+
+Record date, package ID, APK hash, Android version, device class, RAM, locale,
+connection mode and pass/fail per step. Keep identifiers and photos private.
+A failure needs reproduction steps and an observed result. Leave unrun rows open.
+
+| Step | Evidence required | Current status |
+|---|---|---|
+| Signing and launch | Check app label, version and preservation of any prior installation | Deferred |
+| Network isolation | Airplane mode, unplug USB, cold start, three correct crop selections, no server | Deferred |
+| Quality and rejection | Blank, wrong crop, low light, rotated portrait, wheat and invalid input | Deferred |
+| History | Restart, compare, filter, search, cancel deletion and delete one test record | Deferred |
+| Locale and display | Six languages, largest text, dark mode, screen reader, small screen | Deferred |
+| Voice | Decline, grant, cancel, unavailable language, narration, no background listening | Deferred |
+| PDF | Preview all pages, script shaping, reopen saved bytes, cancel sharing | Deferred |
+| Services | GPS denied, manual location, outage warning, directions and licence notice | Deferred |
+| Server | Explicit opt-in, USB forwarding, heatmap, interrupted request, separate history | Deferred |
+| Resource use | Cold/warm latency, installed storage, peak memory and repeated crop changes | Deferred |
+
+Before advising anyone, compare field symptoms with [FAO maize scouting guidance](https://www.fao.org/fileadmin/templates/fcc/Fall_Armyworm/web_guidance-note-2.pdf),
+[TNAU rice stem borer symptoms](https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html)
+and [University of Minnesota soybean injury examples](https://extension.umn.edu/agriculture/crop-production/soybean/bean-leaf-beetles).
+Multiple feeders can damage soybean leaves. Use local expert advice for
+regional interpretation. No product, dose or spray decision follows from a scan.

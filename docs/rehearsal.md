@@ -139,9 +139,42 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 42. **Can it run without internet?** The private APK includes three ONNX graphs. Local scans run through the Android field channel. Physical acceptance is pending. Weather and maps need network access. Android speech availability depends on installed services.
 43. **Why use USB reverse forwarding?** It forwards the phone's local port 8000 to the laptop's local port 8000 while keeping the demonstration API bound to loopback.
 44. **Is the API safe for public hosting?** It lacks user authentication and history isolation. Keep it private. A public design needs access controls, resource limits, transport security and a retention policy.
-45. **What is stored after a scan?** SQLite holds metadata and a path to the photo. Images and overlays live separately on disk. Removing a history row alone leaves the files.
+45. **What is stored after a scan?** SQLite holds metadata and a path to the photo. Images and overlays live separately on disk. After deletion the API attempts to remove unshared managed files.
 46. **How does localization work?** Generated Flutter resources map backend symptoms and possible pest names into English, Kannada, Hindi, Telugu, Tamil and Malayalam. Speech commands match localized menu labels.
-47. **How is supplier search handled?** Overpass queries mapped farm suppliers within 15 km. Google Maps can open directions or a separate search. Users must independently check licensing and stock.
+47. **How is supplier search handled?** Overpass queries mapped farm suppliers within the selected 5, 15 or 30 km radius. Google Maps can open directions or a separate search. Users must independently check licensing and stock.
 48. **What did the automated mobile tests verify?** Real HTTP scans exercised localized reports and history. Injected image selection and simulated platform calls checked speech, saving, sharing and map requests. Hardware behavior requires a connected device.
 49. **What should change before a wider field trial?** Collect new field-separated images, verify competing causes and ambiguous cases, assess calibration and coverage per crop, and test multiple phones under unreliable connectivity.
 50. **What is the most defensible conclusion?** The prototype can suggest a possible insect group from selected damage patterns and defer uncertain examples. It supports further field evaluation and expert review.
+
+### Deployment, evidence and responsible use
+
+51. **How would you demonstrate indirect inference without a phone?** Show the credited damage photo and its review label, run the isolated HTTP replay, then point to the matching symptom row and uncertain column in evaluation.html.
+52. **Does a hole identify a caterpillar species?** Several insects and physical tears can produce similar holes. The soybean model only suggests the combined group in its source labels.
+53. **What is selective coverage?** The fraction of inputs receiving a completed decision. Here it is 99 divided by 117, or 84.6%.
+54. **Why report recall alongside coverage?** A model can answer on easy healthy images and reject most injury cases. We separately count correct damage alerts among all reviewed damage examples.
+55. **How many injury examples did the deployed system miss?** Seven of 47, comprising one rice and six soybean abstentions.
+56. **Can we promise zero false alarms?** No. Zero observed alerts on 70 controls still leaves sampling uncertainty and untested competing causes.
+57. **What does an off-diagonal matrix entry mean?** A photo bearing the row label received a different column label. The extra uncertain column records deferred decisions separately.
+58. **Why might macro F1 differ from accuracy?** Macro F1 averages per-class harmonic means equally. Accuracy gives every sample equal weight, favoring larger classes.
+59. **What is a hard negative here?** A non-target example that resembles feeding damage, such as torn tissue or a disease lesion with a missing centre.
+60. **Why group images before augmentation?** An original and its transformations share scene details. Putting relatives into evaluation can reward memorisation.
+61. **Can a hash establish field independence?** No. A file hash detects identical bytes and a perceptual hash suggests visual similarity. Neither names the field or plant.
+62. **What is the difference between validation and test data?** Validation guides choices such as temperature. A final test should remain untouched until those choices are frozen.
+63. **What is the weakness of the soybean test?** It was examined before calibration was revisited and uses the same source. A new site-separated test is needed.
+64. **How does temperature scaling preserve the top class?** Dividing every logit by the same positive number preserves ordering while changing the softmax spread.
+65. **Why retain the similarity gate?** A classifier can give an unfamiliar input a large score. The embedding comparison offers another reason to decline it.
+66. **How is an image converted to a tensor?** Resize RGB to 224 by 224, scale each channel by 255, subtract its training mean and divide by the channel standard deviation.
+67. **Why does the order of resizing matter?** Integer rounding between filter passes can change the final pixel. The Java harness compares the normalized tensors exactly.
+68. **Which tests run actual Android code on the Mac?** A host JVM runs the same Java pixel and decision classes. Android bitmap decoding, Kotlin integration and native phone inference require hardware checks.
+69. **What did the rejection replay find?** Four images failed similarity and fourteen more failed the score threshold. No pest name should be shown for either group.
+70. **Why keep just one ONNX session?** Each session holds native memory. Closing the previous crop bounds that cost, at the expense of a reload when switching.
+71. **What protects a half-written scan?** The worker writes a hidden directory first and renames it after both files succeed. History ignores unpublished folders.
+72. **Why keep a Field APK?** Earlier Windows debug builds have a different certificate. A second application ID permits a separate installation and independent history without uninstalling the earlier app.
+73. **Is a SHA-256 manifest proof of authorship?** It detects changes against a trusted reference. An attacker who can replace both files and manifest can create matching values. Check the signer independently.
+74. **What happens to weather on an outage?** A prior response for the same rounded location and day can appear with a warning for under two hours. Otherwise the app reports failure.
+75. **Does a government office map tag establish dealer approval?** No. Licence and stock require direct independent checks. The app offers directions only.
+76. **Why avoid an always-on microphone?** It adds privacy, power and false-trigger concerns. Users choose when to begin a command and can cancel.
+77. **What happens when a local user switches to server mode?** Subsequent server scans use the configured endpoint. Existing local records stay separate and no background upload starts.
+78. **Why keep overlays out of HTTP caches?** Shared caches could retain sensitive images after a user removes the underlying scan. Private no-store headers reduce this risk.
+79. **What limits the rural deployment claim?** The core model is packaged offline, but field usability, phone performance, local terminology and generalization still need observation.
+80. **Which experiment would you fund first?** Collect expert-reviewed chewing, disease and healthy controls across unseen farms and phones. Freeze the system first, then stratify coverage and false alerts by farm.

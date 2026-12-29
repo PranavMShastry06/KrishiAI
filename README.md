@@ -11,15 +11,22 @@
 
 These are offline results on screened panels. Index groups cannot guarantee independent farms. Soybean calibration was evaluated on a previously examined test panel. A symptom match suggests a possible pest and cannot confirm a species or justify treatment.
 
-## Run the local demonstration
+## Demo.6 on macOS
+
+Read [Mac setup](docs/MAC_SETUP.md) and [installation and field guide](docs/offline.md).
+Use `./verify_mac.sh` for checks and `./build_mac.sh` for both private debug APKs.
+[Evaluation charts](docs/evaluation.html) show coverage, damage recall, confusion
+matrices and per-class metrics. See [API reference](docs/API.md) for optional server mode.
+
+## Windows demonstration
 
 Use [verify.bat](verify.bat) on the prepared laptop. Reserve [deploy.bat](deploy.bat) for the later phone acceptance phase. The local workflow uses the private APK and needs no server. For optional server mode, [setup.bat](setup.bat) installs Python packages, [start.bat](start.bat) runs the private API and [stop.bat](stop.bat) signals that instance to stop. Restore the checkpoints separately. See [setup and USB instructions](docs/demo.md).
 
 - [Offline slide deck](docs/presentation.html) and [Mermaid diagrams](docs/diagrams.md)
-- [Five-minute walkthrough and 50 viva answers](docs/rehearsal.md)
+- [Ten-minute script and 80 viva answers](docs/rehearsal.md)
 - [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
 
-The private bundle opens at `artifacts/release/KrishiAI-v0.1.0-demo.5/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.3 and demo.4 bundles remain separate.
+The private bundle opens at `artifacts/release/KrishiAI-v0.1.3-demo.6/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.3, demo.4 and recovered demo.5 bundles remain separate.
 
 This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. Model versions and thresholds are unchanged.
 
@@ -33,6 +40,6 @@ From the repository root with the existing Windows environment and verified loca
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Check http://127.0.0.1:8000/health for maize, rice and soybean. The Android debug build at `mobile/build/app/outputs/flutter-apk/app-debug.apk` requires USB reverse forwarding or a trusted configured HTTPS server. Weather and maps need internet access. This demo has shared history and no user authentication. Keep the server private.
+Check http://127.0.0.1:8000/health for maize, rice and soybean. Only server mode requires USB reverse forwarding or a trusted configured HTTPS server. Weather and maps need internet access. This demo has shared history and no user authentication. Keep the server private.
 
 Read the [project report](docs/submission.md), [demo and setup](docs/demo.md), [architecture](docs/architecture.md), [dataset review](docs/review.md) and [recovery log](docs/progress.md).

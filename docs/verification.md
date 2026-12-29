@@ -1,5 +1,40 @@
 ﻿# Verification and release notes
 
+## December 30 | Demo.6 on Apple Silicon
+
+Private Android 0.1.3+4. Both APKs passed v2 signature, ZIP integrity, six
+model asset digests, native runtime libraries for ARM64, ARMv7 and x86_64
+and manifest package, launch activity and permission checks. No Android
+device or emulator ran either APK. The private bundle includes an independent
+SHA256SUMS.txt inventory. There is no configured production signing identity.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| KrishiAI-debug.apk | 178188045 | 93448acdd5bc725e09d9ea71514e87048b6f5b582f01da924585233afa8e01ad |
+| KrishiAI-Field.apk | 178188057 | 6d88b4149e6e9ae790bd8b7c4320111f538e4934281689c8ca46f7ad130ae749 |
+
+The Mac signer differs from the preserved demo.2 through demo.4 certificates.
+Field uses a separate ID and distinct provider authorities. Follow
+[the acceptance checklist](offline.md) before any handoff to a phone.
+The build still warns about the flutter_tts Kotlin plugin migration.
+
+| Executed check | Outcome |
+|---|---|
+| ./verify_mac.sh | Dependency check, CPU inference, 26 Python tests, clean Flutter analysis and 24 standard Flutter tests passed |
+| python -m ml.flutter_check | All 11 live cases passed separately, using real loopback API and injected selections |
+| python -m ml.verify_api | 117 cases, 99 correct completed decisions with overlays and 18 abstentions |
+| python -m ml.verify_pixels | 27 exact normalized Java tensors for the same decoded RGB |
+| python -m ml.verify_decisions | 117 matching Java gate decisions using desktop ONNX outputs |
+| python -m ml.evidence | PyTorch and ONNX agreed for 117 decisions within the numerical comparison tolerance of 0.00002 for outputs |
+| python -m ml.panel_audit | 5,440 images decoded. No close pairs within each selected panel |
+| Live HTTP provider checks | Open-Meteo returned seven days and Overpass returned eight entries for 12.970, 77.590 within 15 km |
+| Translation catalogs | Six matching sets of 76 populated keys. Native-speaker usability remains open |
+
+The HTTP harness encountered a Pillow warning when reading a large source
+before resizing. Application upload limits stayed in place. Provider tests
+do not verify licence, stock or geographic accuracy. See the [charts](evaluation.html)
+and [setup instructions](MAC_SETUP.md). Earlier results below are historical.
+
 ## December 26, v0.1.0-demo.4
 
 This is a private debug build of Android 0.1.1+2. SHA-256 is 256285BC75C2293011F176815A227AAE98887B1AFAFC079E5F162C43B3AB2C80. Size is 314067317 bytes. It contains ONNX Runtime Android 1.32.0 for ARM64, ARMv7 and x86_64 plus three CPU graphs and crop metadata. Flutter warned about the flutter_tts Kotlin migration. No production signing key is configured.

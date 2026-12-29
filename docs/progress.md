@@ -216,3 +216,10 @@ both Java parity checks. Live Open-Meteo and Overpass HTTP 200 at public
 sample coordinates returned seven days and eight entries respectively.
 No supplier approval inferred. Mac and Windows scripts select Field only
 when requested. Package staging verifies the manifest before publication.
+
+## December 30 | Academic handoff
+Updated API, provider, architecture, Mac, Android, dataset, submission and
+testing guides. Verified local Markdown links and 80 consecutive viva
+answers. Six ARB catalogs have 76 populated keys each. ml.render_docs
+produced seven SVG diagrams and 13 PDF pages with text verified via PDFKit.
+Reviewed later physical acceptance steps. No device or emulator access.

@@ -9,3 +9,9 @@ On macOS follow docs/MAC_SETUP.md. Use source ./mac_env.sh, .venv and
 ./verify_mac.sh. Run .venv/bin/python -m ml.flutter_check separately for
 live tests. Build private debug APKs with ./build_mac.sh. Preserve the
 Windows migration archive and every release. Keep phone work deferred.
+
+Demo.6 is the current private laptop delivery. Preserve demo.2 through
+demo.6. Follow docs/offline.md for the later device phase. Field is a
+separate app for signing conflicts. Never uninstall to resolve a conflict.
+Run python -m ml.panel_audit and python -m ml.evidence in the activated
+environment when refreshing evaluation. Keep individual flags local.

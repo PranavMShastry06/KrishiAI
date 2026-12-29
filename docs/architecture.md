@@ -19,3 +19,39 @@ Weather and shop lookup request location on demand and round coordinates to thre
 ## Model lifecycle
 
 Each pilot uses a reviewed CSV with file hashes, labels, train/validation/test partitions and group identifiers. Preserve the original source and review records. Run the linked crop-specific checks before fitting. Frozen features, resume files, weights, photos and databases remain local. Only aggregate reports and review metadata belong in Git. Recheck the installed artifacts with python -m ml.verify_api after deployment. Its temporary server isolates history and uploads. Compare the HTTP replay with offline metrics because JPEG conversion can change borderline scores.
+
+## Provider boundaries and privacy
+
+The Flutter nearby handler obtains GPS only for a requested lookup, or uses
+manual coordinates. ForecastCache accepts a fetch function so tests can
+inject bad payloads and time transitions. The Open-Meteo adapter requests
+seven days and validates current and daily fields before replacing a good
+entry. The fresh interval is 15 minutes. On provider failure, including HTTP
+429, only a same-key, same-day response under two hours old may be shown
+with a stale warning. A clock reversal invalidates reuse. The cache is in memory.
+
+Overpass uses the selected radius and rounded coordinates as the query key.
+A valid response is sorted by distance. A failed or partial response falls
+through to the second host. If both fail, users can explicitly open Maps.
+The app cannot establish dealer licensing. Even a government office tag
+is a map observation. A future registry adapter must supply a verifiable
+licence identifier, issuing authority and expiry before displaying approval.
+Bhashini, K-Kisan and NPSS remain prospective integrations requiring access,
+purpose-specific consent and failure handling. No credentials are embedded.
+
+The [Android speech API](https://developer.android.com/reference/android/speech/SpeechRecognizer)
+may use a remote service and is unsuitable for continuous listening.
+A first-use disclosure precedes initialization. The user initiates each command.
+“Hey Krishi” is optional within an active session. A foreground wake model
+would require reusable keyword audio, speaker-separated evaluation, false
+activation tests in farm noise, battery measurement and a visible opt-in.
+No continuous microphone service runs.
+
+## Build and storage decisions
+
+Gradle checks the exact export inventory against tracked SHA-256 digests.
+Decision.java applies the same ordered rejection rules in Android and in
+the host replay. Pixels.java reads tall input columns by stride, avoiding
+a temporary copy of the entire RGB array. APK library compression reduces
+download size at the cost of extraction on installation. Measure installed
+storage and startup on hardware. No model weights were quantized.

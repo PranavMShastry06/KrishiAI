@@ -1666,3 +1666,14 @@ BEGIN EXECUTION IMMEDIATELY.
 RECOVER → IMPLEMENT → TRAIN → INTEGRATE → COMMENT →
 TEST → FIX → OPTIMIZE → COMMIT → PUSH → BUILD →
 VERIFY → DOCUMENT → PACKAGE → DELIVER.
+
+## December 30, 2026 | Demo.6 delivery scope
+
+The December 30 request supersedes older deployment sequencing. Preserve the
+four selectors, three approved checkpoints and demo.2 through demo.5. Keep
+training blocked until causal labels, reuse rights, healthy and competing
+controls and grouped originals are verified. Require independent soybean
+evidence before changing calibration. No phone, emulator or public
+distribution during this phase. Target private Android 0.1.3+4, two signing
+compatibility options, six locales and a reproducible Mac verification run.
+Use docs/EXECUTION_TRACKER.md and docs/verification.md for measured progress.
