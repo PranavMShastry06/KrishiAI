@@ -239,3 +239,10 @@ but file requests returned 403. Verified the three CC BY 4.0 source records
 and corresponding AgML citations. Installed pyarrow 27.0.0 only in .venv.
 Verified range responses for all mirrors and SHA-256 of the first A shard.
 Private downloads use 16 MiB resumable parts. Run python -m ml.tea_fetch.
+
+## December 30 | Tea inventory
+Ran python -m ml.tea_audit A --pairs on three hash-verified shards.
+All 5,278 decoded. One repeated pixel image and 2,642 perceptual candidate
+pairs require quarantine. Flags are candidates, not confirmed identities.
+python -m unittest discover -s tests -p test_tea.py passed 3 cases.
+Use python -m ml.tea_audit ABC --pairs after the remaining downloads.
