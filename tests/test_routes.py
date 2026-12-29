@@ -84,3 +84,41 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(HTTPException) as caught:
                     await scan.scan_crop(UploadFile(BytesIO(data)), "rice", lang, db)
                 self.assertEqual(caught.exception.status_code, status)
+
+    def test_restart_preserves_history_and_limits_overlay_paths(self):
+        with TemporaryDirectory() as tmp, patch.object(image_service, "UPLOAD_DIR", Path(tmp)):
+            url = "sqlite:///" + (Path(tmp) / "private.db").as_posix()
+            engine = create_engine(url)
+            Base.metadata.create_all(engine)
+            good = "d" * 32 + ".jpg"
+            link = "e" * 32 + ".jpg"
+            with Session(engine) as db:
+                for name in (good, "private.jpg", link):
+                    db.add(history.Scan(crop="maize", image_path=name, status="completed"))
+                db.commit()
+            engine.dispose()
+            engine = create_engine(url)
+            overlay = (Path(tmp) / good).with_suffix(".cam.jpg")
+            overlay.touch()
+            (Path(tmp) / "private.cam.jpg").touch()
+            with Session(engine) as db:
+                self.assertEqual(len(history.get_history(db)), 3)
+                self.assertEqual(history.explanation(1, db).path, overlay)
+                with self.assertRaises(HTTPException):
+                    history.explanation(2, db)
+                try:
+                    (Path(tmp) / link).with_suffix(".cam.jpg").symlink_to(overlay)
+                except OSError:
+                    self.skipTest("Symlinks unavailable")
+                with self.assertRaises(HTTPException):
+                    history.explanation(3, db)
+            engine.dispose()
+
+    def test_partial_jpeg_is_removed(self):
+        data = BytesIO()
+        Image.new("RGB", (120, 120)).save(data, "PNG")
+        with TemporaryDirectory() as tmp, patch.object(image_service, "UPLOAD_DIR", Path(tmp)), \
+                patch.object(Image.Image, "save", side_effect=OSError("disk full")):
+            with self.assertRaises(ValueError):
+                image_service.save_image(data.getvalue())
+            self.assertEqual(list(Path(tmp).iterdir()), [])

@@ -29,7 +29,15 @@ def save_image(contents: bytes):
             filename = f"{uuid4().hex}.jpg"
             path = UPLOAD_DIR / filename
 
-            image.save(path, format="JPEG", quality=95)
+            # Re-encode only pixels. Exclude GPS, comments and other source metadata.
+            image.info.clear()
+            output = path.open("xb")
+            try:
+                with output:
+                    image.save(output, format="JPEG", quality=95)
+            except Exception:
+                path.unlink(missing_ok=True)
+                raise
 
         return filename
 

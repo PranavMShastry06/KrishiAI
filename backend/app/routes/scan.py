@@ -1,4 +1,5 @@
-﻿from starlette.concurrency import run_in_threadpool
+﻿import logging
+from starlette.concurrency import run_in_threadpool
 
 from fastapi import (
     APIRouter, UploadFile, File,
@@ -49,8 +50,10 @@ async def scan_crop(
             detail="Unsupported language"
         )
 
-    contents = await image.read(MAX_FILE_SIZE + 1)
-    await image.close()
+    try:
+        contents = await image.read(MAX_FILE_SIZE + 1)
+    finally:
+        await image.close()
 
     if len(contents) > MAX_FILE_SIZE:
         raise HTTPException(
@@ -88,10 +91,16 @@ async def scan_crop(
         scan_id = scan.id
         db.commit()
 
-    except Exception:
+    except Exception as error:
         db.rollback()
-        (UPLOAD_DIR / filename).with_suffix(".cam.jpg").unlink(missing_ok=True)
-        (UPLOAD_DIR / filename).unlink(missing_ok=True)
+        logger = logging.getLogger(__name__)
+        logger.error("Scan failed for %s (%s)", crop, type(error).__name__)
+        photo = UPLOAD_DIR / filename
+        for path in (photo.with_suffix(".cam.jpg"), photo):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("Scan rollback left a managed file for cleanup")
         raise HTTPException(
             status_code=500,
             detail="Unable to save scan"

@@ -185,3 +185,9 @@ ml.panel_audit decoded 5,440 loose images, zero failures. No exact or close
 pairs in the three deployed panels. ml.evidence replayed all 117 cases,
 checked pinned metrics and generated docs/evaluation.html. No new source
 passed training or external validation gates. No change to thresholds or weights.
+
+## December 30 | Backend privacy and recovery
+25 Python tests passed including SQLite reopen, managed overlay and failed
+JPEG cleanup tests. ml.verify_api checked no-store headers on live history
+and replayed 117 scans with 99 readable explanations. Large source image
+warning reproduced before resizing. No change to response shapes.

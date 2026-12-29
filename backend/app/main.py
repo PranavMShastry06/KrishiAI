@@ -20,6 +20,16 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+@app.middleware("http")
+async def private_responses(request, call_next):
+    """Keep photos and scan metadata out of shared HTTP caches."""
+    response = await call_next(request)
+    if request.url.path.startswith(("/scan/", "/history/")):
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 app.include_router(history.router)
 app.include_router(scan.router)
 

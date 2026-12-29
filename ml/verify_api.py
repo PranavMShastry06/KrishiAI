@@ -77,6 +77,7 @@ def verify():
             return response.json()
 
         health = read("/health")
+        assert "no-store" in client.get(url + "/history/", timeout=10).headers["Cache-Control"]
         print(health, flush=True)
         assert "maize" in health["loaded_crops"]
         models = read("/models")

@@ -17,7 +17,7 @@ router = APIRouter(
 @router.get("/")
 def get_history(db: Session = Depends(get_db)):
     return db.query(Scan).order_by(
-        Scan.created_at.desc()
+        Scan.created_at.desc(), Scan.id.desc()
     ).all()
 
 @router.get("/{scan_id}")
@@ -67,8 +67,10 @@ def explanation(scan_id: int, db: Session = Depends(get_db)):
     from fastapi.responses import FileResponse
     from backend.app.services.image_service import UPLOAD_DIR
     scan = db.get(Scan, scan_id)
-    if scan and scan.status == "completed" and scan.image_path:
+    # Old or manually imported records must never select arbitrary filesystem paths.
+    if (scan and scan.status == "completed" and scan.image_path
+            and re.fullmatch(r"[0-9a-f]{32}\.jpg", scan.image_path)):
         path = (UPLOAD_DIR / scan.image_path).with_suffix(".cam.jpg")
-        if path.is_file():
+        if not path.is_symlink() and path.is_file():
             return FileResponse(path)
     raise HTTPException(404, "Explanation unavailable")
