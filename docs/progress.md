@@ -246,3 +246,8 @@ All 5,278 decoded. One repeated pixel image and 2,642 perceptual candidate
 pairs require quarantine. Flags are candidates, not confirmed identities.
 python -m unittest discover -s tests -p test_tea.py passed 3 cases.
 Use python -m ml.tea_audit ABC --pairs after the remaining downloads.
+
+## December 30 | Tea development split
+Reviewed A class examples and 803 shortlisted thumbnails. Locked 452
+training and 128 validation images by EXIF date after visual exclusions.
+Run python -m ml.tea_review. See docs/TEA.md for the pre-score protocol.
