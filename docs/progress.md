@@ -148,3 +148,14 @@ Archived Windows generated files under ignored artifacts/windows-migration.
 bash -n passed on all Mac scripts. Ten launcher and delivery unit tests passed.
 The copied Windows APK passed archive and embedded asset verification.
 No device operations. GitHub push dry run returned 403.
+
+## December 29 | Native backend recovery
+Python 3.11.18 arm64 passed pip check and the launcher's version checks.
+MPS was built and available. A two-element tensor multiplied on MPS returned
+[3, 3] on CPU. Production inference stayed on CPU. All 23 unit tests passed.
+ml.check_launcher verified port conflict safety, health and clean shutdown.
+ml.verify_migration matched 117 PyTorch and ONNX decisions and all bundles
+under their respective manifest formats. ml.verify_pixels matched 27 tensors.
+ml.verify_api completed 117 HTTP cases with 99 valid explanations and 18
+uncertain results. Pillow warned about a 37,356,544-pixel image during the
+soybean panel. The run passed without changing image safety limits.
