@@ -1,0 +1,24 @@
+{
+  "field": {
+    "onnx": {
+      "uncertain": 81
+    },
+    "http": {
+      "uncertain": 81
+    }
+  },
+  "mirid": {
+    "onnx": {
+      "non_insect": 4,
+      "punctures": 10,
+      "uncertain": 14,
+      "healthy": 1
+    },
+    "http": {
+      "non_insect": 4,
+      "punctures": 9,
+      "uncertain": 15,
+      "healthy": 1
+    }
+  }
+}

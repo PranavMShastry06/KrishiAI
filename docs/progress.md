@@ -316,3 +316,14 @@ offline channel test for rice and tea. flutter test --no-pub
 test/offline_test.dart passed all three cases including comparison and
 PDF text. ./build_mac.sh built and verified both 0.1.4+5 APKs. No
 installation. Kotlin plugin migration and Java native-access warnings.
+
+## December 30 | Independent field challenge
+All ten source objects checked against mirror SHA-256. ABC exhaustive
+audit found no identical pixels shared across sources. C decoded 2,500,
+including 788 file repeats and two conflicting groups. Quarantined 1,428
+rows. Of 120 shortlisted photos, 81 retained. Raw F1 0.853. Both
+the deployed system and model-only gates accepted zero. Field use failed.
+A separate 29-image green mirid challenge gave ten offline and nine HTTP
+puncture suggestions. No claim of species specificity. Reproduce with
+python -m ml.tea_inventory and docs/TEA.md commands. Validation suites
+passed before updating the warning (33 Python, 25 widget, 16 live).

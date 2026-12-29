@@ -1,0 +1,99 @@
+{
+  "A": {
+    "archives": [
+      {
+        "bytes": 474305055,
+        "sha256": "6ae7fe35c832d7d04a253961430d01e5ebf56955dfb0b9535781558f3b06afbb"
+      },
+      {
+        "bytes": 440529898,
+        "sha256": "45bf1f536416c8344c565396216397189c7c1d038294d3a3a3dc1f22737fc5f4"
+      },
+      {
+        "bytes": 438525613,
+        "sha256": "1d54faec3e0b9ad50169761bba0fa55545b3ae5248f481af0936031ea17390a3"
+      }
+    ],
+    "files": 5278,
+    "unreadable": 0,
+    "counts": {
+      "Gray Blight": 1013,
+      "Healthy leaf": 935,
+      "Helopeltis": 607,
+      "Tea algal leaf spot": 418,
+      "Red spider": 515,
+      "Brown Blight": 508,
+      "Green mirid bug": 1282
+    },
+    "repeated_files": 1,
+    "repeated_pixels": 1,
+    "conflicting_groups": 0
+  },
+  "B": {
+    "archives": [
+      {
+        "bytes": 1000084789,
+        "sha256": "197bb419ae981d83ff48d9bfc8900f8d1a0c6be59f9b5884003a49b8eca5cea6"
+      }
+    ],
+    "files": 80329,
+    "unreadable": 0,
+    "counts": {
+      "Blister_Blight": 13500,
+      "Brown_Blight": 13500,
+      "Healthy_leaves": 12829,
+      "Leaf_Red_Rust": 13500,
+      "Red_Spider_Mite": 13500,
+      "Tea_Mosquito_Bug": 13500
+    },
+    "repeated_files": 0,
+    "repeated_pixels": 0,
+    "conflicting_groups": 0
+  },
+  "C": {
+    "archives": [
+      {
+        "bytes": 451814580,
+        "sha256": "4f54ff06c291075b1a3df749b1920bde7b7a69b23b40e0ea9e29b7f679333275"
+      },
+      {
+        "bytes": 422425565,
+        "sha256": "fb10c9dde80c5b293005929e523dfe51b301e7cb2b910015ae63187b2c111a17"
+      },
+      {
+        "bytes": 412095391,
+        "sha256": "a457ffec39b3b819a0f7f88770979877a3e07adea611a52cb8be407013babd33"
+      },
+      {
+        "bytes": 566469622,
+        "sha256": "1e3ad35f6d2dbe7de5980c41fc9e0a081e071b5e58a99f7beacd15b83323b787"
+      },
+      {
+        "bytes": 554919311,
+        "sha256": "24ba242d30b96b6cf9c775a81285d6f96ad8267370d940578716652761d7ff86"
+      },
+      {
+        "bytes": 508875692,
+        "sha256": "5161a8ebb30808f39c759b2371ac5e40b2079e703a0e73051f620e2a835b6e4b"
+      }
+    ],
+    "files": 2500,
+    "unreadable": 0,
+    "counts": {
+      "Blight": 555,
+      "Helopeltis": 675,
+      "Red_Rust": 620,
+      "Healthy_Leaf": 650
+    },
+    "repeated_files": 788,
+    "repeated_pixels": 788,
+    "conflicting_groups": 2
+  },
+  "shared_pixels_across_sources": 0,
+  "screening_pairs": {
+    "AA": 2642,
+    "BB": 22318171,
+    "AB": 19924,
+    "CC": 986
+  }
+}

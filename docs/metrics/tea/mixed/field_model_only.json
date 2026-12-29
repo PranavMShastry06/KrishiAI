@@ -1,0 +1,71 @@
+{
+  "punctures": {
+    "precision": 0.8620689655172413,
+    "recall": 0.8333333333333334,
+    "f1-score": 0.847457627118644,
+    "support": 30.0
+  },
+  "healthy": {
+    "precision": 0.7666666666666667,
+    "recall": 0.92,
+    "f1-score": 0.8363636363636363,
+    "support": 25.0
+  },
+  "non_insect": {
+    "precision": 0.9545454545454546,
+    "recall": 0.8076923076923077,
+    "f1-score": 0.875,
+    "support": 26.0
+  },
+  "accuracy": 0.8518518518518519,
+  "macro avg": {
+    "precision": 0.8610936955764542,
+    "recall": 0.8536752136752138,
+    "f1-score": 0.8529404211607602,
+    "support": 81.0
+  },
+  "weighted avg": {
+    "precision": 0.8623076228440214,
+    "recall": 0.8518518518518519,
+    "f1-score": 0.8528743175635831,
+    "support": 81.0
+  },
+  "matrix": [
+    [
+      25,
+      4,
+      1
+    ],
+    [
+      2,
+      23,
+      0
+    ],
+    [
+      2,
+      3,
+      21
+    ]
+  ],
+  "order": [
+    "punctures",
+    "healthy",
+    "non_insect"
+  ],
+  "accepted": 0,
+  "correct_accepted": 0,
+  "coverage": 0.0,
+  "damage_only": 30,
+  "accepted_damage_correct": 0,
+  "false_alerts": 0,
+  "raw_false_alerts": 4,
+  "nll": 0.4880606234073639,
+  "passes": false,
+  "checkpoint": "78212a6d98d65e8d827829b060478db28c406b03929e1374ecb16256dfe0f1aa",
+  "controls": {
+    "Helopeltis": 30,
+    "Healthy_Leaf": 25,
+    "Blight": 14,
+    "Red_Rust": 12
+  }
+}
