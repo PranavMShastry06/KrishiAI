@@ -1,0 +1,78 @@
+{
+  "punctures": {
+    "precision": 0.8620689655172413,
+    "recall": 0.8333333333333334,
+    "f1-score": 0.847457627118644,
+    "support": 30.0
+  },
+  "healthy": {
+    "precision": 0.9574468085106383,
+    "recall": 0.9574468085106383,
+    "f1-score": 0.9574468085106383,
+    "support": 47.0
+  },
+  "non_insect": {
+    "precision": 0.8846153846153846,
+    "recall": 0.9019607843137255,
+    "f1-score": 0.8932038834951457,
+    "support": 51.0
+  },
+  "accuracy": 0.90625,
+  "macro avg": {
+    "precision": 0.901377052881088,
+    "recall": 0.8975803087192324,
+    "f1-score": 0.8993694397081428,
+    "support": 128.0
+  },
+  "weighted avg": {
+    "precision": 0.9060738561007957,
+    "recall": 0.90625,
+    "f1-score": 0.9060713036860293,
+    "support": 128.0
+  },
+  "matrix": [
+    [
+      25,
+      0,
+      5
+    ],
+    [
+      1,
+      45,
+      1
+    ],
+    [
+      3,
+      2,
+      46
+    ]
+  ],
+  "order": [
+    "punctures",
+    "healthy",
+    "non_insect"
+  ],
+  "accepted": 79,
+  "correct_accepted": 74,
+  "coverage": 0.6171875,
+  "damage_only": 30,
+  "accepted_damage_correct": 16,
+  "false_alerts": 0,
+  "raw_false_alerts": 4,
+  "nll": 0.3704725205898285,
+  "passes": true,
+  "arch": "mobilenet_v3_small",
+  "device": "mps",
+  "checkpoint": "66b1437a11d89deb5ebbd4d84a77e95b6f08f84b53515bfbc2c3c67ddcbdd331",
+  "bytes": 6224606,
+  "epoch": 6,
+  "epochs_run": 14,
+  "calibration": {
+    "temperature": 2.0,
+    "validation_nll_before": 0.5391188859939575,
+    "validation_nll": 0.3704725205898285
+  },
+  "threshold": 0.8968818879127503,
+  "min_similarity": 0.7344967722892761,
+  "median_ms": 22.8
+}

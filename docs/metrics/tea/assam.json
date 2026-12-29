@@ -1,0 +1,73 @@
+{
+  "punctures": {
+    "precision": 0.8378378378378378,
+    "recall": 0.9117647058823529,
+    "f1-score": 0.8732394366197183,
+    "support": 34.0
+  },
+  "healthy": {
+    "precision": 0.7555555555555555,
+    "recall": 1.0,
+    "f1-score": 0.8607594936708861,
+    "support": 34.0
+  },
+  "non_insect": {
+    "precision": 0.8421052631578947,
+    "recall": 0.48484848484848486,
+    "f1-score": 0.6153846153846154,
+    "support": 33.0
+  },
+  "accuracy": 0.801980198019802,
+  "macro avg": {
+    "precision": 0.811832885517096,
+    "recall": 0.7988710635769459,
+    "f1-score": 0.7831278485584066,
+    "support": 101.0
+  },
+  "weighted avg": {
+    "precision": 0.811533159005801,
+    "recall": 0.801980198019802,
+    "f1-score": 0.7847886726492361,
+    "support": 101.0
+  },
+  "matrix": [
+    [
+      31,
+      0,
+      3
+    ],
+    [
+      0,
+      34,
+      0
+    ],
+    [
+      6,
+      11,
+      16
+    ]
+  ],
+  "order": [
+    "punctures",
+    "healthy",
+    "non_insect"
+  ],
+  "accepted": 62,
+  "correct_accepted": 53,
+  "coverage": 0.6138613820075989,
+  "damage_only": 34,
+  "accepted_damage_correct": 17,
+  "false_alerts": 2,
+  "raw_false_alerts": 6,
+  "nll": 0.7506939172744751,
+  "passes": false,
+  "checkpoint": "66b1437a11d89deb5ebbd4d84a77e95b6f08f84b53515bfbc2c3c67ddcbdd331",
+  "controls": {
+    "Tea_Mosquito_Bug": 34,
+    "Healthy_leaves": 34,
+    "Blister_Blight": 7,
+    "Brown_Blight": 9,
+    "Leaf_Red_Rust": 8,
+    "Red_Spider_Mite": 9
+  }
+}

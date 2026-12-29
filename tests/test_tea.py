@@ -47,3 +47,13 @@ class DeploymentTests(unittest.TestCase):
         from pathlib import Path
         with self.assertRaises(ValueError):
             panel(Path(__file__), APPROVED)
+
+
+class AssamTests(unittest.TestCase):
+    def test_group_is_class_specific_and_one_based(self):
+        from ml.tea_assam import family
+        def key(number,label="a"):
+            return family(dict(label=label,name=f"leaf{number}.jpg"))
+        self.assertEqual(key(6001),("B-a-0001",4))
+        self.assertEqual(key(1500)[0],key(13500)[0])
+        self.assertNotEqual(key(1)[0],key(1,"b")[0])

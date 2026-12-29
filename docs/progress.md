@@ -259,3 +259,13 @@ macro F1 (0.899 vs 0.836), accepted damage (16 vs 12 of 30) and size
 (6.22 vs 16.36 MB). Both had zero accepted control alerts on calibration
 data. Select MobileNet for independent testing. No production changes.
 Five test_tea.py checks passed with unittest.
+
+## December 30 | Assam first external check
+Checksum verified. All 80,329 images decoded. Healthy block short by
+671 zoom views. Ran python -m ml.tea_audit AB --pairs and family checks.
+Verified 9,000 offsets by matching two rotated images and the flipped view
+to the upright one. Reviewed 120 thumbnails, retained 101. python -m
+ml.tea_eval failed the zero-alert rule on blister blight (2 false alerts,
+17/34 damage correct accepted, 53/62 correct accepted, raw F1 0.783).
+Keep this failure. Do not retune on those families. Next add blister
+controls and reserve fresh disjoint groups, leaving C untouched.
