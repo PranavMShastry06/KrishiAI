@@ -6,7 +6,7 @@ Flutter calls the Android field channel. A single worker decodes and rotates eac
 
 ## Optional server scan and report
 
-1. Flutter stores language and server preferences locally. The six ARB catalogs translate crop names, symptoms, probable causes, uncertainty and conservative advice. Camera or gallery selection posts multipart image, crop and language to /scan/.
+1. Flutter stores language and server preferences locally. The six ARB catalogs translate crop names, symptoms, probable causes, uncertainty and conservative advice. After preview, server mode posts multipart image, crop and language to /scan/.
 2. FastAPI validates the selection and upload. Pillow accepts JPEG, PNG and WebP up to 10 MiB and 20 million pixels. It applies EXIF orientation, converts to RGB and saves a randomly named JPEG bounded by 1600 pixels under backend/uploads.
 3. At startup the registry validates local artifacts/<crop>.pt independently. CPU inference runs in a worker thread. Small or low-contrast images, poor feature similarity and low scores can yield uncertain. Missing checkpoints yield unsupported. Neither status attributes a pest. For accepted labels the server maps the symptom to a possible cause and exports Grad-CAM when the activation map has positive values.
 4. SQLite stores scan metadata. GET /history/ and /history/{id} supply previous reports. GET /history/{id}/explanation serves the overlay or 404. DELETE /history/{id} commits row deletion and attempts cleanup of unshared managed photos and overlays. The private demo has no authentication or per-user separation. Use USB loopback and non-sensitive images.
@@ -55,3 +55,14 @@ the host replay. Pixels.java reads tall input columns by stride, avoiding
 a temporary copy of the entire RGB array. APK library compression reduces
 download size at the cost of extraction on installation. Measure installed
 storage and startup on hardware. No model weights were quantized.
+
+## Tea on plain white paper
+
+See [tea validation](TEA.md). The four-crop registry dispatches to CPU
+models. Tea uses MobileNetV3 Small with a three-way head. Before inference,
+Python and Java check the same 60 border points. A photo needs at least
+45 light, near-neutral points. Server Grad-CAM runs on the final feature
+map. Android uses the ONNX probabilities and centroid similarity and
+keeps normalization operations separate to preserve score parity.
+The localized summary supplies the possible cause and differential for
+history, comparison, PDF and readout. Legacy wheat records remain readable.

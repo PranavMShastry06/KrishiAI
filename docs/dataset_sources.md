@@ -30,3 +30,10 @@ review](wheat-review.md) before using any source. Labels and reuse terms
 must be assessed separately. The generated gray gallery control carries
 no agricultural label. The per-image gallery index records source hashes
 and credits. No independent field trial is included.
+
+## Tea
+
+See the [tea study](TEA.md) for the three CC BY 4.0 records, mirror
+revisions, papers, audit, class counts and exclusion policy. The gallery
+contains credited JPEG derivatives from CS-D Assam. Keep the index with
+the files. Wheat remains an unsupported research candidate.

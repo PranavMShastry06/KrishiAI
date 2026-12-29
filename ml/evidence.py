@@ -23,7 +23,7 @@ damage cases. An uncertain result counts as a miss for recall. Each row is a tru
 Darker cells represent larger shares of that row. Amber marks abstentions.</p>
 <p>Downloaded images, small screened panels, no verified farm separation.
 Soybean calibration was assessed on a previously examined panel.
-These figures cannot establish field accuracy.</p>"""
+Tea was tested on separate Assam families with plain backgrounds. These figures cannot establish field accuracy.</p>"""
 
 
 def sheet(crop, data):

@@ -333,3 +333,8 @@ Named green mirid injury alongside blister blight in the API and all
 six catalogs. Regenerated localizations. Rebuilt both APKs, then repeated
 ./verify_mac.sh and python -m ml.flutter_check. 33 Python, 25 Flutter and
 16 live checks passed. No threshold or checkpoint changes.
+
+## December 30 | Model record and charts
+python -m ml.evidence reproduced the four panels and updated the
+confusion matrices. Logged cohort selection, measured timings, rejection
+rules, source attribution, raw errors and failed external checks in TEA.md.
