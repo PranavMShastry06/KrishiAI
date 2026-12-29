@@ -10,7 +10,7 @@ PAPER = OUT/(APPROVED[:12]+"-paper")
 SMALL = "mobilenet_v3_small"
 
 
-def score(path, data, name):
+def score(path, data, name, paper=False):
     torch.set_num_threads(2)
     validation = json.loads(path.with_suffix(".json").read_text())
     if digest(path) != validation["checkpoint"] or not validation["passes"]:
@@ -19,7 +19,17 @@ def score(path, data, name):
     model = network(meta["arch"],len(LABELS)).eval()
     model.load_state_dict(meta.pop("state"))
     x,y = embed(model,data,"cpu")
-    report = evaluate(model.classifier,x,y,meta)
+    usable = None
+    if paper:
+        from PIL import Image, ImageOps
+        from ml.tea_photo import plain_backing
+        def check(r):
+            with Image.open(r["path"]) as im:
+                return plain_backing(ImageOps.exif_transpose(im).convert("RGB"))
+        usable = torch.tensor([check(r) for r in data])
+    report = evaluate(model.classifier,x,y,meta,usable)
+    if paper:
+        report["outside_backing"] = int((~usable).sum())
     report.update(checkpoint=digest(path),controls=dict(Counter(r["source_label"] for r in data)))
     (path.parent/(name+".json")).write_text(json.dumps(report,indent=2))
     print(name,report["matrix"],report["macro avg"],report["accuracy"],

@@ -269,3 +269,11 @@ ml.tea_eval failed the zero-alert rule on blister blight (2 false alerts,
 17/34 damage correct accepted, 53/62 correct accepted, raw F1 0.783).
 Keep this failure. Do not retune on those families. Next add blister
 controls and reserve fresh disjoint groups, leaving C untouched.
+
+## December 30 | Mixed training and CPU validation
+Ran python -m ml.tea_mixed and python -c 'from ml.tea_mixed import train; train()'.
+Reviewed 318 upright B thumbnails. No paired flags within 859 selected
+A+B images. Frozen split 603/171/85. Both models retrained from ImageNet.
+Select MobileNet before opening the test. With paper check, CPU validation
+accepted 24/40 damage vs 18/40, 104/108 correct accepted vs 74/76.
+Zero accepted false alerts each. Separate external C assessment pending.

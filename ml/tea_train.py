@@ -56,11 +56,13 @@ def passes(report):
 
 
 @torch.no_grad()
-def evaluate(head, x, y, meta):
+def evaluate(head, x, y, meta, usable=None):
     logits = head(x)
     score, pred = logits.softmax(1).max(1)
     sim = (F.normalize(x) @ meta["centroids"].T).amax(1)
     accepted = (sim >= meta["min_similarity"]) & (score >= meta["threshold"])
+    if usable is not None:
+        accepted &= usable
     report = metrics(y, pred, LABELS)
     damage = y == LABELS.index("punctures")
     alert = pred == LABELS.index("punctures")

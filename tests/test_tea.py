@@ -57,3 +57,11 @@ class AssamTests(unittest.TestCase):
         self.assertEqual(key(6001),("B-a-0001",4))
         self.assertEqual(key(1500)[0],key(13500)[0])
         self.assertNotEqual(key(1)[0],key(1,"b")[0])
+
+
+class BackingTests(unittest.TestCase):
+    def test_plain_paper_and_field(self):
+        from ml.tea_photo import plain_backing
+        for color, expected in [((135,135,185),True),((134,134,134),False),
+                                ((140,191,140),False),((40,160,30),False)]:
+            self.assertEqual(plain_backing(Image.new("RGB",(127,88),color)),expected)

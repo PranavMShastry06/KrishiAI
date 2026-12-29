@@ -38,3 +38,22 @@ macro F1 ≥0.70, zero accepted pest alerts on controls, correct accepted
 damage ≥50% of damage, and correct among accepted ≥85%. Report coverage
 and control errors even for failed candidates. Never tune on a scored
 external panel or treat one background as validation for another.
+
+## Second study, limited to light paper
+
+The first independent transfer failed on blister blight, a missing
+competing label. Retire all 120 first-study Assam families including
+excluded views. Reinitialize both encoders from ImageNet. Add Assam
+training controls, healthy and puncture rows. Reserve Assam indices
+1101–1500 for a new grouped test, 801–1050 for validation and 1–750 for
+training, with gaps. No fit or calibration on this new test. Test grouping
+can establish different inferred families, not different gardens. This
+test measures within-source operation. C remains the independently collected
+external challenge. No unrestricted field or garden-generalization claim.
+
+Reject off-domain images before inference using 60 border points. At least
+45 must have all RGB channels ≥135 and spread ≤50. This cannot verify leaf
+identity. Count all rejections in the denominator. Choose by validation
+gates, accepted damage recall, coverage and mobile cost before testing.
+Retain the same numeric thresholds for the new grouped paper test. Report
+the independent C results separately regardless of backing rejections.

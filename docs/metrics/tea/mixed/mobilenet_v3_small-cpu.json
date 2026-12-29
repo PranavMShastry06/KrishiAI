@@ -1,0 +1,80 @@
+{
+  "punctures": {
+    "precision": 0.7346938775510204,
+    "recall": 0.9,
+    "f1-score": 0.8089887640449438,
+    "support": 40.0
+  },
+  "healthy": {
+    "precision": 1.0,
+    "recall": 0.8909090909090909,
+    "f1-score": 0.9423076923076923,
+    "support": 55.0
+  },
+  "non_insect": {
+    "precision": 0.9178082191780822,
+    "recall": 0.881578947368421,
+    "f1-score": 0.8993288590604027,
+    "support": 76.0
+  },
+  "accuracy": 0.8888888888888888,
+  "macro avg": {
+    "precision": 0.8841673655763675,
+    "recall": 0.8908293460925041,
+    "f1-score": 0.8835417718043462,
+    "support": 171.0
+  },
+  "weighted avg": {
+    "precision": 0.9014104079507314,
+    "recall": 0.8888888888888888,
+    "f1-score": 0.8920202744287218,
+    "support": 171.0
+  },
+  "matrix": [
+    [
+      36,
+      0,
+      4
+    ],
+    [
+      4,
+      49,
+      2
+    ],
+    [
+      9,
+      0,
+      67
+    ]
+  ],
+  "order": [
+    "punctures",
+    "healthy",
+    "non_insect"
+  ],
+  "accepted": 108,
+  "correct_accepted": 104,
+  "coverage": 0.6315789222717285,
+  "damage_only": 40,
+  "accepted_damage_correct": 24,
+  "false_alerts": 0,
+  "raw_false_alerts": 13,
+  "nll": 0.3621055483818054,
+  "passes": true,
+  "outside_backing": 5,
+  "checkpoint": "78212a6d98d65e8d827829b060478db28c406b03929e1374ecb16256dfe0f1aa",
+  "controls": {
+    "Helopeltis": 30,
+    "Healthy leaf": 47,
+    "Gray Blight": 9,
+    "Brown Blight": 15,
+    "Tea algal leaf spot": 16,
+    "Red spider": 11,
+    "Tea_Mosquito_Bug": 10,
+    "Healthy_leaves": 8,
+    "Blister_Blight": 8,
+    "Brown_Blight": 5,
+    "Leaf_Red_Rust": 6,
+    "Red_Spider_Mite": 6
+  }
+}
