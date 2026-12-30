@@ -1,0 +1,72 @@
+{
+  "Zea mays": [
+    0,
+    16,
+    6,
+    0,
+    10
+  ],
+  "Oryza sativa": [
+    0,
+    14,
+    0,
+    0,
+    4
+  ],
+  "Glycine max": [
+    0,
+    1,
+    7,
+    0,
+    6
+  ],
+  "Camellia sinensis": [
+    0,
+    2,
+    17,
+    0,
+    11
+  ],
+  "Triticum aestivum": [
+    0,
+    16,
+    5,
+    1,
+    10
+  ],
+  "Solanum tuberosum": [
+    0,
+    3,
+    22,
+    0,
+    7
+  ],
+  "Gossypium hirsutum": [
+    0,
+    0,
+    26,
+    0,
+    6
+  ],
+  "Helianthus annuus": [
+    0,
+    3,
+    23,
+    0,
+    6
+  ],
+  "Capsicum annuum": [
+    0,
+    2,
+    20,
+    0,
+    10
+  ],
+  "Columba livia": [
+    0,
+    0,
+    9,
+    1,
+    6
+  ]
+}

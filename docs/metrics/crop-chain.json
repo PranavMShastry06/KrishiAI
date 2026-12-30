@@ -1,0 +1,133 @@
+{
+  "maize": {
+    "labels": [
+      "chewing",
+      "healthy",
+      "non_insect"
+    ],
+    "matrix": [
+      [
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        13,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        8,
+        3
+      ]
+    ],
+    "routed": 40,
+    "correct": 35,
+    "completed": 35
+  },
+  "rice": {
+    "labels": [
+      "dead_heart",
+      "healthy",
+      "non_insect",
+      "white_head"
+    ],
+    "matrix": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        1
+      ]
+    ],
+    "routed": 34,
+    "correct": 31,
+    "completed": 31
+  },
+  "soybean": {
+    "labels": [
+      "chewing",
+      "healthy",
+      "non_insect"
+    ],
+    "matrix": [
+      [
+        13,
+        0,
+        0,
+        6
+      ],
+      [
+        0,
+        12,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        8,
+        4
+      ]
+    ],
+    "routed": 43,
+    "correct": 33,
+    "completed": 33
+  },
+  "tea": {
+    "labels": [
+      "punctures",
+      "healthy",
+      "non_insect"
+    ],
+    "matrix": [
+      [
+        13,
+        0,
+        0,
+        9
+      ],
+      [
+        0,
+        27,
+        1,
+        3
+      ],
+      [
+        0,
+        0,
+        22,
+        10
+      ]
+    ],
+    "routed": 85,
+    "correct": 62,
+    "completed": 63
+  }
+}

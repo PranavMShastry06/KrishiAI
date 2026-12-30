@@ -510,3 +510,6 @@ Flutter analysis and 26 tests passed. Field compiled with per-member folders. Pr
 
 ## Demo.9 | test(accounts): exercise session restoration, guest switching and localized scan scope
 All six localized phone layout tests passed at 360×740 with member-specific language and larger text. SQLite session restore, logout and guest switch passed with simulated secure storage and method channel.
+
+## Demo.9 | test(ml): measure cross-source routing failures and replay the five-model chain
+Collected 270 credited CC BY images with ml.crop_external. 21/94 correct species and 45/176 rejections. ml.crop_replay passed probability parity on 202 panel cases. The fifth graph remains quarantined.

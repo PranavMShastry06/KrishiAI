@@ -37,3 +37,37 @@ unrelated scenes and additional unsupported crops remain blockers.
 Do not tune on these challenges. Acquire site-separated captures with
 comparable backgrounds across species before another trial.
 [Confusion matrices and per-crop results](metrics/crop-trial.json).
+
+## Separate species challenge and laboratory chain
+
+Ran `.venv/bin/python -m ml.crop_external` with the frozen graph. The
+[iNaturalist observation API](https://api.inaturalist.org/v1/observations)
+provided 270 distinct CC BY images across ten research-grade taxon labels.
+One observation per observer per taxon. Each attribution, photo URL,
+source ID and digest stays with the private index under artifacts/final/external.
+The saved index fixes the sample locally. A fresh API query can change it.
+These community labels can include whole plants, fruit and other views.
+They are a stress test rather than expert-reviewed damage annotations.
+
+| Reference | Correct crop or rejection | Count |
+|---|---:|---:|
+| Maize | 0 | 32 |
+| Rice | 14 | 18 |
+| Soybean | 7 | 14 |
+| Tea | 0 | 30 |
+| Five other plant species | 39 | 160 |
+| Pigeons | 6 | 16 |
+
+21/94 supported cases routed correctly. 45/176 unsupported cases rejected.
+[Rows by taxon](metrics/crop-external.json) use columns maize, rice,
+soybean, tea and reject. These failures disqualify automatic use. Keep
+this set out of further tuning. More tuning on the existing backgrounds
+would not resolve missing independent evidence.
+
+Ran `.venv/bin/python -m ml.crop_replay`. On the original 202-image panel
+the calibrated PyTorch and ONNX probabilities agreed within absolute
+0.00002 and all crop decisions matched. Only the corresponding crop
+graph was evaluated for each accepted, correctly routed case.
+The laptop-only sequence completed 162 cases and got 161 correct.
+[Chain matrices](metrics/crop-chain.json) use the listed label order
+with an additional rejection column. No fifth graph is shipped.
