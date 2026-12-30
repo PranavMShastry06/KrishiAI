@@ -550,3 +550,11 @@ Gallery for all four crops, blank camera capture, PDF, GPS weather, nearby
 shops, Maps handoff and six localized screens with speech playback. The
 operator confirmed English history navigation. Passed the SHOTS test.
 Signed out and restored phone settings. No critical bug reproduced.
+
+## Demo.10 | Sealed private A55 submission
+The original candidate remains intact. Added the updated device report and
+six cropped captures to the private submission. Both APK checks, the bundled
+verify_mac.sh and shasum -a 256 -c SHA256SUMS.txt passed for 165 entries.
+Manifest SHA-256 3d85a94c720b72e5ecb056da1df0da5e170128acbf94006d56ea59f24777eaaf.
+The archive passed unzip -tq and sidecar verification.
+ZIP SHA-256 25f3bb749b2a2ce1fed71381b50a3cb1fc74b045a46296dcc9264ec86ec7d6c6.
