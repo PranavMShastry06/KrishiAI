@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'accounts.dart';
+
+/// Only these settings may leave the device, even during migration.
+Map<String, dynamic> profileFields(
+  SharedPreferences prefs,
+  Member m,
+  String lang,
+) {
+  T read<T>(String key, T fallback) =>
+      prefs.get('${m.id}.$key') as T? ?? fallback;
+  return {
+    'nickname': read('nickname', m.name),
+    'lang': read('lang', lang),
+    'dark': read('dark', false),
+    'large': read('large', false),
+    'km': read('km', 15),
+  };
+}
+
+class Cloud {
+  final FirebaseAuth auth;
+  Cloud(this.auth);
+  static Future<Cloud?> open() async {
+    try {
+      await Firebase.initializeApp();
+      return Cloud(FirebaseAuth.instance);
+    } on FirebaseException catch (e) {
+      if (e.code == 'not-initialized') return null;
+      rethrow;
+    }
+  }
+
+  DocumentReference<Map<String, dynamic>> get document => FirebaseFirestore
+      .instance
+      .collection('profiles')
+      .doc(auth.currentUser!.uid);
+
+  Future<void> save(SharedPreferences prefs, Member member, String lang) async {
+    await document
+        .set(profileFields(prefs, member, lang))
+        .timeout(const Duration(seconds: 12));
+  }
+
+  /// A restored Firebase identity can open its own device history offline.
+  Future<Member> enter(
+    Accounts accounts,
+    SharedPreferences prefs,
+    String lang, {
+    Member? copy,
+    bool create = false,
+    bool restore = false,
+  }) async {
+    final user = auth.currentUser!;
+    final member = await accounts.cloudMember(
+      auth.app.options.projectId,
+      user.uid,
+    );
+    final prefix = '${member.id}.';
+    if (restore && prefs.containsKey('${prefix}lang')) return member;
+    final fields = profileFields(prefs, copy ?? member, lang);
+    if (create) {
+      await document.set(fields).timeout(const Duration(seconds: 12));
+    } else {
+      final snapshot = await document
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 10));
+      if (snapshot.exists) {
+        for (final key in fields.keys) {
+          fields[key] = snapshot.get(key);
+        }
+      } else {
+        await document.set(fields).timeout(const Duration(seconds: 12));
+      }
+    }
+    for (final e in fields.entries) {
+      final key = '$prefix${e.key}';
+      switch (e.value) {
+        case String v:
+          await prefs.setString(key, v);
+        case bool v:
+          await prefs.setBool(key, v);
+        case int v:
+          await prefs.setInt(key, v);
+      }
+    }
+    return member;
+  }
+}

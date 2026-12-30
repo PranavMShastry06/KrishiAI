@@ -1,0 +1,47 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:krishi_ai/accounts.dart';
+import 'package:krishi_ai/cloud.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  test(
+    'Cloud identity is stable per project and isolated from local handles',
+    () async {
+      sqfliteFfiInit();
+      final a = await Accounts.open(databaseFactoryFfi, inMemoryDatabasePath);
+      addTearDown(a.db.close);
+      final m = await a.cloudMember('a', 'user');
+      expect(await a.cloudMember('a', 'user'), m);
+      expect(await a.cloudMember('a', 'User'), isNot(m));
+      expect(await a.cloudMember('b', 'user'), isNot(m));
+      final handle = (await a.db.query('members')).first['handle'] as String;
+      await expectLater(
+        a.authenticate(handle, randomToken(), false),
+        throwsFormatException,
+      );
+    },
+  );
+  test(
+    'Migration allowlist excludes scans, tokens, endpoints and other owners',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        '5.nickname': 'Farm',
+        '5.lang': 'hi',
+        '5.server': 'private',
+        '5.photo': 'private',
+        '5.session': 'private',
+        '6.dark': true,
+        'password': 'private',
+      });
+      final p = await SharedPreferences.getInstance();
+      expect(profileFields(p, (id: 5, name: 'Local'), 'en'), {
+        'nickname': 'Farm',
+        'lang': 'hi',
+        'large': false,
+        'dark': false,
+        'km': 15,
+      });
+    },
+  );
+}

@@ -561,3 +561,6 @@ ZIP SHA-256 25f3bb749b2a2ce1fed71381b50a3cb1fc74b045a46296dcc9264ec86ec7d6c6.
 
 ## CropSentry | build(firebase): wire optional Android configuration and private profile rules
 Installed FlutterFire dependencies and Firebase CLI 16.0.1 locally. flutter pub get and flutter analyze passed. Cloud service verification pending.
+
+## CropSentry | feat(auth): isolate Firebase identities and limit profile migration fields
+Ran flutter test including SQLite owner separation and the explicit five-field profile contract. All 37 standard tests passed. No scan payload is included.

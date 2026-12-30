@@ -97,6 +97,29 @@ class Accounts {
     return (id: row['id'] as int, name: row['name'] as String);
   }
 
+  /// Reserve a namespace longer than any legal local handle. Never merge by
+  /// email, nickname or matching numeric IDs from another installation.
+  Future<Member> cloudMember(String project, String uid) async {
+    final handle = 'firebase:${await digest(jsonEncode([project, uid]))}';
+    return db.transaction((tx) async {
+      final rows = await tx.query(
+        'members',
+        where: 'handle=?',
+        whereArgs: [handle],
+      );
+      if (rows.isNotEmpty) {
+        return (id: rows.single['id'] as int, name: 'Grower');
+      }
+      final id = await tx.insert('members', {
+        'handle': handle,
+        'name': 'Grower',
+        'salt': randomToken(),
+        'verifier': Uint8List(0),
+      });
+      return (id: id, name: 'Grower');
+    });
+  }
+
   Future<void> session(int id, String? token) async {
     await db.update(
       'members',
