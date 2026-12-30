@@ -413,3 +413,16 @@ rendered the independent tea and soybean results separately. Updated
 the report, rehearsal questions, installation cautions, model study and
 13-page slide deck. python -m ml.render_docs also rendered seven diagrams.
 The experimental soybean head stays outside both APKs and the release.
+
+## December 30 | Demo.7 private delivery
+From d453d17 ran python -m ml.package_demo, python delivery.py verify,
+bundled ./verify_mac.sh and shasum -a 256 -c SHA256SUMS.txt. Both v2
+signatures and all 136 entries passed. Exact file inventory checked.
+Manifest SHA-256 9fd13fbccc65b783207343723e58704997e38cb4cd4006de411bc6bec0247930.
+A temporary copy of packaged Python modules loaded all four trusted
+checkpoints from the checkout. One credited damage image per crop
+produced a completed result and a Grad-CAM file. No raw weights bundled.
+The final HTTP regression preserved 162 completions, 161 correct labels,
+162 decodable overlays, 53/69 damage hits and zero pest alerts on 133
+controls. Independent challenges are separate. Git fsck --full returned
+success with dangling objects left intact. No phone or emulator, ₹0 spent.

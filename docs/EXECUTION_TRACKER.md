@@ -93,3 +93,13 @@ head produced a false pest alert on both MH regression and independent
 data. Keep the signed-off original checkpoint. See soy-progress.md and
 metrics/soy-external. Do not tune on this challenge. Future work requires
 new labeled sites with same-site disease controls.
+
+## Demo.7 sealed | December 30, 2026
+
+Private release artifacts/release/KrishiAI-v0.1.4-demo.7 from d453d17.
+All 136 entries verified, both debug signatures checked. Use python
+delivery.py verify at repository root. Do not rerun assembly into this
+directory. Demo.2 through demo.6 remain intact. Four selectors are
+operational within demonstration scope. Independent field transfer failed
+for tea and soybean. Next seek site-separated controls and damage photos
+without tuning on the current challenges. Install only if requested later.
