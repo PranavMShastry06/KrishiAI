@@ -82,7 +82,7 @@ class MainActivity : FlutterActivity() {
                                 addCategory(Intent.CATEGORY_OPENABLE)
                                 type = if (pdf == null) "text/plain" else "application/pdf"
                                 val ext = if (pdf == null) "txt" else "pdf"
-                                putExtra(Intent.EXTRA_TITLE, "Krishi-${System.currentTimeMillis()}.$ext")
+                                putExtra(Intent.EXTRA_TITLE, "CropSentry-${System.currentTimeMillis()}.$ext")
                             }, saveReport)
                         } catch (e: Exception) {
                             pending = null

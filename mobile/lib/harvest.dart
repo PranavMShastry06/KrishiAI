@@ -155,7 +155,7 @@ class Brand extends StatelessWidget {
       SizedBox(width: 9),
       Flexible(
         child: Text(
-          'Krishi AI',
+          'CropSentry',
           style: TextStyle(
             fontSize: 21,
             fontWeight: FontWeight.w800,

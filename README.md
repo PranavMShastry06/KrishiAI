@@ -1,4 +1,4 @@
-# Krishi AI
+# CropSentry
 
 [CropSentry 0.3.0+9 · Firebase setup and verified account migration](docs/FIREBASE.md). Use Cloud for email login or This phone for existing local accounts. Scans stay on the device.
 

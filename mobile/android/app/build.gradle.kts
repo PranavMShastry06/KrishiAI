@@ -29,7 +29,7 @@ android {
     defaultConfig {
         applicationId = "in.krishi.krishi_ai"
         if (sibling) applicationIdSuffix = ".field"
-        manifestPlaceholders["launcherName"] = if (sibling) "Krishi AI Field" else "Krishi AI"
+        manifestPlaceholders["launcherName"] = "CropSentry"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

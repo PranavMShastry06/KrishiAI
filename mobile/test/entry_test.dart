@@ -26,6 +26,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
+      expect(find.text("CropSentry"), findsOneWidget);
       final secret = find.byType(TextField).last;
       expect(tester.widget<TextField>(secret).obscureText, isTrue);
       await tester.enterText(find.byType(TextField).first, 'QA');

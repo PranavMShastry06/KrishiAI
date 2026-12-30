@@ -275,7 +275,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           .replaceFirst(RegExp(r'/+$'), '');
   Future<dynamic> getJson(Uri uri) async {
     final r = await http
-        .get(uri, headers: {'User-Agent': 'KrishiAI/0.1 academic field demo'})
+        .get(
+          uri,
+          headers: {'User-Agent': 'CropSentry/0.3.1 academic field demo'},
+        )
         .timeout(const Duration(seconds: 30));
     if (r.statusCode != 200) throw Exception();
     return jsonDecode(utf8.decode(r.bodyBytes));
@@ -596,7 +599,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
-          fileNameOverrides: ['Krishi.pdf'],
+          fileNameOverrides: ['CropSentry.pdf'],
         ),
       );
     } else {
@@ -1194,7 +1197,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         ];
       case 'pdf':
         return [
-          heading('Krishi AI · PDF'),
+          heading('CropSentry · PDF'),
           for (final png in pdfPages)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -1251,7 +1254,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             t.save,
             () => run(() async {
               await const MethodChannel('krishi/reports')
-                  .invokeMethod<bool>('save', {'text': 'Krishi AI\n$summary'});
+                  .invokeMethod<bool>('save', {'text': 'CropSentry\n$summary'});
             }),
           ),
           row(
@@ -1259,7 +1262,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             t.share,
             () => run(() async {
               await SharePlus.instance.share(
-                ShareParams(text: 'Krishi AI\n$summary'),
+                ShareParams(text: 'CropSentry\n$summary'),
               );
             }, label: t.share),
           ),

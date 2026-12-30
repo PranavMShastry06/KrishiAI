@@ -73,7 +73,7 @@ object ReportPdf {
                     c.drawRect(0f,0f,595f,84f,title)
                     title.color = Color.WHITE
                     title.textSize = 26f
-                    c.drawText("Krishi AI",42f,53f,title)
+                    c.drawText("CropSentry",42f,53f,title)
                     title.textSize = 13f
                     c.drawText("# $number",510f,52f,title)
                     var top = 110
