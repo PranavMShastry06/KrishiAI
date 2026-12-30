@@ -1,4 +1,4 @@
-KRISHI AI   /   PRIVATE ANDROID DEMONSTRATION   /   0.2.0+7   /   DEMO.9
+KRISHI AI   /   PRIVATE ANDROID DEMONSTRATION   /   0.2.1+8   /   DEMO.10
 
 This package contains private models inside two debug APKs. Keep it local.
 Only one APK is needed. Neither has undergone physical acceptance.
@@ -21,7 +21,7 @@ Fresh phone or matching Mac signer
 Do not uninstall or clear an existing app on a signing conflict.
 Use one trusted USB device. No emulator is needed.
 
-Read docs/DEMO9.md for account privacy and screenshots. Automatic crop
+Start with docs/FINAL_ACCEPTANCE.md. Read docs/DEMO9.md for account privacy and screenshots. Automatic crop
 routing failed independent checks and is excluded. A fresh installation defaults to on-device CPU scans. Choose the language,
 choose guest or register, then choose a crop and select a sample from samples/images and review the preview.
 Check that the selected crop matches the photo. For tea, use one leaf on white paper.

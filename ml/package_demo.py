@@ -32,7 +32,7 @@ def validate_apk(apk, package):
                     "verify", "--verbose", apk], check=True)
     info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", apk],
                                    encoding="utf8",errors="replace")
-    for marker in (f"package: name='{package}'", "versionCode='7'", "versionName='0.2.0'",
+    for marker in (f"package: name='{package}'", "versionCode='8'", "versionName='0.2.1'",
                    "launchable-activity: name='in.krishi.krishi_ai.MainActivity'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
                    "android.permission.ACCESS_FINE_LOCATION"):
@@ -78,10 +78,10 @@ def assemble(folder):
     for name in ("presentation.html", "rehearsal.md", "diagrams.md", "submission.md",
                  "demo-samples.md", "verification.md"):
         require((folder / "docs" / name).is_file(), name)
-    pdf = OUT / "demo9-slides.pdf"
+    pdf = OUT / "demo10-slides.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Presentation PDF")
     put(pdf, "docs/presentation.pdf")
-    diagrams = OUT / "demo9-diagrams.html"
+    diagrams = OUT / "demo10-diagrams.html"
     content = diagrams.read_text(encoding="utf8")
     require(content.count("<svg") == 7 and "<script" not in content, "Diagram export")
     put(diagrams, "docs/diagrams.html")
