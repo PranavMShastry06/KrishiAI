@@ -519,3 +519,6 @@ Opt-in golden rendering passed at 412×915. Inspected menu scripts, credited ima
 
 ## Demo.9 | docs(demo): publish account diagrams, crop rejection evidence and laptop acceptance
 36 Python, 35 regular Flutter and 21 separately executed live cases passed. Static analysis clean. JVM checks matched 124 tensors and 202 decisions. Seven diagrams, ten species rows and 14 slide pages rendered. Physical acceptance remains deferred.
+
+## Demo.9 | build(release): seal private Demo.9 with attributed preview screens and verified APKs
+Ran ./build_mac.sh, .venv/bin/python -m ml.package_demo, .venv/bin/python delivery.py verify, bundled ./verify_mac.sh and shasum -a256 -c SHA256SUMS.txt. All 155 hashes passed. Both v2 signatures and all eight assets verified. Same signer as Demo.8. Manifest SHA-256 9343da68af1e5bc0738d17653de97ecfbba204d45c92a046199dc2d6d8e46869. Rechecked all 137 Demo.8 entries and git fsck --full. No extra expenditure.

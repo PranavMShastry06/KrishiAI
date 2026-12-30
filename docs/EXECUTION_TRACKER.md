@@ -147,3 +147,11 @@ The owner deferred phone tests. Next authorized hardware task is a
 non-destructive Field upgrade from Demo.8. Verify account isolation,
 secure session restart, repeated guest import, six-language speech,
 PDF, maps, TalkBack, true airplane mode and the native replay.
+
+### Sealed release
+
+artifacts/release/KrishiAI-v0.2.0-demo.9 contains 155 verified files plus
+the checksum manifest. Both APK signers match Demo.8. Do not overwrite.
+No phone access or deployment during Demo.9. Check docs/progress.md for
+the trusted manifest hash. Continue from the external routing failure and
+the pending device checklist above.
