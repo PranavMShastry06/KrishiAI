@@ -171,6 +171,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    nickname.dispose();
     host.dispose();
     town.dispose();
     if (listening) speech.cancel();
@@ -185,6 +186,9 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   final speech = SpeechToText();
   final audio = FlutterTts();
   final messenger = GlobalKey<ScaffoldMessengerState>();
+  late final nickname = TextEditingController(
+    text: widget.prefs.getString(pref('nickname')) ?? widget.member?.name ?? '',
+  );
   String crop = 'rice', back = 'home';
   bool busy = false;
   String? activity;
@@ -225,6 +229,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       ? labels[crops.indexOf(key)]
       : key;
   void go(String next) => setState(() {
+    if (!['preview', 'confirm'].contains(next)) pendingPhoto = null;
+    if (next != 'report') heard = '';
     if (next != 'pdf') {
       pdfBytes = null;
       pdfPages = [];
@@ -267,49 +273,52 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     return jsonDecode(utf8.decode(r.bodyBytes));
   }
 
-  Future<void> capture(ImageSource source) => run(() async {
-    final image = widget.pick != null
-        ? await widget.pick!(source)
-        : await ImagePicker().pickImage(
-            source: source,
-            maxWidth: 1600,
-            maxHeight: 1600,
-            imageQuality: 92,
+  Future<void> capture(ImageSource source, {bool photoFirst = false}) =>
+      run(() async {
+        final image = widget.pick != null
+            ? await widget.pick!(source)
+            : await ImagePicker().pickImage(
+                source: source,
+                maxWidth: 1600,
+                maxHeight: 1600,
+                imageQuality: 92,
+              );
+        if (image == null) return;
+        if (offline) {
+          pendingPhoto = image;
+          go(photoFirst ? 'confirm' : 'preview');
+          return;
+        }
+        final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
+        req.fields.addAll({
+          'crop': crop,
+          'language': languages[names.keys.toList().indexOf(code)],
+        });
+        req.files.add(await http.MultipartFile.fromPath('image', image.path));
+        req.followRedirects = false;
+        final response = await req.send().timeout(const Duration(seconds: 60));
+        if (response.statusCode != 200) {
+          await response.stream.drain<void>().timeout(
+            const Duration(seconds: 20),
           );
-    if (image == null) return;
-    if (offline) {
-      pendingPhoto = image;
-      go('preview');
-      return;
-    }
-    final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
-    req.fields.addAll({
-      'crop': crop,
-      'language': languages[names.keys.toList().indexOf(code)],
-    });
-    req.files.add(await http.MultipartFile.fromPath('image', image.path));
-    req.followRedirects = false;
-    final response = await req.send().timeout(const Duration(seconds: 60));
-    if (response.statusCode != 200) {
-      await response.stream.drain<void>().timeout(const Duration(seconds: 20));
-      if ([400, 413, 422].contains(response.statusCode)) {
-        messenger.currentState?.showSnackBar(
-          SnackBar(content: Text(t.invalidPhoto)),
+          if ([400, 413, 422].contains(response.statusCode)) {
+            messenger.currentState?.showSnackBar(
+              SnackBar(content: Text(t.invalidPhoto)),
+            );
+            return;
+          }
+          throw Exception();
+        }
+        report = jsonDecode(
+          await response.stream.bytesToString().timeout(
+            const Duration(seconds: 20),
+          ),
         );
-        return;
-      }
-      throw Exception();
-    }
-    report = jsonDecode(
-      await response.stream.bytesToString().timeout(
-        const Duration(seconds: 20),
-      ),
-    );
-    recentServerPhoto = image.path;
-    report['created_at'] ??= DateTime.now().toIso8601String();
-    back = 'home';
-    go('report');
-  });
+        recentServerPhoto = image.path;
+        report['created_at'] ??= DateTime.now().toIso8601String();
+        back = 'home';
+        go('report');
+      });
   Future<void> analyse() => run(() async {
     try {
       final raw = await field.invokeMethod<String>('scan', {
@@ -699,8 +708,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     for (final key in crops)
       local(key): () {
         crop = key;
-        go('capture');
+        go(page == 'confirm' && pendingPhoto != null ? 'preview' : 'capture');
       },
+    if (page == 'home' && offline)
+      t.gallery: () => capture(ImageSource.gallery, photoFirst: true),
     if (page == 'capture') t.gallery: () => capture(ImageSource.gallery),
     if (page == 'capture') t.camera: () => capture(ImageSource.camera),
   };
@@ -708,6 +719,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     if (page == 'capture') {
       capture(ImageSource.camera);
     } else {
+      if (offline && page == 'home') {
+        capture(ImageSource.camera, photoFirst: true);
+        return;
+      }
       go('crop');
       messenger.currentState?.showSnackBar(
         SnackBar(content: Text(t.cropFirst)),
@@ -994,8 +1009,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             go('home');
           }),
         ];
+      case 'confirm':
       case 'crop':
         return [
+          if (page == 'confirm') photograph(pendingPhoto!.path),
           heading(t.crop),
           for (final key in crops)
             Card(
@@ -1058,7 +1075,14 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         return [
           heading(t.preview),
           photograph(pendingPhoto!.path),
-          Text(local(crop)),
+          row(Icons.edit_outlined, local(crop), () => go('confirm')),
+          Text(
+            crop == 'tea'
+                ? t.teaPhoto
+                : crop == 'soybean'
+                ? t.soyWarning
+                : t.photoTip,
+          ),
           Text(t.offlineHint),
           const SizedBox(height: 16),
           primary(t.analysePhoto, analyse),
@@ -1263,7 +1287,17 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       case 'settings':
         return [
           if (widget.logout != null) ...[
-            heading(widget.member?.name ?? t.profile),
+            heading(t.profile),
+            if (owner > 0)
+              TextField(
+                controller: nickname,
+                maxLength: 40,
+                decoration: InputDecoration(
+                  labelText: t.userName,
+                  helperText: widget.member!.name,
+                  prefixIcon: const Icon(Icons.badge_outlined),
+                ),
+              ),
             Text(t.localOnly),
             row(
               Icons.logout,
@@ -1344,6 +1378,13 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             ),
           const SizedBox(height: 20),
           primary(t.save, () {
+            if (owner > 0) {
+              if (nickname.text.trim().length < 2) {
+                fail();
+                return;
+              }
+              widget.prefs.setString(pref('nickname'), nickname.text.trim());
+            }
             final address = host.text.trim().replaceFirst(RegExp(r'/+$'), '');
             final u = Uri.tryParse(address);
             if (u == null ||
@@ -1494,10 +1535,36 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               ),
             ],
           ),
-          if (widget.member != null)
-            heading('${t.welcome}, ${widget.member!.name}'),
+          if (widget.member != null) heading('${t.welcome}, ${nickname.text}'),
           const SizedBox(height: 14),
           HarvestBanner(t.scan, t.intro, t.crop, () => go('crop')),
+          if (offline) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () =>
+                        capture(ImageSource.camera, photoFirst: true),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(t.camera),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(48, 54),
+                    ),
+                    onPressed: () =>
+                        capture(ImageSource.gallery, photoFirst: true),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(t.gallery),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 12),
           Card(
             child: Column(
