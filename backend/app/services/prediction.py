@@ -45,4 +45,8 @@ def predict_image(image_path, crop):
     result.update(status="completed", damage_type=label, pest=meta["mapping"][label] or None,
                   message="Experimental symptom match. Other causes are possible.",
                   recommendation=advice.get(label, "Ask a crop expert to confirm the cause."))
+    if crop == "soybean":
+        result["recommendation"] += (
+            " Soybean scans can miss chewing damage. Inspect leaves even if the result says healthy."
+        )
     return result

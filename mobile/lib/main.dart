@@ -420,6 +420,7 @@ class _KrishiState extends State<Krishi> {
     if (report['status'] == 'unsupported') {
       return "${local(report['crop'])} · #${report['id'] ?? report['scan_id']}\n$result";
     }
+    final warning = report['crop'] == 'soybean' ? "\n${t.soyWarning}" : "";
     final inspection = switch (d) {
       'chewing' => t.checkLeaves,
       'punctures' => t.checkTea,
@@ -428,7 +429,7 @@ class _KrishiState extends State<Krishi> {
       'dead_heart' || 'white_head' => t.checkShoot,
       _ => '',
     };
-    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result\n\n${inspection.isEmpty ? '' : '$inspection\n'}${d == 'healthy' ? t.monitor : t.advice}";
+    return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result$warning\n\n${inspection.isEmpty ? '' : '$inspection\n'}${d == 'healthy' ? t.monitor : t.advice}";
   }
 
   /// Android renders localized text with system fonts and returns a real PDF.
@@ -698,7 +699,11 @@ class _KrishiState extends State<Krishi> {
           heading(local(crop)),
           Text(t.pilot),
           Text(t.intro),
-          Text(crop == 'tea' ? t.teaPhoto : t.photoTip),
+          Text(switch (crop) {
+            'tea' => t.teaPhoto,
+            'soybean' => t.soyWarning,
+            _ => t.photoTip,
+          }),
           const SizedBox(height: 28),
           primary(t.camera, () => capture(ImageSource.camera)),
           row(

@@ -19,8 +19,8 @@ void main() {
   for (final (locale, scenario) in [
     for (final loc in AppLocalizations.supportedLocales) (loc, 'maize'),
     for (final loc in AppLocalizations.supportedLocales) (loc, 'tea'),
-    for (final key in ['rice', 'soybean', 'blank', 'invalid'])
-      (const Locale('en'), key),
+    for (final loc in AppLocalizations.supportedLocales) (loc, 'soybean'),
+    for (final key in ['rice', 'blank', 'invalid']) (const Locale('en'), key),
   ]) {
     testWidgets('[$locale] Real $scenario upload through Flutter', (
       tester,
@@ -74,6 +74,9 @@ void main() {
         expect(find.textContaining(t.score), findsNothing);
         expect(find.text('Grad-CAM'), findsNothing);
         return;
+      }
+      if (scenario == 'soybean') {
+        expect(find.textContaining(t.soyWarning), findsOneWidget);
       }
       if (scenario == 'tea') {
         expect(find.textContaining(t.checkTea), findsOneWidget);

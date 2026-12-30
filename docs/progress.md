@@ -397,3 +397,12 @@ accepted 10 cases, only two correct. On picker JPEGs, desktop ONNX agreed
 with PyTorch on all 65, but only one of nine accepted labels was correct.
 HTTP had one of eight correct. Preserve the baseline and disclose missed
 injury in deployment guidance. No field-readiness claim.
+
+## December 30 | Preserve soybean and warn about misses
+Updated the existing capture and report text, PDF and speech output in
+all six locales, and completed API recommendations. Rebuilt both private
+APK variants with ./build_mac.sh. ./verify_mac.sh passed with 36 Python
+tests, dependency resolution, clean analysis and 25 Flutter tests.
+python -m ml.flutter_check passed 21 live cases with soybean, tea and
+maize uploads in all six locales plus rice and failure checks. No
+checkpoint or mobile graph was changed. Physical phone testing deferred.
