@@ -73,3 +73,59 @@ The laptop-only sequence completed 162 cases and got 161 correct.
 with an additional rejection column. No fifth graph is shipped.
 
 [Visualize external errors by species](routing.html). Regenerate with `.venv/bin/python -m ml.routing_chart`.
+
+## Demo.10 · Why the router stays disabled
+
+A diagnostic discarded all but the upper and lower two rows of each
+32 × 32 RGB thumbnail. An Extra Trees classifier using only mean colour
+and standard deviation achieved 77.8% balanced accuracy on the grouped
+validation split. Borders can contain plant material. The result supports
+a shortcut risk without proving the mechanism. Tea contributed 603 of
+859 training cases. Balanced sampling alone cannot create missing views.
+
+Using the original reviewed groups, seed 72, training-only flipped,
+colour-jittered centre crops, normalized frozen features, inverse-frequency
+sampling, cosine scheduling and validation early stopping, the new heads
+were compared on 253 validation images. Temperature scaling and a
+training-centroid similarity floor accompany the 0.90 probability gate.
+
+| Frozen trunk | Validation macro F1 | Coverage |
+|---|---:|---:|
+| MobileNetV3 Small | .943 | 94.1% |
+| EfficientNet-B0 | .972 | 91.3% |
+
+Only the validation winner was evaluated on the reserved panel. The
+[observation API](https://api.inaturalist.org/v1/observations) supplied 143
+new research-grade CC0 images with distinct observers. Earlier challenge
+observer IDs, observation IDs and hashes did not overlap. A difference
+hash screen filtered close images within this sample. The source platform
+was shared with the previous challenge. These are downloaded community
+observations with uneven support and no verified field-session metadata.
+
+| Reference | Maize | Rice | Soybean | Tea | Reject |
+|---|---:|---:|---:|---:|---:|
+| Maize | 0 | 8 | 0 | 0 | 12 |
+| Rice | 0 | 1 | 0 | 0 | 2 |
+| Soybean | 0 | 0 | 4 | 0 | 4 |
+| Tea | 0 | 0 | 2 | 0 | 4 |
+| Unsupported | 0 | 4 | 21 | 0 | 81 |
+
+The winner recognized 5/37 supported observations, rejected 81/106
+unsupported ones and accepted 40/143 overall. Only 5/40 accepted labels
+were right. Counting correct rejections gives 86/143 correct outcomes.
+Mean decode and feature time was 10.13 ms per image in batches on MPS.
+The trunk and head total 4,012,672 parameters. No Android speed is inferred.
+The extra rejection gate cannot restore missing maize or tea recall.
+The observed panel is now regression data only. No assisted suggestions,
+ONNX deployment or automatic routing were authorized by these results.
+
+Commands on the prepared checkout were:
+```bash
+.venv/bin/python -m ml.final_panel
+.venv/bin/python -m ml.router_compare
+.venv/bin/python -c 'from ml.router_compare import evaluate_reserved; evaluate_reserved()'
+```
+
+See [validation metrics](metrics/router-comparison.json) and
+[reserved metrics](metrics/router-reserved.json). Backbones are keyed
+by donor checkpoint, rice for MobileNet and maize for EfficientNet.

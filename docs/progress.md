@@ -528,3 +528,6 @@ Passed 21 live tests after introducing explicit Grad-CAM expansion. Added suppli
 
 ## Demo.9 | feat(data): reserve licensed observer-disjoint species controls
 Collected 143 distinct CC0 iNaturalist cases after screening. No shared observation, observer or SHA-256 with 270 earlier cases. Kept attribution, images and IDs private.
+
+## Demo.9 | test(ml): compare calibrated crop heads and quantify border shortcuts
+Ran ml.router_compare and evaluate_reserved on the M5. EfficientNet-B0 validation macro F1 .972, but 5/37 correct supported and 81/106 correct rejections on the reserved panel. No router deployment.
