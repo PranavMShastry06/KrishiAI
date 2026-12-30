@@ -11,6 +11,8 @@
 
 **Tea is a plain-paper pilot.** It abstained on all 81 independent natural-background cases. Green mirid damage can trigger the same suggestion. Wheat remains unsupported.
 
+**Soybean missed all 22 independent caterpillar cases** after rejection. Inspect leaves manually even after a healthy result. The [independent comparison](docs/soy-progress.md) explains why the 68.4% pilot result does not generalize.
+
 These are offline results on screened panels. Index groups cannot guarantee independent farms. Soybean calibration was evaluated on a previously examined test panel. A symptom match suggests a possible pest and cannot confirm a species or justify treatment.
 
 ## Demo.7 on macOS

@@ -111,3 +111,10 @@ Before advising anyone, compare field symptoms with [FAO maize scouting guidance
 and [University of Minnesota soybean injury examples](https://extension.umn.edu/agriculture/crop-production/soybean/bean-leaf-beetles).
 Multiple feeders can damage soybean leaves. Use local expert advice for
 regional interpretation. No product, dose or spray decision follows from a scan.
+
+## Soybean caution
+
+The independent check missed all 22 caterpillar cases after rejection.
+Even a healthy label may be wrong. Inspect leaves and ask a crop expert
+before acting. See [soybean evidence](soy-progress.md). The APK retains
+the prior model because the candidate raised false pest alerts.

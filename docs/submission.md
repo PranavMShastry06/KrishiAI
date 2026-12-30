@@ -43,6 +43,15 @@ Raw results use the classifier before rejection. [HTTP replay](metrics/http.json
 
 The [tea study](TEA.md) uses a screened paper protocol. Training on teaLeafBD alone produced two false pest alerts on an Assam panel. After adding separate Assam families including blister blight, validation favored MobileNetV3 Small. The new grouped test had one accepted healthy leaf mislabeled as non-insect damage. The independent field test failed with zero coverage on 81 cases. A green mirid challenge confirmed that the symptom cannot identify a species.
 
+### Independent soybean comparison
+
+On an additional [65-image challenge](soy-progress.md) from Brazil and India,
+the deployed checkpoint produced no correct accepted alert on 22 caterpillar
+images. Eight of ten accepted labels were wrong. A trial trained with more
+views improved the familiar 13/19 to 16/19, but its control errors disqualified
+it. Both failed independent testing. Soybean remains a classroom demonstration.
+Inspect plants directly even when a scan appears healthy.
+
 ## Architecture comparison and rejection
 
 On the same maize validation set MobileNetV3 Small matched 28/30 and
@@ -77,11 +86,11 @@ See [the verification log](progress.md) for tested paths and unresolved hardware
 
 | Check | Result |
 |---|---|
-| Backend | 33 Python tests passed including deployment simulations. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
+| Backend | 36 Python tests passed including deployment simulations. Coverage includes malformed or oversized input, unsupported crop, failure cleanup, SQLite reopen, registry isolation and calibration logic. |
 | Flutter navigation | Six language flows passed. |
 | Failure paths | Five tests passed. Compact screens with denied location or voice permission, stalled HTTP and HTTP 503. |
 | Platform integration | Three simulated tests passed for voice command routing, supplier directions and map search during an outage. |
-| Live Flutter and FastAPI | Sixteen tests passed. Maize and tea in six languages, rice, soybean, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
+| Live Flutter and FastAPI | Twenty-one tests passed. Maize, tea and soybean in six languages, rice, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
 | Providers | Open-Meteo returned seven days for the sample coordinate. Overpass returned eight entries. No real shop or licence was verified. |
 | Hardware | Demo.7 testing is laptop-only. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
 

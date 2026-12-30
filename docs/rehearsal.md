@@ -114,7 +114,7 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 23. **How are poor photographs handled?** With an installed model, a side shorter than 64 pixels or grayscale standard deviation below 4 causes early abstention. Those heuristics cannot detect every unusable photograph.
 24. **Why calibrate soybean?** The original EfficientNet scores accepted only one of 19 damage examples. Validation selected a temperature of 0.5, after which 13 of those 19 passed correctly.
 25. **What changes under temperature scaling?** Dividing all logits by a positive temperature preserves their order. A temperature below one sharpens softmax probabilities. The saved head incorporates this scaling.
-26. **Is the soybean gain independently verified?** No. Temperature selection used validation examples, but the evaluation reused the panel that exposed low coverage. The finding needs a fresh test.
+26. **Is the soybean gain independently verified?** No. The original 13/19 result used a previously examined panel. None of 22 independent Brazilian chewing examples produced a correct accepted alert.
 27. **How does Grad-CAM work here?** The gradient of the selected logit with respect to final feature maps gives channel weights after spatial averaging. The weighted maps are summed, rectified, normalized and blended onto the photo.
 28. **What can Grad-CAM establish?** It helps a reviewer inspect regions influencing the decision. It cannot localize an absent insect, measure the affected area or establish causation.
 
@@ -160,7 +160,7 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 60. **Why group images before augmentation?** An original and its transformations share scene details. Putting relatives into evaluation can reward memorisation.
 61. **Can a hash establish field independence?** No. A file hash detects identical bytes and a perceptual hash suggests visual similarity. Neither names the field or plant.
 62. **What is the difference between validation and test data?** Validation guides choices such as temperature. A final test should remain untouched until those choices are frozen.
-63. **What is the weakness of the soybean test?** It was examined before calibration was revisited and uses the same source. A new site-separated test is needed.
+63. **Why reject the soybean candidate?** It reached 16/19 correct damage alerts on the earlier panel and 2/22 externally. Each panel also showed one false alert on a control. Both models failed external transfer.
 64. **How does temperature scaling preserve the top class?** Dividing every logit by the same positive number preserves ordering while changing the softmax spread.
 65. **Why retain the similarity gate?** A classifier can give an unfamiliar input a large score. The embedding comparison offers another reason to decline it.
 66. **How is an image converted to a tensor?** Resize RGB to 224 by 224, scale each channel by 255, subtract its training mean and divide by the channel standard deviation.

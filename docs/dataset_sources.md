@@ -37,3 +37,10 @@ See the [tea study](TEA.md) for the three CC BY 4.0 records, mirror
 revisions, papers, audit, class counts and exclusion policy. The gallery
 contains credited JPEG derivatives from CS-D Assam. Keep the index with
 the files. Wheat remains an unsupported research candidate.
+
+## Independent soybean challenge
+
+See [soybean evaluation](soy-progress.md) for attribution to Mignoni
+(Brazil, 2021) and Kotwal and Kashyap (India, 2023), both CC BY 4.0,
+mirror revisions, rotation checks and the failed external comparison.
+No external pictures entered soybean training or the release gallery.

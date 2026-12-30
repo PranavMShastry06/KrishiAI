@@ -22,3 +22,8 @@ experimental on a single leaf on white paper. Do not claim field or
 species precision. Keep mirid and blister warnings. Require a fresh
 independent panel before changing rejection. Never split a CS-D family
 across partitions. Keep the tea manifests and all source bytes private.
+
+Keep soybean eb38ffc51483-temperature-v1 and its caution. See
+docs/soy-progress.md. The eight-view trial failed control gates.
+The 65 external cases are now regression data. Require fresh site groups
+for further improvement claims. Preserve demo.7 and both debug variants.

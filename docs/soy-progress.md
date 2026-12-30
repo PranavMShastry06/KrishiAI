@@ -41,3 +41,93 @@ and better accepted damage recall than baseline externally, with both
 panels passing the existing F1, accepted accuracy, coverage and zero
 control alert gates. No reduction in correct accepted controls. Do not
 replace a working checkpoint based only on the familiar panel.
+
+## December 30 | Decision after the independent comparison
+
+**Keep eb38ffc51483-temperature-v1 for demonstration only.** A healthy
+prediction can miss feeding injury. Inspect leaves directly. The new
+warning appears in all six languages in capture and report text, including
+speech and PDF output, and in completed API recommendations.
+
+### Independent sources and preparation
+
+- Maria Eloisa Mignoni, [Images of Soybean Leaves v1](https://data.mendeley.com/datasets/bycbh73438/1),
+  CC BY 4.0, [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC8741414/),
+  [AgML mirror](https://huggingface.co/datasets/Project-AgML/soybean_insect_classification).
+  All 6,410 files matched the cached publisher hash for their class. The
+  other Brazilian AgML mirror cites the same work and was excluded.
+  Labels describe 3,309 caterpillar, 2,205 beetle and 896 healthy images,
+  including rotations. Healthy means neither named pest's damage was
+  labeled. Other conditions remain possible.
+- Jameer Kotwal and Ramgopal Kashyap, [India soyabean leaf v1](https://data.mendeley.com/datasets/bshkvgbzpt/1),
+  CC BY 4.0, [AgML mirror](https://huggingface.co/datasets/Project-AgML/soybean_leaf_disease_classification).
+  One pinned Parquet shard supplied 40 bacterial blight and 156 Septoria
+  labels. We used its disease folders only as competing controls. We did
+  not download the entire Indian study.
+
+All three objects passed mirror SHA-256. [Audit](metrics/soy-external/audit.json)
+found 70 repeated files across 6,606 decoded images. Connected components
+merge dHash matches within four bits, pHash within five, or central crops
+within eight pHash bits after 45-degree rotation steps. Exclude mixed-label
+components and links to either MH panel. Select one lowest-hash view per
+remaining group, then shuffle with seed 20261230. The resulting 3,273
+candidate groups may still contain related photographs. Neither rotation
+invariance nor plant separation is guaranteed. Review 200 thumbnails, then
+retain visibly damaged leaves without an obvious insect subject, healthy
+foliage and disease controls without obvious mixed injury. Camera markings,
+canopy scale, repeated views, regional conditions and the plain backgrounds
+of disease controls are potential shortcuts. This is a challenge using
+published data, without site-matched disease controls or a field survey.
+
+### Locked head comparison
+
+Frozen ImageNet EfficientNet-B0 features used MPS for the training views,
+then CPU AdamW with class weighting, cosine scheduling and patience six.
+There were seven extra training views per image with flips and resized
+crops. Best validation loss at epoch 13 of 19. All 14 raw validation
+labels matched and 13 were accepted correctly. The low validation loss
+can reflect source or framing similarities.
+
+| Panel and head | Raw correct | Raw macro F1 | Correct / accepted | Damage hits | False alerts |
+|---|---:|---:|---:|---:|---:|
+| MH baseline | 41/43 | 0.956 | 33/33 | 13/19 | 0/24 |
+| MH trial | 42/43 | 0.977 | 37/38 | 16/19 | 1/24 |
+| Independent baseline | 37/65 | 0.574 | 2/10 | 0/22 | 0/43 |
+| Independent trial | 36/65 | 0.567 | 4/14 | 2/22 | 1/43 |
+
+[Regression matrices](metrics/soy-external/regression.json) and
+[external matrices](metrics/soy-external/external.json) use chewing,
+healthy and non-insect order. Both heads rejected 51/65 by similarity.
+The original raw classifier called 17/22 Brazilian caterpillar examples
+healthy. Both heads failed external requirements. The trial also failed
+the MH zero-alert requirement despite higher apparent recall. Four
+separate beetle images triggered zero target suggestions for either
+head. That small sample cannot verify specificity.
+
+[Picker replay](metrics/soy-external/transport.json) on the deployed model
+used quality-92 JPEG images capped at 1,600 pixels. PyTorch and desktop
+ONNX matched all 65 predictions and rejection gates. Only one of nine
+accepted labels matched the source. HTTP after server re-encoding had
+one correct among eight accepted. Both missed all 22 target cases. This
+demonstrates a transfer problem despite implementation parity. Avoid
+tuning on these exposed cases. Next acquire garden or farm identifiers,
+additional close-range damage and healthy and disease controls from the
+same sites and reserve new external farms for an untouched comparison.
+
+### Reproduce from the prepared private checkout
+
+Use the project .venv and pyarrow 27.0.0. Keep the cached publisher
+file inventory in datasets/soy-review. The review sheets use the shared
+artifacts/tea directory. All other trial outputs stay in artifacts/soy-brazil.
+For a fresh study, run the fit command only once. It refuses to overwrite
+the retained candidate. A different run requires separate review.
+
+```sh
+python -m ml.soy_external
+python -c 'from ml.soy_external import INDIA, fetch; list(fetch(INDIA))'
+python -m ml.soy_groups
+python -m ml.soy_challenge
+python -m ml.soy_candidate
+python -c 'from ml.soy_candidate import regression; regression()'
+python -c 'from ml.soy_challenge import challenge, transport; challenge(); transport()'
+```

@@ -10,15 +10,15 @@ The separate Field app accommodates signing conflicts.
 
 | APK | Bytes | SHA-256 |
 |---|---:|---|
-| Primary | 183924763 | 978dbfd0617aa3c74fa15fa7020e8ded6ee1ed08f3f2ac987f542a1b56fc30c6 |
-| Field | 183924775 | d93d4a08855fe819e11123f3741608b85e38d30a0daa357f6439013936019a9e |
+| Primary | 183926367 | 65f6baeda36631805c5518f345f6246e1e2fb3419cc3c6e4d269b1e7147ab5d1 |
+| Field | 183926379 | 955d35992d84f93a4a42edf552dbb4a79a102cffa303e3773913b04b1fecd364 |
 
 | Executed | Outcome |
 |---|---|
-| ./verify_mac.sh | pip check clean. MPS available. Earlier bundles verified. 33 Python tests, clean Flutter analysis, 25 tests. 16 live tests run separately |
+| ./verify_mac.sh | pip check clean. MPS available. Earlier bundles verified. 36 Python tests, clean Flutter analysis, 25 tests. 21 live tests run separately |
 | python -m ml.check_launcher | Startup, four models, conflict handling and stop passed on Mac |
 | python -m ml.verify_api | 202 real panel requests, 162 completed, 161 correct, 162 Grad-CAM images decoded, 40 uncertain. All original three aggregate outcomes retained |
-| python -m ml.flutter_check | 16 passed, including maize and tea in six locales. Picker, voice and PDF delivery use mocks |
+| python -m ml.flutter_check | 21 passed, including maize, tea and soybean in six locales. Picker, voice and PDF delivery use mocks |
 | python -m ml.verify_pixels | 124 exact host Java tensor and backing decisions, same decoded pixels |
 | python -m ml.verify_decisions | 202 ORT decisions matched Java, 12 similarity and 28 score rejections |
 | python -m ml.evidence | Four CPU panels matched stored decisions, maximum tea absolute error below 0.000005 |

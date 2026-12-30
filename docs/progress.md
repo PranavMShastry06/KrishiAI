@@ -406,3 +406,10 @@ tests, dependency resolution, clean analysis and 25 Flutter tests.
 python -m ml.flutter_check passed 21 live cases with soybean, tea and
 maize uploads in all six locales plus rice and failure checks. No
 checkpoint or mobile graph was changed. Physical phone testing deferred.
+
+## December 30 | Final evidence refresh
+python -m ml.evidence compared the original 202 panel decisions and
+rendered the independent tea and soybean results separately. Updated
+the report, rehearsal questions, installation cautions, model study and
+13-page slide deck. python -m ml.render_docs also rendered seven diagrams.
+The experimental soybean head stays outside both APKs and the release.

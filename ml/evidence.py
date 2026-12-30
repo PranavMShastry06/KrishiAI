@@ -48,6 +48,27 @@ def sheet(crop, data):
     return body + "</table></div></section>"
 
 
+def external():
+    """Keep independent, original-pixel transfers distinct from gallery replays."""
+    root = Path("docs/metrics")
+    field = json.loads((root/"tea/mixed/field.json").read_text())
+    soy = json.loads((root/"soy-external/external.json").read_text())
+    body = ("<section><h2>Independent source checks</h2>"
+            "<p>Both crops failed on new backgrounds. These are original-pixel tests. "
+            "Do not combine them with the screened gallery panels above.</p>"
+            "<div><table><tr><th>Panel</th><th>Raw F1</th><th>Correct / accepted</th>"
+            "<th>Damage hits</th><th>False alerts</th></tr>")
+    for name,r in [("Tea · field",field),("Soybean · deployed",soy["baseline"]),
+                   ("Soybean · rejected trial",soy["candidate"])]:
+        accepted = f"{r['correct_accepted']}/{r['accepted']}" if r["accepted"] else "None accepted"
+        body += (f"<tr><th>{name}</th><td>{r['macro avg']['f1-score']:.3f}</td>"
+                 f"<td>{accepted}</td><td>{r['accepted_damage_correct']}/{r['damage_only']}</td>"
+                 f"<td>{r['false_alerts']}</td></tr>")
+    return (body + "</table></div><p>Tea requires a light paper backing. Soybean can "
+            "miss injury even on a healthy-looking result. Inspect the plant directly. "
+            "See TEA.md and soy-progress.md for the review protocols.</p></section>")
+
+
 if __name__ == "__main__":
     html = HEADER
     for crop, pinned in json.loads(Path("docs/metrics/offline-panel.json").read_text()).items():
@@ -56,4 +77,4 @@ if __name__ == "__main__":
             if replay[key] != pinned[key]:
                 raise ValueError(f"Review changed {crop} {key} before publishing")
         html += sheet(crop, replay)
-    Path("docs/evaluation.html").write_text(html + "</body></html>\n", encoding="utf8")
+    Path("docs/evaluation.html").write_text(html + external() + "</body></html>\n", encoding="utf8")
