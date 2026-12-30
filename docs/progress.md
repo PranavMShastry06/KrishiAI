@@ -489,3 +489,6 @@ Ran .venv/bin/python -m ml.crop_trial on MPS. 202/202 familiar, 49/150 external,
 
 ## Demo.9 | feat(accounts): persist salted local verifiers and revocable sessions in SQLite
 Resolved Flutter dependencies. flutter test test/accounts_test.dart passed with a real SQLite engine, wrong password rejection, schema upgrade and revocation.
+
+## Demo.9 | feat(design): add Harvest themes, six-language labels and credited local photos
+Verified four gallery hashes and CC BY credits. flutter gen-l10n and flutter analyze passed. Private photo copies remain ignored.

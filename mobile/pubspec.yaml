@@ -1,7 +1,7 @@
 name: krishi_ai
 description: "Private crop damage screening with on-device CPU inference."
 publish_to: 'none'
-version: 0.1.5+6
+version: 0.2.0+7
 
 environment:
   sdk: ^3.14.3
@@ -33,3 +33,5 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - assets/field/

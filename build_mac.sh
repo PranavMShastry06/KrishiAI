@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source ./mac_env.sh
+.venv/bin/python -m ml.brand_photos
 .venv/bin/python -m ml.verify_migration --assets
 apk=mobile/build/app/outputs/flutter-apk/app-debug.apk
 bt="$ANDROID_HOME/build-tools/36.0.0"

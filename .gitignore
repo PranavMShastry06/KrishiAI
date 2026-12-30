@@ -32,3 +32,4 @@ artifacts/
 local.properties
 key.properties
 mobile/android/.kotlin/
+/mobile/assets/field/
