@@ -1,5 +1,6 @@
 /// A single location stays in memory. Never reuse a different farm's weather.
 class ForecastCache {
+  DateTime? get timestamp => _last?.at;
   ({String key, DateTime at, Map data})? _last;
 
   Future<({Map data, bool stale})> read(

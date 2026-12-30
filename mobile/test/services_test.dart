@@ -149,7 +149,7 @@ void main() {
             jsonEncode({
               'elements': [
                 {
-                  'tags': {'name': 'Test fixture'},
+                  'tags': {'name': 'Test fixture', 'shop': 'seeds'},
                   'center': {'lat': 12.98, 'lon': 77.58},
                 },
               ],

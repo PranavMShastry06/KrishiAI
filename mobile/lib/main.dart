@@ -1,3 +1,4 @@
+import 'supplier.dart';
 import 'forecast.dart';
 import 'accounts.dart';
 import 'harvest.dart';
@@ -121,15 +122,17 @@ class _KrishiState extends State<Krishi> {
   late bool dark = widget.prefs.getBool(pref('dark')) ?? false;
   late bool large = widget.prefs.getBool(pref('large')) ?? false;
   bool stale = false;
-  final latitude = TextEditingController(), longitude = TextEditingController();
-  int radius = 15;
+  final town = TextEditingController();
+  String locality = 'GPS', weatherPlace = 'GPS';
+  String weatherTime = '';
+  late int radius = widget.prefs.getInt(pref('km')) ?? 15;
+
   ({String key, DateTime time, List rows})? supplierCache;
 
   @override
   void dispose() {
     host.dispose();
-    latitude.dispose();
-    longitude.dispose();
+    town.dispose();
     if (listening) speech.cancel();
     super.dispose();
   }
@@ -307,8 +310,23 @@ class _KrishiState extends State<Krishi> {
   Future<void> nearby(bool weather) => run(() async {
     double north, east;
     if (manual) {
-      north = double.parse(latitude.text);
-      east = double.parse(longitude.text);
+      final name = town.text.trim();
+      if (name.length < 2) throw const FormatException();
+      final reply = await getJson(
+        Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+          'name': name,
+          'count': '1',
+          'language': code,
+        }),
+      );
+      final point = reply['results'][0];
+      north = (point['latitude'] as num).toDouble();
+      east = (point['longitude'] as num).toDouble();
+      locality = [
+        point['name'],
+        point['admin1'],
+        point['country'],
+      ].whereType<String>().join(', ');
       if (!north.isFinite ||
           !east.isFinite ||
           north.abs() > 90 ||
@@ -316,6 +334,7 @@ class _KrishiState extends State<Krishi> {
         throw const FormatException();
       }
     } else {
+      locality = "GPS";
       var perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied) {
         perm = await Geolocator.requestPermission();
@@ -348,6 +367,9 @@ class _KrishiState extends State<Krishi> {
         ),
       );
       stale = reading.stale;
+      weatherPlace = locality;
+      weatherTime =
+          weatherCache.timestamp?.toLocal().toString().split('.').first ?? '';
       final data = reading.data;
       final c = data['current'];
       forecast =
@@ -360,8 +382,7 @@ class _KrishiState extends State<Krishi> {
       }
       go('weather');
     } else {
-      final query =
-          '[out:json][timeout:8];(nwr["shop"~"^(agrarian|agricultural_supplies|pesticide)\$"](around:${radius * 1000},$lat,$lon);nwr["office"="government"]["name"~"agriculture|krishi vigyan",i](around:${radius * 1000},$lat,$lon););out center 40;';
+      final query = supplierQuery(radius, lat, lon);
       shopSearch = Uri.https('www.google.com', '/maps/search/', {
         'api': '1',
         'query': 'agricultural pesticide shops near $lat,$lon',
@@ -391,6 +412,7 @@ class _KrishiState extends State<Krishi> {
                 point['lat'].abs() > 90 ||
                 point['lon'].abs() > 180 ||
                 item['tags'] is! Map ||
+                !isSupplier(item['tags']) ||
                 (item['tags']['name'] != null &&
                     item['tags']['name'] is! String)) {
               continue;
@@ -1212,22 +1234,11 @@ class _KrishiState extends State<Krishi> {
             value: !manual,
             onChanged: (value) => setState(() => manual = !value),
           ),
-          if (manual) ...[
+          if (manual)
             TextField(
-              controller: latitude,
-              decoration: InputDecoration(
-                labelText: t.latitudeLabel,
-                hintText: '−90° … +90°',
-              ),
+              controller: town,
+              decoration: InputDecoration(labelText: t.place),
             ),
-            TextField(
-              controller: longitude,
-              decoration: InputDecoration(
-                labelText: t.longitudeLabel,
-                hintText: '−180° … +180°',
-              ),
-            ),
-          ],
           Text(t.shops),
           Wrap(
             spacing: 8,
@@ -1236,7 +1247,10 @@ class _KrishiState extends State<Krishi> {
                 ChoiceChip(
                   label: Text('$km km'),
                   selected: radius == km,
-                  onSelected: (_) => setState(() => radius = km),
+                  onSelected: (_) => setState(() {
+                    radius = km;
+                    widget.prefs.setInt(pref("km"), km);
+                  }),
                 ),
             ],
           ),
@@ -1331,7 +1345,17 @@ class _KrishiState extends State<Krishi> {
                 title: Text(t.stale),
               ),
             ),
-          Text(forecast, style: const TextStyle(fontSize: 22, height: 1.8)),
+          Text('$weatherPlace · $weatherTime'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Text(
+                forecast,
+                style: const TextStyle(fontSize: 20, height: 1.6),
+              ),
+            ),
+          ),
+          row(Icons.refresh, t.retry, () => nearby(true)),
           row(
             Icons.open_in_new,
             'Open-Meteo · CC BY 4.0',
@@ -1354,10 +1378,30 @@ class _KrishiState extends State<Krishi> {
         return [
           heading(t.shops),
           Text(t.unverified),
+          Text(locality),
           Text('$radius km · © OpenStreetMap contributors · Overpass'),
           if (shops.isNotEmpty)
             row(Icons.explore_outlined, t.areaMap, () => go('map')),
           if (shops.isEmpty) Text(shopLookupFailed ? t.failed : t.empty),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final km in [5, 15, 30])
+                ActionChip(
+                  label: Text('$km km'),
+                  onPressed: () {
+                    radius = km;
+                    widget.prefs.setInt(pref('km'), km);
+                    nearby(false);
+                  },
+                ),
+            ],
+          ),
+          if (shops.isEmpty)
+            row(Icons.refresh, t.retry, () {
+              supplierCache = null;
+              nearby(false);
+            }),
           row(Icons.map_outlined, 'Google Maps', () => openMap(shopSearch)),
           for (final item in shops)
             row(

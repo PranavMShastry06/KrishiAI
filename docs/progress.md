@@ -498,3 +498,6 @@ Flutter analysis and 26 tests passed. Field compiled with per-member folders. Pr
 
 ## Demo.9 | feat(farm): add dashboard, crop cards, scan navigation and accessible decision cards
 26 regular Flutter tests and 21 live Flutter cases passed. Rendered home, crop, camera and profile widget screenshots. Confidence is in details, not a severity bar.
+
+## Demo.9 | feat(services): restrict input retailers and replace coordinate entry with place search
+10 service, failure and category tests passed. Added GPS fallback via Open-Meteo town search, visible locality and cache time, radius controls and supplier retries. No live handset test.
