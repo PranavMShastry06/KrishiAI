@@ -1,6 +1,6 @@
 # Krishi AI
 
-[Demo.10 submission guide and current verification limits](docs/FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+[Demo.10 submission guide and current verification limits](docs/FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](docs/A55_DEMO10.md) for the tested Field build.
 
 [Demo.9 installation and demonstration](docs/DEMO9.md) · [Crop routing results](docs/CROP_ROUTING.md). Capture first, then confirm the crop. Registered accounts are local. Guest mode retains the optional private server.
 

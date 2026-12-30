@@ -1,6 +1,6 @@
 # Krishi AI Field on a Galaxy A55
 
-[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](A55_DEMO10.md) for the tested Field build.
 
 December 30, 2026 · Private Demo.8 · Android 17 (API 37) · SM-A556E ·
 1080 × 2340 · 11,708,060 KiB reported RAM · en-IN · authorized USB.

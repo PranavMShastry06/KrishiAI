@@ -1,6 +1,7 @@
-# Submission candidate · Demo.10 · Android 0.2.1+8
+# Private submission · Demo.10 · Android 0.2.1+8
 
-Use the private folder artifacts/release/KrishiAI-v0.2.1-demo.10.
+Use artifacts/release/KrishiAI-v0.2.1-demo.10-submission for the final
+report and screenshots. The original candidate below contains the same APK.
 Preserve Demo.8 and Demo.9. This revision retains the [Demo.9 account
 and scan workflow](DEMO9.md). Use the installation command below for the
 new version. No fifth graph is present.
@@ -46,15 +47,12 @@ action also works on populated results. Public endpoint probes returned
 one town match, seven forecast days and three raw shop candidates.
 No business licence or stock was checked.
 
-The previous physical evidence applies to Demo.8. Pending checks on this
-candidate include a safe upgrade, local registration, login, logout,
-guest import, user isolation across restart, four real offline scans in
-airplane mode, camera and picker, colour states, GPS, supplier relevance,
-Maps, weather, six languages, microphone, narration, exports and sharing,
-dark mode, larger text, accessibility, memory and latency. No new field
-validation for soybean or tea. Soybean missed 22/22 external caterpillar
-cases and tea deferred 81/81 natural-background cases. Keep the warnings.
+The [A55 report](A55_DEMO10.md) covers the signed Field update, account
+checks, offline panel and interactive workflow. The companion APK has
+no Demo.10 hardware result. No new field validation for soybean or tea.
+Soybean missed 22/22 external caterpillar cases and tea deferred 81/81
+natural-background cases. Keep the warnings.
 
-The screenshots folder holds Flutter layout examples, including an
-uncertain fixture. It does not document hardware operation. See
-[CROP_ROUTING.md](CROP_ROUTING.md) for the model investigation.
+See screenshots/A55 in the private submission for hardware captures.
+The other layout examples include a simulated uncertain fixture.
+See [CROP_ROUTING.md](CROP_ROUTING.md) for the model investigation.

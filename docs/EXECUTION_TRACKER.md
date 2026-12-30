@@ -169,3 +169,10 @@ CC0 panel. No production or assisted crop routing. See CROP_ROUTING.md.
 Two APKs rebuilt at version 0.2.1+8. All laptop suites passed. The
 A55 was requested after the build. No device listed by adb. Next run
 the checklist in FINAL_ACCEPTANCE.md when connected.
+
+## Demo.10 Field · A55 acceptance · 2026-12-30
+Supersedes the disconnected checkpoint. Installed 0.2.1+8 in place.
+See [hardware evidence](A55_DEMO10.md) and [demo script](FINAL_ACCEPTANCE.md).
+Use artifacts/release/KrishiAI-v0.2.1-demo.10-submission. Keep the original
+candidate intact. Next rehearse using credited photos, then validate spoken
+commands with fluent speakers. Preserve manual crop selection.

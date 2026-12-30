@@ -543,3 +543,10 @@ Verified the signed Field update and eight guest IDs. Ran the connected
 probe in airplane mode and qa.android.compare.summarize on the private
 ten folder. All 242 decisions matched and 24 PDF pages reopened. Mac
 regression passed. See A55_DEMO10.md for counts and timings.
+
+## Demo.10 | Interactive acceptance
+Tested local login, SQLite integrity and revocation, history isolation,
+Gallery for all four crops, blank camera capture, PDF, GPS weather, nearby
+shops, Maps handoff and six localized screens with speech playback. The
+operator confirmed English history navigation. Passed the SHOTS test.
+Signed out and restored phone settings. No critical bug reproduced.

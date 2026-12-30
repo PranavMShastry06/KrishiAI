@@ -1,6 +1,6 @@
 # Krishi AI field guide and implementation notes
 
-[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](A55_DEMO10.md) for the tested Field build.
 
 See [Demo.9](DEMO9.md) for account setup and the current installation path.
 

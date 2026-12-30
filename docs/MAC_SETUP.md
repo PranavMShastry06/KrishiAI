@@ -1,6 +1,6 @@
 # Krishi AI on Apple Silicon
 
-[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](A55_DEMO10.md) for the tested Field build.
 
 Run from the repository root. Keep the trusted local checkpoints, private
 datasets, runtime AAR and verified mobile assets separate from Git.
