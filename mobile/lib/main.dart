@@ -1209,12 +1209,11 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           if (offline) Text(t.localSaved),
           if (offline && report['photo'] != null) photograph(report['photo']),
           ExpansionTile(
-            title: Text(
-              report['confidence'] is num && report['status'] == 'completed'
-                  ? '${t.details} · ${t.score}'
-                  : t.details,
-            ),
+            title: Text(t.details),
             children: [
+              if (!offline && report['status'] == 'completed')
+                row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
+
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
@@ -1236,8 +1235,6 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             ),
           const Divider(height: 44),
           if (offline) Text(t.offlineHint),
-          if (!offline && report['status'] == 'completed')
-            row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
           if (!offline && recentServerPhoto != null)
             photograph(recentServerPhoto!),
           row(Icons.volume_up_outlined, t.report, () => speak(summary)),
@@ -1315,8 +1312,11 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               t.signOut,
               () => run(() async {
                 if (listening) await speech.cancel();
-                if (narrated) await audio.stop();
-                await widget.logout!();
+                try {
+                  if (narrated) await audio.stop();
+                } finally {
+                  await widget.logout!();
+                }
               }),
             ),
             if (owner > 0) row(Icons.copy, t.importGuest, () => go('import')),
@@ -1513,11 +1513,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                 ),
             ],
           ),
-          if (shops.isEmpty)
-            row(Icons.refresh, t.retry, () {
-              supplierCache = null;
-              nearby(false);
-            }),
+          row(Icons.refresh, t.retry, () {
+            supplierCache = null;
+            nearby(false);
+          }),
           row(Icons.map_outlined, 'Google Maps', () => openMap(shopSearch)),
           for (final item in shops)
             row(

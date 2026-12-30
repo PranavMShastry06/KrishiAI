@@ -83,6 +83,14 @@ void main() {
         expect(find.textContaining(t.probable), findsOneWidget);
       }
       expect(find.textContaining(t.advice), findsOneWidget);
+      expect(find.text('Grad-CAM'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text(t.details).hitTestable(),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(t.details));
+      await tester.pumpAndSettle();
       expect(find.textContaining(t.score), findsOneWidget);
       // Longer translations can place this row beyond the ListView cache.
       await tester.scrollUntilVisible(

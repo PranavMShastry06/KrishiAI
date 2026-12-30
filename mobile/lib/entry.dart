@@ -12,6 +12,7 @@ class _EntryState extends State<Entry> {
   static const vault = FlutterSecureStorage();
   Accounts? accounts;
   Member? member;
+  bool languageChanged = false;
   bool boot = true,
       guest = false,
       busy = false,
@@ -64,7 +65,9 @@ class _EntryState extends State<Entry> {
       final token = randomToken();
       await accounts!.session(user.id, token);
       await vault.write(key: 'session', value: token);
-      await widget.prefs.setString('${user.id}.lang', lang);
+      if (languageChanged || !widget.prefs.containsKey('${user.id}.lang')) {
+        await widget.prefs.setString('${user.id}.lang', lang);
+      }
       member = user;
     } catch (_) {
       error = true;
@@ -78,7 +81,12 @@ class _EntryState extends State<Entry> {
     final current = member;
     if (current != null) {
       await accounts!.session(current.id, null);
-      await vault.delete(key: 'session');
+      // The SQLite digest is already revoked. A vault error must not keep the account open.
+      try {
+        await vault.delete(key: 'session');
+      } on PlatformException {
+        error = true;
+      }
     }
     name.clear();
     password.clear();
@@ -86,6 +94,7 @@ class _EntryState extends State<Entry> {
       setState(() {
         guest = false;
         member = null;
+        languageChanged = false;
         register = false;
         error = false;
       });
@@ -167,7 +176,10 @@ class _EntryState extends State<Entry> {
                               ? null
                               : (_) {
                                   widget.prefs.setString('entryLang', e.key);
-                                  setState(() => lang = e.key);
+                                  setState(() {
+                                    lang = e.key;
+                                    languageChanged = true;
+                                  });
                                 },
                         ),
                     ],
