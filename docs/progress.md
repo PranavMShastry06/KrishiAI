@@ -486,3 +486,6 @@ Packaged Field SHA-256 matches the installed 0.1.5+6 APK. No expenditure.
 
 ## Demo.9 | feat(ml): evaluate a quarantined crop router against external and tomato controls
 Ran .venv/bin/python -m ml.crop_trial on MPS. 202/202 familiar, 49/150 external, 24/100 tomato rejections. Retain manual routing. Demo.8 verification passed 137 files.
+
+## Demo.9 | feat(accounts): persist salted local verifiers and revocable sessions in SQLite
+Resolved Flutter dependencies. flutter test test/accounts_test.dart passed with a real SQLite engine, wrong password rejection, schema upgrade and revocation.
