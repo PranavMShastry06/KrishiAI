@@ -501,3 +501,6 @@ Flutter analysis and 26 tests passed. Field compiled with per-member folders. Pr
 
 ## Demo.9 | feat(services): restrict input retailers and replace coordinate entry with place search
 10 service, failure and category tests passed. Added GPS fallback via Open-Meteo town search, visible locality and cache time, radius controls and supplier retries. No live handset test.
+
+## Demo.9 | fix(voice): prefer Indian locales and cancel stale recognition callbacks
+13 speech, map, weather, permission and failure tests passed. Stop existing narration before speech input. Foreground UI shows partial speech and retry. Hardware voice quality remains unverified.

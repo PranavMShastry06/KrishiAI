@@ -5,7 +5,7 @@ import 'harvest.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sqflite/sqflite.dart' show databaseFactory;
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show rootBundle, MissingPluginException;
 
 import 'dart:convert';
 
@@ -37,6 +37,18 @@ String speechKey(String words) => words
     .trim()
     .replaceAll(RegExp(r'\s+'), ' ')
     .replaceFirst(RegExp(r'^hey krishi '), '');
+
+/// Prefer the Indian dialect. Never silently listen in another language.
+String? preferredSpeechLocale(String language, Iterable<String> available) {
+  String? fallback;
+  for (final raw in available) {
+    final parts = raw.toLowerCase().split(RegExp('[-_]'));
+    if (parts.first != language) continue;
+    if (parts.contains('in')) return raw;
+    fallback ??= raw;
+  }
+  return fallback;
+}
 
 String weatherSymbol(dynamic code) => switch (code) {
   0 => '☀️',
@@ -101,7 +113,7 @@ class Krishi extends StatefulWidget {
   State<Krishi> createState() => _KrishiState();
 }
 
-class _KrishiState extends State<Krishi> {
+class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   int get owner => widget.member?.id ?? 0;
   String pref(String key) => owner == 0 ? key : '$owner.$key';
   static const field = MethodChannel('krishi/field');
@@ -118,6 +130,33 @@ class _KrishiState extends State<Krishi> {
   Map? comparison;
   String? filter;
   bool listening = false;
+  bool narrated = false;
+  String heard = '';
+  int attempt = 0;
+  Future<void> stopVoice() async {
+    attempt++;
+    if (mounted) {
+      setState(() {
+        listening = false;
+        heard = '';
+      });
+    }
+    await speech.cancel();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (listening) {
+        stopVoice();
+      } else {
+        attempt++;
+      }
+      if (narrated) audio.stop().catchError((_) => null);
+    }
+  }
+
   bool manual = false;
   late bool dark = widget.prefs.getBool(pref('dark')) ?? false;
   late bool large = widget.prefs.getBool(pref('large')) ?? false;
@@ -131,6 +170,7 @@ class _KrishiState extends State<Krishi> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     host.dispose();
     town.dispose();
     if (listening) speech.cancel();
@@ -153,6 +193,7 @@ class _KrishiState extends State<Krishi> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.logout != null && offline) refreshFarm();
   }
 
@@ -559,7 +600,9 @@ class _KrishiState extends State<Krishi> {
   );
 
   Future<void> speak(String text) => run(() async {
+    if (listening) await stopVoice();
     if (await audio.setLanguage('$code-IN') != 1) throw Exception();
+    narrated = true;
     if (await audio.speak(text) != 1) throw Exception();
   });
   Widget row(
@@ -620,6 +663,10 @@ class _KrishiState extends State<Krishi> {
     ],
   );
   Map<String, VoidCallback> get commands => {
+    t.homeTab: () => go('home'),
+    t.farmTab: history,
+    t.shopTab: () => nearby(false),
+    t.profile: () => go('settings'),
     t.voiceScan: () => go('crop'),
     t.voiceCrop: () => go('crop'),
     t.voiceHistory: history,
@@ -679,9 +726,17 @@ class _KrishiState extends State<Krishi> {
   }
 
   Future<void> listen() => run(() async {
+    final ticket = ++attempt;
+    heard = '';
+    try {
+      if (narrated) await audio.stop();
+    } on MissingPluginException {
+      /* Text output remains optional. */
+    }
     if (!await speech.initialize(
       onError: (_) {
-        if (mounted) setState(() => listening = false);
+        if (!mounted) return;
+        setState(() => listening = false);
         fail();
       },
       onStatus: (status) {
@@ -691,17 +746,26 @@ class _KrishiState extends State<Krishi> {
       throw Exception();
     }
     final ids = await speech.locales();
-    final id = ids.firstWhere((e) => e.localeId.startsWith(code)).localeId;
+    final id = preferredSpeechLocale(code, ids.map((e) => e.localeId));
+    if (id == null) throw StateError('Unavailable language');
+    if (!mounted || ticket != attempt) return;
     await speech.listen(
       listenOptions: SpeechListenOptions(
         localeId: id,
         listenFor: const Duration(seconds: 15),
+        pauseFor: const Duration(seconds: 4),
+        partialResults: true,
       ),
       onResult: (r) {
-        if (!mounted || !r.finalResult) return;
+        if (!mounted || ticket != attempt) return;
+        setState(() => heard = r.recognizedWords);
+        if (!r.finalResult) return;
+        attempt++;
+        setState(() => listening = false);
         final words = speechKey(r.recognizedWords);
         for (final e in commands.entries) {
           if (words == speechKey(e.key)) {
+            heard = "";
             e.value();
             return;
           }
@@ -1206,7 +1270,7 @@ class _KrishiState extends State<Krishi> {
               t.signOut,
               () => run(() async {
                 if (listening) await speech.cancel();
-                await audio.stop();
+                if (narrated) await audio.stop();
                 await widget.logout!();
               }),
             ),
@@ -1558,12 +1622,9 @@ class _KrishiState extends State<Krishi> {
               actions: [
                 if (!busy && page != 'intro')
                   IconButton(
-                    tooltip: t.voice,
+                    tooltip: listening ? t.stopVoice : t.voice,
                     onPressed: listening
-                        ? () async {
-                            await speech.cancel();
-                            if (mounted) setState(() => listening = false);
-                          }
+                        ? stopVoice
                         : () async {
                             if (!(widget.prefs.getBool(pref('micNotice')) ??
                                 false)) {
@@ -1600,6 +1661,33 @@ class _KrishiState extends State<Krishi> {
                   ),
               ],
             ),
+            bottomSheet: listening || heard.isNotEmpty
+                ? SafeArea(
+                    child: Card(
+                      child: ListTile(
+                        leading: TweenAnimationBuilder<double>(
+                          duration: const Duration(milliseconds: 400),
+                          tween: Tween(begin: .45, end: 1),
+                          builder: (_, value, child) =>
+                              Transform.scale(scale: value, child: child),
+                          child: Icon(listening ? Icons.mic : Icons.hearing),
+                        ),
+                        title: Text(listening ? t.listeningNow : t.retry),
+                        subtitle: Text(
+                          heard,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: listening ? null : listen,
+                        trailing: IconButton(
+                          onPressed: stopVoice,
+                          tooltip: t.stopVoice,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
             body: SafeArea(
               child: ListView(
                 key: ValueKey((page, busy)),

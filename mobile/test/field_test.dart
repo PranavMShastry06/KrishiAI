@@ -5,6 +5,11 @@ import 'package:krishi_ai/service_map.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  test("Prefer Indian speech locales and decline absent languages", () {
+    expect(preferredSpeechLocale("en", ["en_US", "en-IN"]), "en-IN");
+    expect(preferredSpeechLocale("kn", ["hi-IN", "kn_IN"]), "kn_IN");
+    expect(preferredSpeechLocale("te", ["ta-IN"]), isNull);
+  });
   test(
     'Weather codes distinguish clear, overcast, thunder and missing data',
     () {
