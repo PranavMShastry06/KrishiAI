@@ -570,3 +570,6 @@ Android local build 0.3.0+9 passed APK asset and signer checks. In-place install
 
 ## CropSentry | fix(auth): distinguish recovery errors and cloud profile privacy notices
 Ran flutter analyze, flutter test and the opt-in SHOTS test. All 38 standard Flutter tests plus the screenshot test passed. Both 0.3.0+9 packages passed the asset check. Field installed with the matching signer and restored the session.
+
+## CropSentry | docs(auth): record Spark deployment and Galaxy A55 recovery checks
+Deployed firestore.rules using Firebase CLI. Billing disabled and free tier confirmed. Verified real registration, password recovery, session persistence, migration, profile isolation and wrong-password rejection. Final A55 APK SHA-256 5e977c44ebcea29f829492c706779086b83bd5d1883db78424c87e14cc1acbc1. All 242 offline decisions matched. Verified seven release files and the screenshot ZIP. See FIREBASE.md.

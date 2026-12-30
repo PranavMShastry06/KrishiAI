@@ -176,3 +176,12 @@ See [hardware evidence](A55_DEMO10.md) and [demo script](FINAL_ACCEPTANCE.md).
 Use artifacts/release/KrishiAI-v0.2.1-demo.10-submission. Keep the original
 candidate intact. Next rehearse using credited photos, then validate spoken
 commands with fluent speakers. Preserve manual crop selection.
+
+## CropSentry 0.3.0+9 · 2026-12-30
+Live email authentication and default Firestore deployed on Spark.
+See [setup, migration and acceptance](FIREBASE.md). The signed Field
+update on the Galaxy A55 matches the package under
+artifacts/release/CropSentry-v0.3.0-9. The preserved Demo.10 release
+uses the previous local-only flow. Next verify actual recovery email
+delivery with a consenting mailbox and repeat login on a second handset.
+Do not enable billing or upload local histories.

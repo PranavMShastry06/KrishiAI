@@ -1,8 +1,10 @@
 # Krishi AI
 
+[CropSentry 0.3.0+9 · Firebase setup and verified account migration](docs/FIREBASE.md). Use Cloud for email login or This phone for existing local accounts. Scans stay on the device.
+
 [Demo.10 submission guide and current verification limits](docs/FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](docs/A55_DEMO10.md) for the tested Field build.
 
-[Demo.9 installation and demonstration](docs/DEMO9.md) · [Crop routing results](docs/CROP_ROUTING.md). Capture first, then confirm the crop. Registered accounts are local. Guest mode retains the optional private server.
+[Demo.9 installation and demonstration](docs/DEMO9.md) · [Crop routing results](docs/CROP_ROUTING.md). Capture first, then confirm the crop. Demo.9 and Demo.10 accounts are local. Guest mode retains the optional private server.
 
 **AI-Based Detection of Insect-Related Crop Damage** is a private Android demonstration that suggests a possible cause from plant symptoms even when no insect is visible. Fresh installations default to on-device CPU inference. FastAPI remains an optional mode for Grad-CAM and shared history. A fresh clone contains no weights. See the [offline guide and acceptance checklist](docs/offline.md) before demonstrating on a phone.
 
