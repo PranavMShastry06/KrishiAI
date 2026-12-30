@@ -458,3 +458,11 @@ the packaging checks and quick start. Ran ml.package_demo.validate_apk
 for the two rebuilt variants. Both passed v2 verification, package and
 version checks, export hashes and native library inventory. Demo.7 remains
 in its original folder. No model or dataset changes.
+
+## December 30 | Physical evidence in demo materials
+The deck conclusion still counted only the first three crops. Corrected
+it to 53 of 69 accepted damage hits across four crops, matching the
+on-device panel. Updated the viva distinctions between local and server
+mode. Ran .venv/bin/python -m ml.render_docs with separate Demo.8 output
+paths. The offline HTML contained seven diagrams. The exported deck had
+13 PDF pages for 13 source sections. The credited gallery is unchanged.

@@ -44,7 +44,7 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 
 *Show the architecture slide, then open the dashboard.*
 
-“The phone captures the photo. A FastAPI server on this laptop checks the upload and runs a trained crop model on the CPU. The app renders the result in one of six languages. I will use our reviewed gallery so we can compare the live response with the saved test record. The samples were excluded from fitting and threshold calibration, but we have evaluated them before.”
+“The phone normally runs the model locally. For this server demonstration, I switched to FastAPI on the laptop so that we can inspect a Grad-CAM overlay. The app renders the result in one of six languages. I will use our reviewed gallery so we can compare the live response with the saved test record. The samples were excluded from fitting and threshold calibration, but we have evaluated them before.”
 
 ### 1:00–1:45 · Scan a maize leaf
 
@@ -136,13 +136,13 @@ Open [the slides](presentation.html) in a browser. Use the arrow keys to move, H
 39. **What happens to invalid uploads?** The server checks supported crop and language, upload size and decoded image. It accepts JPEG, PNG and WebP within 10 MiB and 20 million pixels. Invalid requests do not create a successful report.
 40. **What distinguishes uncertain from unsupported?** Uncertain means the installed model or photo checks did not support a decision. Unsupported means there is no loaded model for that known crop. An unknown crop string yields an input error.
 41. **How does the app retrieve the overlay?** It uses `GET /history/{id}/explanation`. The server returns the saved file if available or an HTTP 404 if absent.
-42. **Can it run without internet?** The private APK includes four ONNX graphs. Local scans run through the Android field channel. Physical acceptance is pending. Weather and maps need network access. Android speech availability depends on installed services.
+42. **Can it run without internet?** The private APK includes four ONNX graphs. Local scans run through the Android field channel. Field recorded zero app traffic during a connected 242-case native replay. Fully disconnected operation remains to be tested. Weather and maps need network access. Android speech availability depends on installed services.
 43. **Why use USB reverse forwarding?** It forwards the phone's local port 8000 to the laptop's local port 8000 while keeping the demonstration API bound to loopback.
 44. **Is the API safe for public hosting?** It lacks user authentication and history isolation. Keep it private. A public design needs access controls, resource limits, transport security and a retention policy.
 45. **What is stored after a scan?** SQLite holds metadata and a path to the photo. Images and overlays live separately on disk. After deletion the API attempts to remove unshared managed files.
 46. **How does localization work?** Generated Flutter resources map backend symptoms and possible pest names into English, Kannada, Hindi, Telugu, Tamil and Malayalam. Speech commands match localized menu labels.
 47. **How is supplier search handled?** Overpass queries mapped farm suppliers within the selected 5, 15 or 30 km radius. Google Maps can open directions or a separate search. Users must independently check licensing and stock.
-48. **What did the automated mobile tests verify?** Real HTTP scans exercised localized reports and history. Injected image selection and simulated platform calls checked speech, saving, sharing and map requests. Hardware behavior requires a connected device.
+48. **What did the automated mobile tests verify?** Real HTTP scans exercised localized reports and history. Injected image selection and simulated platform calls checked speech, saving, sharing and map requests. Separately, a Galaxy A55 reproduced 202 panel and 40 overlapping gallery decisions from the desktop ONNX reference.
 49. **What should change before a wider field trial?** Collect new field-separated images, verify competing causes and ambiguous cases, assess calibration and coverage per crop, and test multiple phones under unreliable connectivity.
 50. **What is the most defensible conclusion?** The prototype can suggest a possible insect group from selected damage patterns and defer uncertain examples. It supports further field evaluation and expert review.
 

@@ -78,10 +78,10 @@ def assemble(folder):
     for name in ("presentation.html", "rehearsal.md", "diagrams.md", "submission.md",
                  "demo-samples.md", "verification.md"):
         require((folder / "docs" / name).is_file(), name)
-    pdf = OUT / "demo7-slides.pdf"
+    pdf = OUT / "demo8-slides.pdf"
     require(pdf.read_bytes().startswith(b"%PDF-"), "Presentation PDF")
     put(pdf, "docs/presentation.pdf")
-    diagrams = OUT / "demo7-diagrams.html"
+    diagrams = OUT / "demo8-diagrams.html"
     content = diagrams.read_text(encoding="utf8")
     require(content.count("<svg") == 7 and "<script" not in content, "Diagram export")
     put(diagrams, "docs/diagrams.html")
