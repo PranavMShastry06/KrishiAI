@@ -1,4 +1,10 @@
 import 'forecast.dart';
+import 'accounts.dart';
+import 'harvest.dart';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:sqflite/sqflite.dart' show databaseFactory;
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'dart:convert';
 
@@ -20,6 +26,8 @@ import 'package:share_plus/share_plus.dart';
 import 'l10n/app_localizations.dart';
 import 'service_map.dart';
 import 'field_header.dart';
+
+part 'entry.dart';
 
 /// Ignore punctuation and optional spoken activation words after the mic is tapped.
 String speechKey(String words) => words
@@ -71,22 +79,36 @@ const languages = [
 const crops = ['maize', 'rice', 'soybean', 'tea'];
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(Krishi(await SharedPreferences.getInstance()));
+  runApp(Entry(await SharedPreferences.getInstance()));
 }
 
 class Krishi extends StatefulWidget {
   final Future<XFile?> Function(ImageSource)? pick;
   final SharedPreferences prefs;
-  const Krishi(this.prefs, {super.key, this.pick});
+  final Member? member;
+  final Accounts? accounts;
+  final Future<void> Function()? logout;
+  const Krishi(
+    this.prefs, {
+    super.key,
+    this.pick,
+    this.member,
+    this.accounts,
+    this.logout,
+  });
   @override
   State<Krishi> createState() => _KrishiState();
 }
 
 class _KrishiState extends State<Krishi> {
+  int get owner => widget.member?.id ?? 0;
+  String pref(String key) => owner == 0 ? key : '$owner.$key';
   static const field = MethodChannel('krishi/field');
   // Keep existing configured servers. Fresh installations never upload implicitly.
   late bool offline =
-      widget.prefs.getBool('offline') ?? !widget.prefs.containsKey('server');
+      owner > 0 ||
+      (widget.prefs.getBool(pref('offline')) ??
+          !widget.prefs.containsKey(pref('server')));
   XFile? pendingPhoto;
   Uint8List? pdfBytes;
   List<Uint8List> pdfPages = [];
@@ -96,8 +118,8 @@ class _KrishiState extends State<Krishi> {
   String? filter;
   bool listening = false;
   bool manual = false;
-  late bool dark = widget.prefs.getBool('dark') ?? false;
-  late bool large = widget.prefs.getBool('large') ?? false;
+  late bool dark = widget.prefs.getBool(pref('dark')) ?? false;
+  late bool large = widget.prefs.getBool(pref('large')) ?? false;
   bool stale = false;
   final latitude = TextEditingController(), longitude = TextEditingController();
   int radius = 15;
@@ -112,11 +134,11 @@ class _KrishiState extends State<Krishi> {
     super.dispose();
   }
 
-  late String code = widget.prefs.getString('lang') ?? 'en';
+  late String code = widget.prefs.getString(pref('lang')) ?? 'en';
   late final host = TextEditingController(
-    text: widget.prefs.getString('server') ?? 'http://127.0.0.1:8000',
+    text: widget.prefs.getString(pref('server')) ?? 'http://127.0.0.1:8000',
   );
-  late String page = widget.prefs.containsKey('lang') ? 'home' : 'intro';
+  late String page = widget.prefs.containsKey(pref('lang')) ? 'home' : 'intro';
   final speech = SpeechToText();
   final audio = FlutterTts();
   final messenger = GlobalKey<ScaffoldMessengerState>();
@@ -175,7 +197,7 @@ class _KrishiState extends State<Krishi> {
   }
 
   String get base =>
-      (widget.prefs.getString('server') ?? 'http://127.0.0.1:8000')
+      (widget.prefs.getString(pref('server')) ?? 'http://127.0.0.1:8000')
           .trim()
           .replaceFirst(RegExp(r'/+$'), '');
   Future<dynamic> getJson(Uri uri) async {
@@ -232,6 +254,7 @@ class _KrishiState extends State<Krishi> {
   Future<void> analyse() => run(() async {
     try {
       final raw = await field.invokeMethod<String>('scan', {
+        'owner': owner,
         'path': pendingPhoto!.path,
         'crop': crop,
         'timestamp': DateTime.now().toIso8601String(),
@@ -253,7 +276,9 @@ class _KrishiState extends State<Krishi> {
 
   Future<List> loadRecords() async {
     if (!offline) return await getJson(Uri.parse('$base/history/'));
-    final rows = await field.invokeListMethod<String>('history');
+    final rows = await field.invokeListMethod<String>('history', {
+      'owner': owner,
+    });
     return rows!.map((row) => jsonDecode(row)).toList();
   }
 
@@ -580,7 +605,7 @@ class _KrishiState extends State<Krishi> {
     if (page == 'report') t.report: () => speak(summary),
     for (final entry in names.entries)
       entry.value: () {
-        widget.prefs.setString('lang', entry.key);
+        widget.prefs.setString(pref('lang'), entry.key);
         setState(() => code = entry.key);
       },
     t.history: history,
@@ -661,7 +686,7 @@ class _KrishiState extends State<Krishi> {
           language,
           const SizedBox(height: 32),
           primary(t.start, () {
-            widget.prefs.setString('lang', code);
+            widget.prefs.setString(pref('lang'), code);
             go('home');
           }),
         ];
@@ -785,6 +810,7 @@ class _KrishiState extends State<Krishi> {
             t.removeScan,
             () => run(() async {
               if (await field.invokeMethod<bool>('delete', {
+                    'owner': owner,
                     'id': report['id'],
                   }) !=
                   true) {
@@ -901,12 +927,26 @@ class _KrishiState extends State<Krishi> {
         ];
       case 'settings':
         return [
+          if (widget.logout != null) ...[
+            heading(widget.member?.name ?? t.profile),
+            Text(t.localOnly),
+            row(
+              Icons.logout,
+              t.signOut,
+              () => run(() async {
+                if (listening) await speech.cancel();
+                await audio.stop();
+                await widget.logout!();
+              }),
+            ),
+            if (owner > 0) row(Icons.copy, t.importGuest, () => go('import')),
+          ],
           heading(t.settings),
           SwitchListTile(
             title: Text(t.darkMode),
             value: dark,
             onChanged: (v) {
-              widget.prefs.setBool('dark', v);
+              widget.prefs.setBool(pref('dark'), v);
               setState(() => dark = v);
             },
           ),
@@ -914,7 +954,7 @@ class _KrishiState extends State<Krishi> {
             title: Text(t.larger),
             value: large,
             onChanged: (v) {
-              widget.prefs.setBool('large', v);
+              widget.prefs.setBool(pref('large'), v);
               setState(() => large = v);
             },
           ),
@@ -951,24 +991,26 @@ class _KrishiState extends State<Krishi> {
                 ),
             ],
           ),
-          SwitchListTile(
-            title: Text(t.onDevice),
-            subtitle: Text(t.offlineHint),
-            value: offline,
-            onChanged: (value) {
-              widget.prefs.setBool('offline', value);
-              setState(() => offline = value);
-            },
-          ),
+          if (owner == 0)
+            SwitchListTile(
+              title: Text(t.onDevice),
+              subtitle: Text(t.offlineHint),
+              value: offline,
+              onChanged: (value) {
+                widget.prefs.setBool(pref('offline'), value);
+                setState(() => offline = value);
+              },
+            ),
           language,
           const SizedBox(height: 24),
-          TextField(
-            controller: host,
-            decoration: InputDecoration(
-              labelText: t.server,
-              border: const OutlineInputBorder(),
+          if (owner == 0)
+            TextField(
+              controller: host,
+              decoration: InputDecoration(
+                labelText: t.server,
+                border: const OutlineInputBorder(),
+              ),
             ),
-          ),
           const SizedBox(height: 20),
           primary(t.save, () {
             final address = host.text.trim().replaceFirst(RegExp(r'/+$'), '');
@@ -989,10 +1031,29 @@ class _KrishiState extends State<Krishi> {
               fail();
               return;
             }
-            widget.prefs.setString('server', address);
-            widget.prefs.setString('lang', code);
+            if (owner == 0) widget.prefs.setString(pref('server'), address);
+            widget.prefs.setString(pref('lang'), code);
             go('home');
           }),
+        ];
+      case 'import':
+        return [
+          heading(t.importGuest),
+          Text(t.localOnly),
+          primary(
+            t.importGuest,
+            () => run(() async {
+              final count = await field.invokeMethod<int>('importGuest', {
+                'owner': owner,
+              });
+              records = await loadRecords();
+              go('history');
+              messenger.currentState?.showSnackBar(
+                SnackBar(content: Text('$count · ${t.history}')),
+              );
+            }),
+          ),
+          row(Icons.arrow_back, t.backLabel, previous),
         ];
       case 'help':
         return [
@@ -1002,6 +1063,10 @@ class _KrishiState extends State<Krishi> {
             '${t.intro}\n\n${t.advice}\n\n${t.focus}\n\n${t.voice}\n${commands.keys.join(" · ")}',
           ),
           row(Icons.volume_up, t.help, () => speak(t.intro)),
+          FutureBuilder<String>(
+            future: rootBundle.loadString('assets/field/credits.txt'),
+            builder: (_, value) => Text(value.data ?? ''),
+          ),
         ];
       case 'weather':
         return [
@@ -1101,12 +1166,7 @@ class _KrishiState extends State<Krishi> {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-    darkTheme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xff84ce98),
-        brightness: Brightness.dark,
-      ),
-    ),
+    darkTheme: harvest(true),
     builder: (context, child) {
       final media = MediaQuery.of(context);
       return MediaQuery(
@@ -1118,10 +1178,7 @@ class _KrishiState extends State<Krishi> {
         child: child!,
       );
     },
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff18583d)),
-      scaffoldBackgroundColor: const Color(0xfffafbf5),
-    ),
+    theme: harvest(false),
     home: Builder(
       builder: (context) {
         t = AppLocalizations.of(context)!;
@@ -1137,10 +1194,7 @@ class _KrishiState extends State<Krishi> {
               leading: root
                   ? null
                   : BackButton(onPressed: busy ? null : previous),
-              title: const Text(
-                'Krishi AI',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              title: const Brand(),
               actions: [
                 if (!busy && page != 'intro')
                   IconButton(
@@ -1151,7 +1205,8 @@ class _KrishiState extends State<Krishi> {
                             if (mounted) setState(() => listening = false);
                           }
                         : () async {
-                            if (!(widget.prefs.getBool('micNotice') ?? false)) {
+                            if (!(widget.prefs.getBool(pref('micNotice')) ??
+                                false)) {
                               final accepted = await showDialog<bool>(
                                 context: context,
                                 builder: (dialog) => AlertDialog(
@@ -1172,7 +1227,10 @@ class _KrishiState extends State<Krishi> {
                                 ),
                               );
                               if (accepted != true || !mounted) return;
-                              await widget.prefs.setBool('micNotice', true);
+                              await widget.prefs.setBool(
+                                pref('micNotice'),
+                                true,
+                              );
                             }
                             if (mounted) await listen();
                           },

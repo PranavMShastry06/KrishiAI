@@ -9,10 +9,27 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var pending: Pair<ByteArray, MethodChannel.Result>? = null
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
-    private val field by lazy { FieldEngine(applicationContext) }
+    private var activeOwner = -1
+    private var engineForOwner: FieldEngine? = null
+
+    // All access runs on the same worker. Never take a directory name from Dart.
+    private fun select(owner: Int): FieldEngine {
+        require(owner >= 0)
+        if (activeOwner != owner) {
+            engineForOwner?.close()
+            val context = if (owner == 0) applicationContext else
+                object : android.content.ContextWrapper(applicationContext) {
+                    override fun getNoBackupFilesDir() =
+                        java.io.File(baseContext.noBackupFilesDir, "members/$owner")
+                }
+            engineForOwner = FieldEngine(context)
+            activeOwner = owner
+        }
+        return requireNotNull(engineForOwner)
+    }
 
     override fun onDestroy() {
-        worker.execute { field.close() }
+        worker.execute { engineForOwner?.close() }
         worker.shutdown()
         super.onDestroy()
     }
@@ -25,10 +42,15 @@ class MainActivity : FlutterActivity() {
                 worker.execute {
                     try {
                         fun arg(name: String) = requireNotNull(call.argument<String>(name))
+                        val owner = call.argument<Int>("owner") ?: 0
                         when (call.method) {
-                            "scan" -> result.success(field.scan(arg("crop"),arg("path"),arg("timestamp")))
-                            "history" -> result.success(field.history())
-                            "delete" -> result.success(field.delete(arg("id")))
+                            "importGuest" -> {
+                                require(owner > 0)
+                                result.success(select(owner).importShared(applicationContext))
+                            }
+                            "scan" -> result.success(select(owner).scan(arg("crop"),arg("path"),arg("timestamp")))
+                            "history" -> result.success(select(owner).history())
+                            "delete" -> result.success(select(owner).delete(arg("id")))
                             "pdf" -> result.success(ReportPdf.render(arg("text"),call.argument("photo"),call.argument("overlay")))
                             "previewPdf" -> result.success(ReportPdf.preview(cacheDir,
                                 requireNotNull(call.argument<ByteArray>("bytes"))))

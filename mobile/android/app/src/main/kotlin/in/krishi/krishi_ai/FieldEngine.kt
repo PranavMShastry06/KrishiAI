@@ -134,6 +134,32 @@ class FieldEngine(private val context: Context) {
               catch (_: IllegalArgumentException) { null }
         }
 
+    /** Explicit, repeatable guest import. Publish only complete folders. */
+    fun importShared(shared: Context): Int {
+        val source = File(shared.noBackupFilesDir, "scans")
+        require(source != store)
+        var copied = 0
+        for (record in FieldEngine(shared).history()) {
+            val id = JSONObject(record).getString("id")
+            val target = File(store, id)
+            if (target.exists()) continue
+            val temp = File(store, ".import-${UUID.randomUUID()}")
+            try {
+                check(temp.mkdir())
+                for (name in listOf("photo.jpg", "record.json")) {
+                    val file = File(File(source, id), name)
+                    if (file.isFile) file.copyTo(File(temp, name))
+                }
+                check(File(temp, "record.json").isFile && temp.renameTo(target))
+                target.setLastModified(File(source, id).lastModified())
+                copied++
+            } finally {
+                if (temp.exists()) temp.deleteRecursively()
+            }
+        }
+        return copied
+    }
+
     fun delete(id: String): Boolean {
         require(UUID.fromString(id).toString() == id)
         return File(store,id).deleteRecursively()

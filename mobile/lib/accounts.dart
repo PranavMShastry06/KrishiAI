@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
@@ -51,10 +50,11 @@ class Accounts {
   }
 
   static Future<void> upgrade(Database db, int from, int to) async {
-    if (from < 2)
+    if (from < 2) {
       await db.execute(
         'CREATE TABLE feedback(owner INTEGER REFERENCES members(id), scan TEXT NOT NULL, PRIMARY KEY(owner,scan))',
       );
+    }
   }
 
   Future<Member> authenticate(
@@ -66,8 +66,9 @@ class Accounts {
     if (name.length < 2 ||
         name.length > 40 ||
         password.length < 10 ||
-        password.length > 128)
+        password.length > 128) {
       throw const FormatException();
+    }
     final rows = await db.query(
       'members',
       where: 'handle=?',

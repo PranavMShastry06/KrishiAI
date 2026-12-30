@@ -492,3 +492,6 @@ Resolved Flutter dependencies. flutter test test/accounts_test.dart passed with 
 
 ## Demo.9 | feat(design): add Harvest themes, six-language labels and credited local photos
 Verified four gallery hashes and CC BY credits. flutter gen-l10n and flutter analyze passed. Private photo copies remain ignored.
+
+## Demo.9 | feat(auth): add local sign-in, separate scan stores and explicit guest import
+Flutter analysis and 26 tests passed. Field compiled with per-member folders. Private accounts force local mode. Guest keeps Demo.8 scans. Disabled Android backup for the new account store. Phone checks declined.
