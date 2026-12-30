@@ -33,3 +33,11 @@ local.properties
 key.properties
 mobile/android/.kotlin/
 /mobile/assets/field/
+
+# Local Firebase project binding and CLI state
+google-services.json
+firebase_options.dart
+.firebaserc
+.firebase/
+firebase-debug*.log
+*firebase-adminsdk*.json

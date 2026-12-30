@@ -10,6 +10,7 @@ plugins {
 
 // Mac and Windows debug signers differ. An optional sibling preserves both sandboxes.
 val sibling = providers.environmentVariable("KRISHI_SIBLING").orNull == "1"
+if (file("google-services.json").isFile) apply(plugin = "com.google.gms.google-services")
 
 android {
     // Compress the native libraries in transit. Android extracts them on installation.

@@ -558,3 +558,6 @@ verify_mac.sh and shasum -a 256 -c SHA256SUMS.txt passed for 165 entries.
 Manifest SHA-256 3d85a94c720b72e5ecb056da1df0da5e170128acbf94006d56ea59f24777eaaf.
 The archive passed unzip -tq and sidecar verification.
 ZIP SHA-256 25f3bb749b2a2ce1fed71381b50a3cb1fc74b045a46296dcc9264ec86ec7d6c6.
+
+## CropSentry | build(firebase): wire optional Android configuration and private profile rules
+Installed FlutterFire dependencies and Firebase CLI 16.0.1 locally. flutter pub get and flutter analyze passed. Cloud service verification pending.
