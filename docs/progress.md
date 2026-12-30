@@ -483,3 +483,6 @@ bundled ./verify_mac.sh and shasum -a 256 -c SHA256SUMS.txt. All 137
 entries passed. Manifest SHA-256
 1477bfd0eebef7856e29906b2f73630063c53e0d800982e98732402b89aa1b5e.
 Packaged Field SHA-256 matches the installed 0.1.5+6 APK. No expenditure.
+
+## Demo.9 | feat(ml): evaluate a quarantined crop router against external and tomato controls
+Ran .venv/bin/python -m ml.crop_trial on MPS. 202/202 familiar, 49/150 external, 24/100 tomato rejections. Retain manual routing. Demo.8 verification passed 137 files.

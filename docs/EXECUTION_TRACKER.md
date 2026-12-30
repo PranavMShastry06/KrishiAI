@@ -124,3 +124,12 @@ before proposing any replacement model.
 The sealed folder is artifacts/release/KrishiAI-v0.1.5-demo.8.
 Both bundle checks passed and all 137 hashes matched. Preserve every
 release. The manifest digest is recorded in progress.md.
+
+## Demo.9 priorities
+Preserve Demo.8. First audit crop routing and run a quarantined candidate,
+then partition local accounts, modernize farmer screens and services,
+verify builds and seal a new private bundle. Before opening test results
+require macro F1 >= .90 including abstentions, each recall >= .85,
+>=95% rejection on at least 100 unsupported examples spanning five
+crops and unrelated scenes, and >=.85 recall per independent crop source.
+Missing evidence blocks deployment. Do not tune on held-out results.

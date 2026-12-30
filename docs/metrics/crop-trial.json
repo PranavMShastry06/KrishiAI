@@ -1,0 +1,188 @@
+{
+  "order": [
+    "maize",
+    "rice",
+    "soybean",
+    "tea",
+    "reject"
+  ],
+  "epoch": 51,
+  "temperature": 0.75,
+  "train": [
+    115,
+    95,
+    46,
+    603
+  ],
+  "val": [
+    30,
+    38,
+    14,
+    171
+  ],
+  "deployment": false,
+  "test": {
+    "matrix": [
+      [
+        40,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        34,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        43,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        85,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "metrics": {
+      "0": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 40.0
+      },
+      "1": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 34.0
+      },
+      "2": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 43.0
+      },
+      "3": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 85.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 202.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 202.0
+      }
+    }
+  },
+  "external": {
+    "matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        48,
+        17,
+        4
+      ],
+      [
+        0,
+        0,
+        78,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "metrics": {
+      "2": {
+        "precision": 0.38095238095238093,
+        "recall": 0.6956521739130435,
+        "f1-score": 0.49230769230769234,
+        "support": 69.0
+      },
+      "3": {
+        "precision": 0.05555555555555555,
+        "recall": 0.012345679012345678,
+        "f1-score": 0.020202020202020204,
+        "support": 81.0
+      },
+      "micro avg": {
+        "precision": 0.3402777777777778,
+        "recall": 0.32666666666666666,
+        "f1-score": 0.3333333333333333,
+        "support": 150.0
+      },
+      "macro avg": {
+        "precision": 0.21825396825396826,
+        "recall": 0.3539989264626946,
+        "f1-score": 0.2562548562548563,
+        "support": 150.0
+      },
+      "weighted avg": {
+        "precision": 0.20523809523809522,
+        "recall": 0.32666666666666666,
+        "f1-score": 0.23737062937062936,
+        "support": 150.0
+      }
+    }
+  },
+  "tomato": [
+    0,
+    0,
+    0,
+    76,
+    24
+  ],
+  "flat": [
+    4,
+    4,
+    4
+  ],
+  "max_logit_error": 7.152557373046875e-05,
+  "median_ms": 1.4325000083772466,
+  "bytes": 3720655
+}
