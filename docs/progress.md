@@ -439,3 +439,15 @@ both variants, verified Field's signer and updated with adb install --user 0
 retained language and offline mode. The same native scan now completed
 with punctures (score 0.999774). Gallery to saved report also succeeded.
 No uninstall, model change or app data reset.
+
+## December 30 | Connected regression on the installed Field build
+Ran .venv/bin/python -m qa.android.panel and the signed test-only
+instrumentation in qa/android/README.md against the installed Field engine.
+Ran .venv/bin/python -m qa.android.compare. All 202 panel and 40 overlapping
+gallery decisions matched the desktop ONNX reference. App UID traffic delta
+was zero in both directions. Corrupt bytes, blank input, EXIF rotation with
+downsampling, isolated history and deletion passed. Rendered and reopened
+four pages in each of six scripts and inspected first-page samples.
+./verify_mac.sh passed 36 backend and 25 regular Flutter tests with clean
+analysis. Ran the 21 live cases separately via .venv/bin/python -m ml.flutter_check.
+All passed. Kept inputs, device logs, PDF output and raw rows outside Git.
