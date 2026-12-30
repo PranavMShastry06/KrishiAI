@@ -155,3 +155,10 @@ the checksum manifest. Both APK signers match Demo.8. Do not overwrite.
 No phone access or deployment during Demo.9. Check docs/progress.md for
 the trusted manifest hash. Continue from the external routing failure and
 the pending device checklist above.
+
+## Final candidate
+Retain Demo.9 gates. Compare frozen MobileNetV3 Small and EfficientNet-B0
+on grouped training and validation only. Reserve observer-disjoint CC0
+observations for a single evaluation after selection. No automatic routing
+without independent source recall >=85% for every crop, macro F1 >=.90,
+and rejection >=95% on at least 100 unrelated and unsupported controls.

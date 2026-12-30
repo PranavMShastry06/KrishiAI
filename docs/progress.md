@@ -525,3 +525,6 @@ Ran ./build_mac.sh, .venv/bin/python -m ml.package_demo, .venv/bin/python delive
 
 ## Demo.9 | fix(app): preserve language at sign-in and group optional scan details
 Passed 21 live tests after introducing explicit Grad-CAM expansion. Added supplier refresh on populated lists and made session revocation independent of audio shutdown. Candidate 0.2.1+8.
+
+## Demo.9 | feat(data): reserve licensed observer-disjoint species controls
+Collected 143 distinct CC0 iNaturalist cases after screening. No shared observation, observer or SHA-256 with 270 earlier cases. Kept attribution, images and IDs private.
