@@ -387,3 +387,13 @@ class index. Added a 196-image India subset. Found 70 byte repeats.
 Screened connected components with eight central rotations against the
 earlier MH panels. Reviewed 200 representatives and retained 65 cases
 and four separate beetle challenges. Three synthetic checks passed.
+
+## December 30 | Soybean independent failure
+python -m ml.soy_challenge locked 22 caterpillar, 24 healthy and 19
+disease controls plus 4 beetle differentials. Ran challenge() and
+transport() from ml.soy_challenge. Baseline 0/22 and candidate 2/22 correct
+accepted damage, with zero and one false alerts respectively. The baseline
+accepted 10 cases, only two correct. On picker JPEGs, desktop ONNX agreed
+with PyTorch on all 65, but only one of nine accepted labels was correct.
+HTTP had one of eight correct. Preserve the baseline and disclose missed
+injury in deployment guidance. No field-readiness claim.

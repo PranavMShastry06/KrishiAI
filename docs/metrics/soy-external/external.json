@@ -1,0 +1,141 @@
+{
+  "baseline": {
+    "chewing": {
+      "precision": 0.3125,
+      "recall": 0.22727272727272727,
+      "f1-score": 0.2631578947368421,
+      "support": 22.0
+    },
+    "healthy": {
+      "precision": 0.5142857142857142,
+      "recall": 0.75,
+      "f1-score": 0.6101694915254238,
+      "support": 24.0
+    },
+    "non_insect": {
+      "precision": 1.0,
+      "recall": 0.7368421052631579,
+      "f1-score": 0.8484848484848485,
+      "support": 19.0
+    },
+    "accuracy": 0.5692307692307692,
+    "macro avg": {
+      "precision": 0.6089285714285714,
+      "recall": 0.571371610845295,
+      "f1-score": 0.5739374115823715,
+      "support": 65.0
+    },
+    "weighted avg": {
+      "precision": 0.5879670329670329,
+      "recall": 0.5692307692307692,
+      "f1-score": 0.5623808246466587,
+      "support": 65.0
+    },
+    "matrix": [
+      [
+        5,
+        17,
+        0
+      ],
+      [
+        6,
+        18,
+        0
+      ],
+      [
+        5,
+        0,
+        14
+      ]
+    ],
+    "order": [
+      "chewing",
+      "healthy",
+      "non_insect"
+    ],
+    "accepted": 10,
+    "correct_accepted": 2,
+    "damage_only": 22,
+    "accepted_damage_correct": 0,
+    "correct_controls": 2,
+    "false_alerts": 0,
+    "rejected_similarity": 51,
+    "beetle": {
+      "tested": 4,
+      "target_suggestions": 0
+    }
+  },
+  "candidate": {
+    "chewing": {
+      "precision": 0.3888888888888889,
+      "recall": 0.3181818181818182,
+      "f1-score": 0.35,
+      "support": 22.0
+    },
+    "healthy": {
+      "precision": 0.4666666666666667,
+      "recall": 0.5833333333333334,
+      "f1-score": 0.5185185185185185,
+      "support": 24.0
+    },
+    "non_insect": {
+      "precision": 0.8823529411764706,
+      "recall": 0.7894736842105263,
+      "f1-score": 0.8333333333333334,
+      "support": 19.0
+    },
+    "accuracy": 0.5538461538461539,
+    "macro avg": {
+      "precision": 0.5793028322440087,
+      "recall": 0.5636629452418926,
+      "f1-score": 0.5672839506172839,
+      "support": 65.0
+    },
+    "weighted avg": {
+      "precision": 0.561850175967823,
+      "recall": 0.5538461538461539,
+      "f1-score": 0.5535042735042734,
+      "support": 65.0
+    },
+    "matrix": [
+      [
+        7,
+        15,
+        0
+      ],
+      [
+        8,
+        14,
+        2
+      ],
+      [
+        3,
+        1,
+        15
+      ]
+    ],
+    "order": [
+      "chewing",
+      "healthy",
+      "non_insect"
+    ],
+    "accepted": 14,
+    "correct_accepted": 4,
+    "damage_only": 22,
+    "accepted_damage_correct": 2,
+    "correct_controls": 2,
+    "false_alerts": 1,
+    "rejected_similarity": 51,
+    "beetle": {
+      "tested": 4,
+      "target_suggestions": 0
+    }
+  },
+  "support": {
+    "caterpillar": 22,
+    "healthy": 24,
+    "blight": 5,
+    "septoria": 14
+  },
+  "passes_both": false
+}
