@@ -2,6 +2,9 @@ import 'supplier.dart';
 import 'forecast.dart';
 import 'accounts.dart';
 import 'cloud.dart';
+
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
+
 import 'harvest.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -1307,7 +1310,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                 maxLength: 40,
                 decoration: InputDecoration(
                   labelText: t.userName,
-                  helperText: widget.member!.name,
+                  helperText: widget.cloud == null ? widget.member!.name : null,
                   prefixIcon: const Icon(Icons.badge_outlined),
                 ),
               ),
@@ -1323,6 +1326,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                       ? t.cloudInfo
                       : owner == 0
                       ? t.guestNote
+                      : widget.migrate != null
+                      ? t.deviceAccount
                       : t.localOnly,
                 ),
               ),
@@ -1457,7 +1462,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       case 'import':
         return [
           heading(t.importGuest),
-          Text(t.localOnly),
+          Text(t.guestNote),
+          if (widget.cloud != null) Text(t.cloudInfo),
           primary(
             t.importGuest,
             () => run(() async {

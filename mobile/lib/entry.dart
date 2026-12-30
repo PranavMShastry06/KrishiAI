@@ -150,8 +150,18 @@ class _EntryState extends State<Entry> {
         await widget.prefs.setString('${user.id}.lang', lang);
       }
       member = user;
-    } catch (_) {
+    } catch (e) {
       error = true;
+      if (e is FirebaseAuthException) {
+        validation = switch (e.code) {
+          'network-request-failed' => t.networkError,
+          'invalid-email' => t.invalidEmail,
+          'email-already-in-use' => t.emailTaken,
+          'too-many-requests' => t.rateLimit,
+          'weak-password' => t.passHint,
+          _ => t.cloudError,
+        };
+      }
       // A failed profile read must not leave a newly authenticated session.
       if (online && !reset && cloud?.auth.currentUser != null) {
         await cloud!.auth.signOut();
@@ -351,7 +361,7 @@ class _EntryState extends State<Entry> {
                     autocorrect: false,
                     decoration: InputDecoration(
                       labelText: online && !register
-                          ? t.password.split(' (').first
+                          ? t.passwordLabel
                           : t.password,
                       suffixIcon: IconButton(
                         tooltip: reveal ? t.hidePass : t.showPass,

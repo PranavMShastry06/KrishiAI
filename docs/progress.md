@@ -567,3 +567,6 @@ Ran flutter test including SQLite owner separation and the explicit five-field p
 
 ## CropSentry | feat(auth): add cloud and local entry, recovery and opt-in profile copy
 Android local build 0.3.0+9 passed APK asset and signer checks. In-place install retained 26 existing files. Verified login and logout on A55, saved three local screenshots. Entry validation and password masking test passed. Updated six language resources. SHOTS baselines refreshed locally and rerun successfully.
+
+## CropSentry | fix(auth): distinguish recovery errors and cloud profile privacy notices
+Ran flutter analyze, flutter test and the opt-in SHOTS test. All 38 standard Flutter tests plus the screenshot test passed. Both 0.3.0+9 packages passed the asset check. Field installed with the matching signer and restored the session.

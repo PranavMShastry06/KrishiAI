@@ -116,5 +116,9 @@
   "cloudInfo": "Profile syncs across devices. Scans stay on this phone.",
   "shortLocal": "Local account only",
   "guestNote": "Guest history is shared on this phone.",
-  "passHint": "Use 10–128 characters."
+  "passHint": "Use 10–128 characters.",
+  "passwordLabel": "Password",
+  "networkError": "Check your internet connection and retry.",
+  "emailTaken": "Try signing in or use a different email.",
+  "rateLimit": "Too many attempts. Please try again later."
 }
