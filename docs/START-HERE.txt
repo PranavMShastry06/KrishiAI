@@ -1,4 +1,4 @@
-KRISHI AI   /   PRIVATE ANDROID DEMONSTRATION   /   0.1.4+5   /   DEMO.7
+KRISHI AI   /   PRIVATE ANDROID DEMONSTRATION   /   0.1.5+6   /   DEMO.8
 
 This package contains private models inside two debug APKs. Keep it local.
 Only one APK is needed. Neither has undergone physical acceptance.
@@ -12,7 +12,7 @@ Only one APK is needed. Neither has undergone physical acceptance.
 3. Read docs/offline.md for the user manual and phone acceptance checklist.
    Do not install until the phone phase is explicitly authorized.
 
-LATER INSTALLATION
+INSTALLATION
 Existing Windows-signed app or uncertain signer
   Use android/KrishiAI-Field.apk with ./deploy_mac.sh --field on Mac
   or deploy.bat --field on Windows. This has separate history and settings.

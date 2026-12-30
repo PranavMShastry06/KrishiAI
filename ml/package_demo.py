@@ -32,7 +32,7 @@ def validate_apk(apk, package):
                     "verify", "--verbose", apk], check=True)
     info = subprocess.check_output([sdk/("aapt.exe" if os.name == "nt" else "aapt"), "dump", "badging", apk],
                                    encoding="utf8",errors="replace")
-    for marker in (f"package: name='{package}'", "versionCode='5'", "versionName='0.1.4'",
+    for marker in (f"package: name='{package}'", "versionCode='6'", "versionName='0.1.5'",
                    "launchable-activity: name='in.krishi.krishi_ai.MainActivity'",
                    "sdkVersion:'24'", "android.permission.INTERNET", "android.permission.RECORD_AUDIO",
                    "android.permission.ACCESS_FINE_LOCATION"):

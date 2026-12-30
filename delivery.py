@@ -9,7 +9,7 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "KrishiAI-v0.1.4-demo.7"
+VERSION = "KrishiAI-v0.1.5-demo.8"
 PACKAGE = "in.krishi.krishi_ai"
 SDK = Path(os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT") or
            (r"C:\Android\Sdk" if os.name == "nt" else Path.home()/"Library/Android/sdk"))

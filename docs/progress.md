@@ -451,3 +451,10 @@ four pages in each of six scripts and inspected first-page samples.
 ./verify_mac.sh passed 36 backend and 25 regular Flutter tests with clean
 analysis. Ran the 21 live cases separately via .venv/bin/python -m ml.flutter_check.
 All passed. Kept inputs, device logs, PDF output and raw rows outside Git.
+
+## December 30 | Private release target
+Reserved KrishiAI-v0.1.5-demo.8 for the decoder fix. Updated delivery.py,
+the packaging checks and quick start. Ran ml.package_demo.validate_apk
+for the two rebuilt variants. Both passed v2 verification, package and
+version checks, export hashes and native library inventory. Demo.7 remains
+in its original folder. No model or dataset changes.
