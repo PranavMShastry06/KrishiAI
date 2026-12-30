@@ -507,3 +507,6 @@ Flutter analysis and 26 tests passed. Field compiled with per-member folders. Pr
 
 ## Demo.9 | feat(capture): accept photos before manual confirmation and support profile nicknames
 28 Flutter tests passed. Offline camera and gallery can now precede crop choice. The crop remains editable before analysis. No predictions from the rejected router.
+
+## Demo.9 | test(accounts): exercise session restoration, guest switching and localized scan scope
+All six localized phone layout tests passed at 360×740 with member-specific language and larger text. SQLite session restore, logout and guest switch passed with simulated secure storage and method channel.

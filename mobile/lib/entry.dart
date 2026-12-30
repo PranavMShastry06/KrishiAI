@@ -2,7 +2,8 @@ part of 'main.dart';
 
 class Entry extends StatefulWidget {
   final SharedPreferences prefs;
-  const Entry(this.prefs, {super.key});
+  final Accounts? store;
+  const Entry(this.prefs, {super.key, this.store});
   @override
   State<Entry> createState() => _EntryState();
 }
@@ -29,7 +30,9 @@ class _EntryState extends State<Entry> {
 
   Future<void> start() async {
     try {
-      accounts = await Accounts.open(databaseFactory, 'krishi_accounts.db');
+      accounts =
+          widget.store ??
+          await Accounts.open(databaseFactory, 'krishi_accounts.db');
       final token = await vault.read(key: 'session');
       if (token != null) member = await accounts!.restore(token);
     } catch (_) {
