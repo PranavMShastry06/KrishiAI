@@ -537,3 +537,9 @@ Ran ml.render_docs. Seven diagrams and 14 presentation pages. Candidate passed 3
 
 ## Demo.9 | build(release): seal Demo.10 private packages and updated model evidence
 Ran ml.package_demo, delivery.py verify, bundled verify_mac.sh and shasum -a256 -c SHA256SUMS.txt. All 158 entries passed. Manifest digest 1c3ec1bdde9238de0f3a380b9a121e16953f52f7334c1108869ca1ff7fa7b2b7. Device disconnected.
+
+## Demo.10 | Physical upgrade and offline verification
+Verified the signed Field update and eight guest IDs. Ran the connected
+probe in airplane mode and qa.android.compare.summarize on the private
+ten folder. All 242 decisions matched and 24 PDF pages reopened. Mac
+regression passed. See A55_DEMO10.md for counts and timings.
