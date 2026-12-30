@@ -44,6 +44,10 @@ class MainActivity : FlutterActivity() {
                         fun arg(name: String) = requireNotNull(call.argument<String>(name))
                         val owner = call.argument<Int>("owner") ?: 0
                         when (call.method) {
+                            // Builds without a private Google services file remain local.
+                            "firebaseConfigured" -> result.success(
+                                resources.getIdentifier("google_app_id", "string", packageName) != 0
+                            )
                             "importGuest" -> {
                                 require(owner > 0)
                                 result.success(select(owner).importShared(applicationContext))

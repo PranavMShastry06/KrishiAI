@@ -1,6 +1,7 @@
 import 'supplier.dart';
 import 'forecast.dart';
 import 'accounts.dart';
+import 'cloud.dart';
 import 'harvest.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -101,6 +102,8 @@ class Krishi extends StatefulWidget {
   final Member? member;
   final Accounts? accounts;
   final Future<void> Function()? logout;
+  final Cloud? cloud;
+  final Future<void> Function()? migrate;
   const Krishi(
     this.prefs, {
     super.key,
@@ -108,6 +111,8 @@ class Krishi extends StatefulWidget {
     this.member,
     this.accounts,
     this.logout,
+    this.cloud,
+    this.migrate,
   });
   @override
   State<Krishi> createState() => _KrishiState();
@@ -1306,7 +1311,28 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                   prefixIcon: const Icon(Icons.badge_outlined),
                 ),
               ),
-            Text(t.localOnly),
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  widget.cloud != null
+                      ? Icons.cloud_done_outlined
+                      : Icons.phone_android,
+                ),
+                title: Text(
+                  widget.cloud != null
+                      ? t.cloudInfo
+                      : owner == 0
+                      ? t.guestNote
+                      : t.localOnly,
+                ),
+              ),
+            ),
+            if (widget.migrate != null)
+              row(
+                Icons.cloud_upload_outlined,
+                t.migrate,
+                () => run(widget.migrate!),
+              ),
             row(
               Icons.logout,
               t.signOut,
@@ -1388,36 +1414,45 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               ),
             ),
           const SizedBox(height: 20),
-          primary(t.save, () {
-            if (owner > 0) {
-              if (nickname.text.trim().length < 2) {
+          primary(
+            t.save,
+            () => run(() async {
+              if (owner > 0) {
+                if (nickname.text.trim().length < 2) {
+                  fail();
+                  return;
+                }
+                await widget.prefs.setString(
+                  pref('nickname'),
+                  nickname.text.trim(),
+                );
+              }
+              final address = host.text.trim().replaceFirst(RegExp(r'/+$'), '');
+              final u = Uri.tryParse(address);
+              if (u == null ||
+                  !u.hasAuthority ||
+                  u.host.isEmpty ||
+                  u.userInfo.isNotEmpty ||
+                  u.hasQuery ||
+                  u.hasFragment ||
+                  !(u.scheme == 'https' ||
+                      (u.scheme == 'http' &&
+                          [
+                            '127.0.0.1',
+                            'localhost',
+                            '192.168.31.239',
+                          ].contains(u.host)))) {
                 fail();
                 return;
               }
-              widget.prefs.setString(pref('nickname'), nickname.text.trim());
-            }
-            final address = host.text.trim().replaceFirst(RegExp(r'/+$'), '');
-            final u = Uri.tryParse(address);
-            if (u == null ||
-                !u.hasAuthority ||
-                u.host.isEmpty ||
-                u.userInfo.isNotEmpty ||
-                u.hasQuery ||
-                u.hasFragment ||
-                !(u.scheme == 'https' ||
-                    (u.scheme == 'http' &&
-                        [
-                          '127.0.0.1',
-                          'localhost',
-                          '192.168.31.239',
-                        ].contains(u.host)))) {
-              fail();
-              return;
-            }
-            if (owner == 0) widget.prefs.setString(pref('server'), address);
-            widget.prefs.setString(pref('lang'), code);
-            go('home');
-          }),
+              if (owner == 0) widget.prefs.setString(pref('server'), address);
+              await widget.prefs.setString(pref('lang'), code);
+              if (widget.cloud != null) {
+                await widget.cloud!.save(widget.prefs, widget.member!, code);
+              }
+              if (mounted) go('home');
+            }),
+          ),
         ];
       case 'import':
         return [

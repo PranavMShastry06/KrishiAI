@@ -101,5 +101,20 @@
   "welcome": "Welcome",
   "importGuest": "Copy shared guest scans to my farm",
   "retry": "Retry",
-  "place": "Town or village"
+  "place": "Town or village",
+  "cloudAccount": "Cloud",
+  "deviceAccount": "This phone",
+  "emailAddress": "Email address",
+  "forgot": "Forgot password?",
+  "resetSent": "If the account exists, check your inbox for a reset link.",
+  "invalidEmail": "Enter a valid email address.",
+  "cloudError": "Could not connect or sign in. Check your connection and account details.",
+  "migrate": "Copy profile to a new cloud account",
+  "migrationInfo": "Only your saved display name and preferences will be copied. Use a new password. Your local account and scans stay on this phone.",
+  "showPass": "Show password",
+  "hidePass": "Hide password",
+  "cloudInfo": "Profile syncs across devices. Scans stay on this phone.",
+  "shortLocal": "Local account only",
+  "guestNote": "Guest history is shared on this phone.",
+  "passHint": "Use 10–128 characters."
 }

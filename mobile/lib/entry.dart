@@ -11,6 +11,16 @@ class Entry extends StatefulWidget {
 class _EntryState extends State<Entry> {
   static const vault = FlutterSecureStorage();
   Accounts? accounts;
+  Cloud? cloud;
+  Member? migration;
+  bool online = false, reveal = false, resetSent = false;
+  String? validation;
+  void clearForm() {
+    password.clear();
+    reveal = error = resetSent = false;
+    validation = null;
+  }
+
   Member? member;
   bool languageChanged = false;
   bool boot = true,
@@ -34,8 +44,29 @@ class _EntryState extends State<Entry> {
       accounts =
           widget.store ??
           await Accounts.open(databaseFactory, 'krishi_accounts.db');
-      final token = await vault.read(key: 'session');
-      if (token != null) member = await accounts!.restore(token);
+      if (widget.store == null &&
+          Platform.isAndroid &&
+          await const MethodChannel('krishi/field')
+                  .invokeMethod<bool>('firebaseConfigured') ==
+              true) {
+        cloud = await Cloud.open();
+        online = cloud != null;
+        if (cloud?.auth.currentUser != null) {
+          member = await cloud!.enter(
+            accounts!,
+            widget.prefs,
+            lang,
+            restore: true,
+          );
+        }
+      }
+      if (member == null) {
+        final token = await vault.read(key: 'session');
+        if (token != null) {
+          member = await accounts!.restore(token);
+          if (member != null) online = false;
+        }
+      }
     } catch (_) {
       error = true;
     }
@@ -50,13 +81,63 @@ class _EntryState extends State<Entry> {
     super.dispose();
   }
 
-  Future<void> login() async {
+  Future<void> login(AppLocalizations t, {bool reset = false}) async {
     if (busy) return;
+    final email = name.text.trim();
+    String? problem;
+    if (online && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      problem = t.invalidEmail;
+    } else if (!online && (email.length < 2 || email.length > 40)) {
+      problem = t.userName;
+    } else if (!reset &&
+        (password.text.isEmpty ||
+            ((!online || register) &&
+                (password.text.length < 10 || password.text.length > 128)))) {
+      problem = t.passHint;
+    }
+    if (problem != null) {
+      setState(() {
+        validation = problem;
+        error = resetSent = false;
+      });
+      return;
+    }
+    validation = null;
+    resetSent = false;
     setState(() {
       busy = true;
       error = false;
     });
     try {
+      if (online) {
+        final service = cloud!;
+        if (reset) {
+          await service.auth.sendPasswordResetEmail(email: email);
+          resetSent = true;
+          return;
+        }
+        if (register) {
+          await service.auth.createUserWithEmailAndPassword(
+            email: email,
+            password: password.text,
+          );
+        } else {
+          await service.auth.signInWithEmailAndPassword(
+            email: email,
+            password: password.text,
+          );
+        }
+        member = await service.enter(
+          accounts!,
+          widget.prefs,
+          lang,
+          create: register,
+          copy: migration,
+        );
+        migration = null;
+        return;
+      }
+      if (cloud?.auth.currentUser != null) await cloud!.auth.signOut();
       final user = await accounts!.authenticate(
         name.text,
         password.text,
@@ -71,7 +152,12 @@ class _EntryState extends State<Entry> {
       member = user;
     } catch (_) {
       error = true;
+      // A failed profile read must not leave a newly authenticated session.
+      if (online && !reset && cloud?.auth.currentUser != null) {
+        await cloud!.auth.signOut();
+      }
     } finally {
+      reveal = false;
       password.clear();
       if (mounted) setState(() => busy = false);
     }
@@ -79,7 +165,8 @@ class _EntryState extends State<Entry> {
 
   Future<void> logout() async {
     final current = member;
-    if (current != null) {
+    if (online && cloud != null) await cloud!.auth.signOut();
+    if (current != null && !online) {
       await accounts!.session(current.id, null);
       // The SQLite digest is already revoked. A vault error must not keep the account open.
       try {
@@ -89,7 +176,9 @@ class _EntryState extends State<Entry> {
       }
     }
     name.clear();
-    password.clear();
+    clearForm();
+    migration = null;
+    online = cloud != null;
     if (mounted) {
       setState(() {
         guest = false;
@@ -110,6 +199,19 @@ class _EntryState extends State<Entry> {
         member: member,
         accounts: accounts,
         logout: logout,
+        cloud: online && member != null ? cloud : null,
+        migrate: !online && cloud != null && member != null
+            ? () async {
+                final source = member;
+                await logout();
+                if (mounted) {
+                  setState(() {
+                    migration = source;
+                    online = register = true;
+                  });
+                }
+              }
+            : null,
       );
     }
     return MaterialApp(
@@ -141,18 +243,57 @@ class _EntryState extends State<Entry> {
                 padding: const EdgeInsets.all(22),
                 children: [
                   const Brand(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: Image.asset(
                       'assets/field/rice.jpg',
                       fit: BoxFit.cover,
-                      height: 132,
+                      height: 94,
                       excludeFromSemantics: true,
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(t.intro, style: Theme.of(context).textTheme.titleLarge),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      register ? t.register : t.signIn,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (migration != null)
+                    Text(t.migrationInfo)
+                  else if (cloud != null)
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final mode in [true, false])
+                          ChoiceChip(
+                            avatar: Icon(
+                              mode ? Icons.cloud_outlined : Icons.phone_android,
+                              size: 18,
+                            ),
+                            label: Text(
+                              mode ? t.cloudAccount : t.deviceAccount,
+                            ),
+                            selected: online == mode,
+                            onSelected: busy
+                                ? null
+                                : (_) => setState(() {
+                                    clearForm();
+                                    name.clear();
+                                    online = mode;
+                                  }),
+                          ),
+                      ],
+                    )
+                  else
+                    Text(
+                      t.shortLocal,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
@@ -188,26 +329,56 @@ class _EntryState extends State<Entry> {
                   TextField(
                     enabled: !busy,
                     controller: name,
+                    keyboardType: online
+                        ? TextInputType.emailAddress
+                        : TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: t.userName,
-                      prefixIcon: const Icon(Icons.person_outline),
+                      labelText: online ? t.emailAddress : t.userName,
+                      prefixIcon: Icon(
+                        online ? Icons.mail_outline : Icons.person_outline,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     enabled: !busy,
                     controller: password,
-                    obscureText: true,
+                    obscureText: !reveal,
+                    onSubmitted: (_) => login(t),
                     enableSuggestions: false,
                     autocorrect: false,
                     decoration: InputDecoration(
-                      labelText: t.password,
+                      labelText: online && !register
+                          ? t.password.split(' (').first
+                          : t.password,
+                      suffixIcon: IconButton(
+                        tooltip: reveal ? t.hidePass : t.showPass,
+                        icon: Icon(
+                          reveal
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: busy
+                            ? null
+                            : () => setState(() => reveal = !reveal),
+                      ),
                       prefixIcon: const Icon(Icons.lock_outline),
                     ),
                   ),
-                  if (error)
+                  if (online && !register)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: busy ? null : () => login(t, reset: true),
+                        child: Text(t.forgot),
+                      ),
+                    ),
+                  if (resetSent) Text(t.resetSent),
+                  if (error || validation != null)
                     Text(
-                      t.loginError,
+                      validation ?? (online ? t.cloudError : t.loginError),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -217,27 +388,36 @@ class _EntryState extends State<Entry> {
                     const LinearProgressIndicator()
                   else ...[
                     FilledButton(
-                      onPressed: login,
+                      onPressed: () => login(t),
                       child: Text(register ? t.register : t.signIn),
                     ),
                     TextButton(
                       onPressed: () => setState(() {
+                        clearForm();
+                        migration = null;
                         register = !register;
                         error = false;
                       }),
                       child: Text(register ? t.signIn : t.register),
                     ),
-                    OutlinedButton(
-                      onPressed: () async {
-                        await widget.prefs.setString('lang', lang);
-                        password.clear();
-                        if (mounted) setState(() => guest = true);
-                      },
-                      child: Text(t.guest),
-                    ),
+                    if (migration == null)
+                      OutlinedButton(
+                        onPressed: () async {
+                          await widget.prefs.setString('lang', lang);
+                          clearForm();
+                          if (mounted) setState(() => guest = true);
+                        },
+                        child: Text(t.guest),
+                      ),
                   ],
                   const SizedBox(height: 12),
-                  Text(t.localOnly),
+                  if (migration == null)
+                    Center(
+                      child: Text(
+                        t.guestNote,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
                 ],
               ),
             ),

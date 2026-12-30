@@ -564,3 +564,6 @@ Installed FlutterFire dependencies and Firebase CLI 16.0.1 locally. flutter pub 
 
 ## CropSentry | feat(auth): isolate Firebase identities and limit profile migration fields
 Ran flutter test including SQLite owner separation and the explicit five-field profile contract. All 37 standard tests passed. No scan payload is included.
+
+## CropSentry | feat(auth): add cloud and local entry, recovery and opt-in profile copy
+Android local build 0.3.0+9 passed APK asset and signer checks. In-place install retained 26 existing files. Verified login and logout on A55, saved three local screenshots. Entry validation and password masking test passed. Updated six language resources. SHOTS baselines refreshed locally and rerun successfully.
