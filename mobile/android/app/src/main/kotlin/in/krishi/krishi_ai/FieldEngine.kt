@@ -46,7 +46,8 @@ class FieldEngine(private val context: Context) {
             bounds.outWidth.toLong()*bounds.outHeight <= 20000000 &&
             bounds.outMimeType in listOf("image/jpeg","image/png","image/webp"))
         val exif = ExifInterface(path)
-        val options = BitmapFactory.Options()
+        // The platform defaults to zero. Start at full size before computing the divisor.
+        val options = BitmapFactory.Options().apply { inSampleSize = 1 }
         while (max(bounds.outWidth,bounds.outHeight)/options.inSampleSize > 2000)
             options.inSampleSize *= 2
         val raw = requireNotNull(BitmapFactory.decodeFile(path, options))

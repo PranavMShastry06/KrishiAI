@@ -426,3 +426,16 @@ The final HTTP regression preserved 162 completions, 161 correct labels,
 162 decodable overlays, 53/69 damage hits and zero pest alerts on 133
 controls. Independent challenges are separate. Git fsck --full returned
 success with dangling objects left intact. No phone or emulator, ₹0 spent.
+
+## December 30 | Android decoder recovery
+Verified Demo.7 with .venv/bin/python delivery.py verify and all 136 hashes.
+Installed Field alongside the differently signed primary app using adb install
+--user 0 -r. On a Galaxy A55 running Android 17, selecting the credited tea
+photo twice produced "Model unavailable". A temporary test instrumentation
+replayed the picker file and traced division by zero to FieldEngine.decode.
+Initialize inSampleSize to 1 before downsampling. Ran ./build_mac.sh for
+both variants, verified Field's signer and updated with adb install --user 0
+--no-incremental -r artifacts/field/KrishiAI-Field.apk. Version 0.1.5+6
+retained language and offline mode. The same native scan now completed
+with punctures (score 0.999774). Gallery to saved report also succeeded.
+No uninstall, model change or app data reset.
