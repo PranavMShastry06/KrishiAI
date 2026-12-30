@@ -1,5 +1,7 @@
 # Krishi AI field guide and implementation notes
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 See [Demo.9](DEMO9.md) for account setup and the current installation path.
 
 ## Android installation and user manual

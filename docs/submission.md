@@ -1,5 +1,7 @@
 # Krishi AI demonstration report
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 **December 30 follow-up.** [Demo.9](DEMO9.md) adds local accounts and photo-first capture. A [four-way classifier](CROP_ROUTING.md) scored 202/202 on familiar images but 21/94 on separately sourced community observations. It was excluded. See localized test results and user instructions in the follow-up.
 
 ## Abstract and problem

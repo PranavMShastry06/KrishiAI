@@ -1702,3 +1702,8 @@ crop routing research and a new private release. Laptop-only checks for
 this phase. Phone disconnected. Preserve Demo.8 and the four shipped
 models. The external routing gates failed. Keep explicit crop confirmation.
 Deadline December 31, 2026. Additional expenditure ₹0.
+
+## Final owner request
+Demo.10 prioritizes reliable four-crop operation, private accounts and
+a timeboxed crop recognition investigation. Keep the validation gates.
+Hardware testing requires a connected, explicitly authorized A55.

@@ -1,5 +1,7 @@
 # Krishi AI · Demonstration and viva
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 ## Demo.9 opening and additional viva questions
 
 Show the language selector and use guest mode for shared examples. Take a photograph before choosing the crop. Show the optional score and explain why it cannot measure severity. Use the server section below only for a separate, explicit guest demonstration.

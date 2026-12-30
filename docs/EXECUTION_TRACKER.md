@@ -162,3 +162,10 @@ on grouped training and validation only. Reserve observer-disjoint CC0
 observations for a single evaluation after selection. No automatic routing
 without independent source recall >=85% for every crop, macro F1 >=.90,
 and rejection >=95% on at least 100 unrelated and unsupported controls.
+
+## Demo.10 candidate
+Selected EfficientNet on validation, then rejected it on the reserved
+CC0 panel. No production or assisted crop routing. See CROP_ROUTING.md.
+Two APKs rebuilt at version 0.2.1+8. All laptop suites passed. The
+A55 was requested after the build. No device listed by adb. Next run
+the checklist in FINAL_ACCEPTANCE.md when connected.

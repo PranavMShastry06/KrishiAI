@@ -10,7 +10,7 @@ On macOS follow docs/MAC_SETUP.md. Use source ./mac_env.sh, .venv and
 live tests. Build private debug APKs with ./build_mac.sh. Preserve the
 Windows migration archive and every release. Only test devices with explicit authorization.
 
-Demo.9 is the current laptop-verified delivery. Preserve demo.2 through
+Demo.9 is the previous laptop-verified delivery. Preserve demo.2 through
 demo.9. See docs/DEMO9.md, docs/HARDWARE_VERIFICATION.md and docs/offline.md. Field is a
 separate app for signing conflicts. Never uninstall to resolve a conflict.
 Run python -m ml.panel_audit and python -m ml.evidence in the activated
@@ -32,3 +32,6 @@ Keep the fifth model quarantined. See docs/CROP_ROUTING.md for the failed
 independent checks. Preserve manual confirmation, guest records, local
 session boundaries and all earlier APKs. Use .venv/bin/python -m ml.brand_photos
 before Flutter checks on a new prepared checkout. No phone testing until requested.
+
+Demo.10 is the current laptop candidate. Preserve Demo.8 through Demo.10.
+See docs/FINAL_ACCEPTANCE.md. Never train on the reserved challenge.

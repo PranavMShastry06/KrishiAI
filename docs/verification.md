@@ -1,5 +1,7 @@
 ﻿# Verification and release notes
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 ## December 30 | Demo.9 laptop verification
 
 [Release evidence](DEMO9.md) and [routing experiment](CROP_ROUTING.md). The last device record remains Demo.8.

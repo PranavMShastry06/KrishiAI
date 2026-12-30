@@ -1,5 +1,7 @@
 # Krishi AI on Apple Silicon
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 Run from the repository root. Keep the trusted local checkpoints, private
 datasets, runtime AAR and verified mobile assets separate from Git.
 Use Homebrew Python 3.11. The scripts install packages only in .venv.

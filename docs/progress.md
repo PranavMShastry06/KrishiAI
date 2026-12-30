@@ -531,3 +531,6 @@ Collected 143 distinct CC0 iNaturalist cases after screening. No shared observat
 
 ## Demo.9 | test(ml): compare calibrated crop heads and quantify border shortcuts
 Ran ml.router_compare and evaluate_reserved on the M5. EfficientNet-B0 validation macro F1 .972, but 5/37 correct supported and 81/106 correct rejections on the reserved panel. No router deployment.
+
+## Demo.9 | docs(submission): distinguish final laptop results from prior device acceptance
+Ran ml.render_docs. Seven diagrams and 14 presentation pages. Candidate passed 36 Python, 35 regular Flutter and 21 live tests plus opt-in screenshots. No authorized device listed.

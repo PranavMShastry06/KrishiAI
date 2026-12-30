@@ -1,5 +1,7 @@
 # Architecture
 
+[Demo.10 submission guide and current verification limits](FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. Earlier device results apply only to Demo.8.
+
 Demo.9 introduces a local account gate and separate guest and member folders. See [account and storage architecture](DEMO9.md), [ER and workflow diagrams](diagrams.md) and [experimental routing](CROP_ROUTING.md). A crop choice is mandatory before offline inference.
 
 ## Local scans
