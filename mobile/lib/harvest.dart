@@ -39,7 +39,11 @@ ThemeData harvest(bool dark) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(48, 54),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        textStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontWeight: FontWeight.w700,
+          fontSize: 16,
+        ),
       ),
     ),
     cardTheme: CardThemeData(
@@ -52,6 +56,7 @@ ThemeData harvest(bool dark) {
       iconColor: scheme.primary,
       shape: shape,
       titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: scheme.onSurface,

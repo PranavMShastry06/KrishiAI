@@ -495,3 +495,6 @@ Verified four gallery hashes and CC BY credits. flutter gen-l10n and flutter ana
 
 ## Demo.9 | feat(auth): add local sign-in, separate scan stores and explicit guest import
 Flutter analysis and 26 tests passed. Field compiled with per-member folders. Private accounts force local mode. Guest keeps Demo.8 scans. Disabled Android backup for the new account store. Phone checks declined.
+
+## Demo.9 | feat(farm): add dashboard, crop cards, scan navigation and accessible decision cards
+26 regular Flutter tests and 21 live Flutter cases passed. Rendered home, crop, camera and profile widget screenshots. Confidence is in details, not a severity bar.

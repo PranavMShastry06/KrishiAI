@@ -147,6 +147,21 @@ class _KrishiState extends State<Krishi> {
   String? activity;
   Map report = {};
   List records = [], shops = [];
+  @override
+  void initState() {
+    super.initState();
+    if (widget.logout != null && offline) refreshFarm();
+  }
+
+  Future<void> refreshFarm() async {
+    try {
+      final data = await loadRecords();
+      if (mounted && offline) setState(() => records = data);
+    } on PlatformException {
+      if (mounted) fail();
+    }
+  }
+
   String forecast = '';
   final weatherCache = ForecastCache();
   String historyQuery = '';
@@ -260,6 +275,7 @@ class _KrishiState extends State<Krishi> {
         'timestamp': DateTime.now().toIso8601String(),
       });
       report = jsonDecode(raw!);
+      records = [report, ...records];
       pendingPhoto = null;
       back = 'home';
       go('report');
@@ -532,7 +548,7 @@ class _KrishiState extends State<Krishi> {
     String? thumbnail,
   }) => ListTile(
     subtitle: detail == null ? null : Text(detail),
-    contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+    contentPadding: const EdgeInsets.symmetric(vertical: 3, horizontal: 14),
     leading: thumbnail == null
         ? Icon(
             icon,
@@ -673,6 +689,208 @@ class _KrishiState extends State<Krishi> {
     );
   });
 
+  Widget navigation() {
+    final tabs = [t.homeTab, t.farmTab, t.scanTab, t.shopTab, t.profile];
+    final icons = [
+      Icons.home_rounded,
+      Icons.grass,
+      Icons.center_focus_strong,
+      Icons.storefront,
+      Icons.person_outline,
+    ];
+    final actions = <VoidCallback>[
+      () => go('home'),
+      history,
+      () => go('crop'),
+      () => nearby(false),
+      () => go('settings'),
+    ];
+    final index = [
+      'home',
+      'history',
+      'crop',
+      'shops',
+      'settings',
+    ].indexOf(page);
+    return Material(
+      color: dark ? const Color(0xff1b372c) : Colors.white,
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            for (int i = 0; i < tabs.length; i++)
+              Expanded(
+                child: Semantics(
+                  selected: i == index,
+                  button: true,
+                  child: InkWell(
+                    onTap: busy ? null : actions[i],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 6,
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              color: i == 2
+                                  ? emerald
+                                  : i == index
+                                  ? mint
+                                  : Colors.transparent,
+                            ),
+                            child: Icon(
+                              icons[i],
+                              size: i == 2 ? 28 : 23,
+                              color: i == 2
+                                  ? Colors.white
+                                  : i == index
+                                  ? forest
+                                  : null,
+                            ),
+                          ),
+                          Text(
+                            tabs[i],
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget farmCounts() {
+    final damage = records
+        .where(
+          (r) =>
+              r['status'] == 'completed' &&
+              [
+                'chewing',
+                'dead_heart',
+                'white_head',
+                'punctures',
+              ].contains(r['damage_type']),
+        )
+        .length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${records.length} · ${t.history}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            Text('$damage · ${t.probable}'),
+            for (final key in crops)
+              if (records.any((r) => r['crop'] == key))
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(local(key))),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value:
+                              records.where((r) => r['crop'] == key).length /
+                              records.length,
+                          minHeight: 8,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                      Text(
+                        "   ${records.where((r) => r['crop'] == key).length}",
+                      ),
+                    ],
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget decisionCard() {
+    final green =
+        report['status'] == 'completed' && report['damage_type'] == 'healthy';
+    final alert =
+        report['status'] == 'completed' &&
+        [
+          'chewing',
+          'punctures',
+          'white_head',
+          'dead_heart',
+        ].contains(report['damage_type']);
+    final color = green
+        ? emerald
+        : alert
+        ? const Color(0xff982e23)
+        : const Color(0xff815208);
+    final lines = summary
+        .split('\n')
+        .skip(2)
+        .where((line) => !line.startsWith(t.score))
+        .toList();
+    return Card(
+      color: green
+          ? const Color(0xffdcf5e4)
+          : alert
+          ? const Color(0xffffe6de)
+          : const Color(0xffffedc5),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  green
+                      ? Icons.check_circle_outline
+                      : alert
+                      ? Icons.bug_report_outlined
+                      : Icons.info_outline,
+                  color: color,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    local(report['crop']),
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              lines.isEmpty ? summary : lines.join('\n'),
+              style: const TextStyle(color: forest, fontSize: 17, height: 1.45),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> body() {
     switch (page) {
       case 'intro':
@@ -701,13 +919,15 @@ class _KrishiState extends State<Krishi> {
                   horizontal: 18,
                   vertical: 8,
                 ),
-                leading: CircleAvatar(
-                  child: Icon(switch (key) {
-                    'rice' => Icons.grass,
-                    'maize' => Icons.spa_outlined,
-                    'soybean' => Icons.eco_outlined,
-                    _ => Icons.local_florist_outlined,
-                  }),
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'assets/field/$key.jpg',
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
                 ),
                 title: Text(
                   local(key),
@@ -722,6 +942,16 @@ class _KrishiState extends State<Krishi> {
       case 'capture':
         return [
           heading(local(crop)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Image.asset(
+              'assets/field/$crop.jpg',
+              height: 115,
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+          const SizedBox(height: 14),
           Text(t.pilot),
           Text(t.intro),
           Text(switch (crop) {
@@ -746,6 +976,16 @@ class _KrishiState extends State<Krishi> {
           Text(t.offlineHint),
           const SizedBox(height: 16),
           primary(t.analysePhoto, analyse),
+          row(
+            Icons.camera_alt_outlined,
+            t.camera,
+            () => capture(ImageSource.camera),
+          ),
+          row(
+            Icons.photo_library_outlined,
+            t.gallery,
+            () => capture(ImageSource.gallery),
+          ),
           row(Icons.arrow_back, t.backLabel, previous),
         ];
       case 'history':
@@ -844,26 +1084,35 @@ class _KrishiState extends State<Krishi> {
       case 'report':
         return [
           heading(t.report),
-          if (report['status'] == 'completed' && report['confidence'] is num)
-            LinearProgressIndicator(
-              value: (report['confidence'] as num).toDouble().clamp(0, 1),
-              minHeight: 10,
-              borderRadius: BorderRadius.circular(6),
-              semanticsLabel: t.score,
-            )
-          else if (report['status'] == 'uncertain')
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Icon(Icons.warning_amber_rounded, size: 36),
+          decisionCard(),
+          if (offline) Text(t.localSaved),
+          if (offline && report['photo'] != null) photograph(report['photo']),
+          ExpansionTile(
+            title: Text(
+              report['confidence'] is num && report['status'] == 'completed'
+                  ? '${t.details} · ${t.score}'
+                  : t.details,
             ),
-          if (offline) ...[
-            Text(t.localSaved),
-            if (report['photo'] != null) photograph(report['photo']),
-          ],
-          SelectableText(
-            summary,
-            style: const TextStyle(fontSize: 20, height: 1.55),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  '#${report["id"] ?? report["scan_id"]} · ${report["created_at"] ?? ""}\n${report["confidence"] is num ? "${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%" : ""}\n${t.focus}',
+                ),
+              ),
+            ],
           ),
+          if (owner > 0)
+            row(
+              Icons.flag_outlined,
+              t.flag,
+              () => run(() async {
+                await widget.accounts!.flag(owner, report['id']);
+                messenger.currentState?.showSnackBar(
+                  SnackBar(content: Text('✓ ${t.flag}')),
+                );
+              }),
+            ),
           const Divider(height: 44),
           if (offline) Text(t.offlineHint),
           if (!offline && report['status'] == 'completed')
@@ -998,7 +1247,11 @@ class _KrishiState extends State<Krishi> {
               value: offline,
               onChanged: (value) {
                 widget.prefs.setBool(pref('offline'), value);
-                setState(() => offline = value);
+                setState(() {
+                  records = [];
+                  offline = value;
+                });
+                if (value) refreshFarm();
               },
             ),
           language,
@@ -1117,41 +1370,100 @@ class _KrishiState extends State<Krishi> {
         ];
       default:
         return [
-          Container(
-            padding: const EdgeInsets.all(24),
-            margin: const EdgeInsets.only(bottom: 22),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: dark
-                    ? const [Color(0xff183f31), Color(0xff303a2b)]
-                    : const [Color(0xffdeedcf), Color(0xfff4ecd0)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          Row(
+            children: [
+              Icon(
+                offline ? Icons.offline_pin : Icons.cloud_done_outlined,
+                color: dark ? mint : emerald,
+                size: 18,
               ),
-              borderRadius: BorderRadius.circular(26),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ClipRRect(
-                  borderRadius: BorderRadius.all(Radius.circular(16)),
-                  child: FieldHeader(),
-                ),
-                heading(t.scan),
-                Text(
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
                   offline ? t.onDevice : base,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                Text(t.intro),
-                const SizedBox(height: 24),
-                primary(t.crop, () => go('crop')),
+              ),
+            ],
+          ),
+          if (widget.member != null)
+            heading('${t.welcome}, ${widget.member!.name}'),
+          const SizedBox(height: 14),
+          HarvestBanner(t.scan, t.intro, t.crop, () => go('crop')),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                row(Icons.history, t.history, history),
+                row(
+                  Icons.cloud_outlined,
+                  t.weather,
+                  () => nearby(true),
+                  detail: forecast.isEmpty
+                      ? null
+                      : '${stale ? t.stale : ""} ${forecast.split("\n").take(3).join(" ")}',
+                ),
+                row(Icons.storefront, t.shops, () => nearby(false)),
               ],
             ),
           ),
-          row(Icons.history, t.history, history),
-          const Divider(),
-          row(Icons.cloud_outlined, t.weather, () => nearby(true)),
-          row(Icons.storefront, t.shops, () => nearby(false)),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, c) => Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                for (final key in crops)
+                  SizedBox(
+                    width: (c.maxWidth - 10) / 2,
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: commands[local(key)],
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Image.asset(
+                              'assets/field/$key.jpg',
+                              fit: BoxFit.cover,
+                              height: 86,
+                              cacheWidth: 450,
+                              excludeFromSemantics: true,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                local(key),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (records.isNotEmpty) ...[
+            farmCounts(),
+            for (final r in records.take(2))
+              row(
+                Icons.article_outlined,
+                local(r['crop']),
+                () {
+                  report = r;
+                  recentServerPhoto = null;
+                  back = 'home';
+                  go('report');
+                },
+                detail: r['created_at'],
+                thumbnail: offline ? r['photo'] : null,
+              ),
+          ],
           row(Icons.settings_outlined, t.settings, () => go('settings')),
           row(Icons.help_outline, t.help, () => go('help')),
         ];
@@ -1189,6 +1501,10 @@ class _KrishiState extends State<Krishi> {
             if (!didPop && !busy && !root) previous();
           },
           child: Scaffold(
+            bottomNavigationBar:
+                ['home', 'history', 'crop', 'shops', 'settings'].contains(page)
+                ? navigation()
+                : null,
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               leading: root
