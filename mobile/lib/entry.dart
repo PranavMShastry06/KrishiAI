@@ -150,7 +150,18 @@ class _EntryState extends State<Entry> {
                     children: [
                       for (final e in names.entries)
                         ChoiceChip(
-                          label: Text(e.value),
+                          label: Text(
+                            e.value,
+                            style: const TextStyle(
+                              fontFamilyFallback: [
+                                'Noto Sans Kannada',
+                                'Noto Sans Devanagari',
+                                'Noto Sans Telugu',
+                                'Noto Sans Tamil',
+                                'Noto Sans Malayalam',
+                              ],
+                            ),
+                          ),
                           selected: lang == e.key,
                           onSelected: busy
                               ? null

@@ -513,3 +513,6 @@ All six localized phone layout tests passed at 360×740 with member-specific lan
 
 ## Demo.9 | test(ml): measure cross-source routing failures and replay the five-model chain
 Collected 270 credited CC BY images with ml.crop_external. 21/94 correct species and 45/176 rejections. ml.crop_replay passed probability parity on 202 panel cases. The fifth graph remains quarantined.
+
+## Demo.9 | test(ui): render private English screens and verify native-script language selectors
+Opt-in golden rendering passed at 412×915. Inspected menu scripts, credited imagery and camera preview. Both 0.2.0+7 APKs built with all eight approved assets. Screens are Flutter fixtures, not handset captures.

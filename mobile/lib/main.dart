@@ -665,7 +665,18 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     children: [
       for (final n in names.entries)
         ChoiceChip(
-          label: Text(n.value),
+          label: Text(
+            n.value,
+            style: const TextStyle(
+              fontFamilyFallback: [
+                'Noto Sans Kannada',
+                'Noto Sans Devanagari',
+                'Noto Sans Telugu',
+                'Noto Sans Tamil',
+                'Noto Sans Malayalam',
+              ],
+            ),
+          ),
           selected: code == n.key,
           onSelected: (_) => setState(() => code = n.key),
         ),
