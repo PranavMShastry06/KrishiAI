@@ -10,8 +10,8 @@ On macOS follow docs/MAC_SETUP.md. Use source ./mac_env.sh, .venv and
 live tests. Build private debug APKs with ./build_mac.sh. Preserve the
 Windows migration archive and every release. Only test devices with explicit authorization.
 
-Demo.8 is the current private Android delivery. Preserve demo.2 through
-demo.8. See docs/HARDWARE_VERIFICATION.md and docs/offline.md. Field is a
+Demo.9 is the current laptop-verified delivery. Preserve demo.2 through
+demo.9. See docs/DEMO9.md, docs/HARDWARE_VERIFICATION.md and docs/offline.md. Field is a
 separate app for signing conflicts. Never uninstall to resolve a conflict.
 Run python -m ml.panel_audit and python -m ml.evidence in the activated
 environment when refreshing evaluation. Keep individual flags local.
@@ -27,3 +27,8 @@ Keep soybean eb38ffc51483-temperature-v1 and its caution. See
 docs/soy-progress.md. The eight-view trial failed control gates.
 The 65 external cases are now regression data. Require fresh site groups
 for further improvement claims. Preserve demo.7 and both debug variants.
+
+Keep the fifth model quarantined. See docs/CROP_ROUTING.md for the failed
+independent checks. Preserve manual confirmation, guest records, local
+session boundaries and all earlier APKs. Use .venv/bin/python -m ml.brand_photos
+before Flutter checks on a new prepared checkout. No phone testing until requested.

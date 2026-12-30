@@ -2,10 +2,30 @@
 
 ## Persistent data
 
-SQLite holds one table for scan history. The following diagram shows the logical relationship to files. The file entries are outside SQLite.
+The optional server stores SCANS. The Android account database stores MEMBERS and FEEDBACK. LOCAL_SCAN represents private files partitioned by account, with shared guest files outside member folders. The following diagram shows the logical relationship to files. The file entries are outside SQLite.
 
 ```mermaid
 erDiagram
+    MEMBERS {
+        integer id PK
+        string handle UK
+        string name
+        string salt
+        blob verifier
+        string session UK
+    }
+    FEEDBACK {
+        integer owner FK
+        string scan
+    }
+    MEMBERS ||--o{ FEEDBACK : flags
+    MEMBERS ||--o{ LOCAL_SCAN : owns
+    LOCAL_SCAN {
+        string uuid PK
+        string crop
+        string created_at
+        string status
+    }
     SCANS {
         integer id PK
         string crop
@@ -27,6 +47,8 @@ erDiagram
 ```mermaid
 flowchart LR
     farmer[Farmer] --> select([Select language and crop])
+    farmer --> access([Sign in locally or use guest])
+    access --> importShared([Copy guest records explicitly])
     farmer --> scan([Submit a photograph])
     scan --> phone[On-device CPU model]
     phone --> privateFiles[(Private photo and JSON)]
@@ -81,7 +103,12 @@ The phone offers local CPU inference or an explicit private server connection. T
 ```mermaid
 flowchart LR
     subgraph Android
-        U[Farmer] --> A[Flutter dashboard]
+        U[Farmer] --> Login[Language and account]
+        Login -->|Guest| A[Flutter dashboard]
+        Login -->|Register or sign in| Verify[PBKDF2 verifier]
+        Verify <--> Members[(SQLite members and feedback)]
+        Verify --> Secret[Platform secure session]
+        Secret --> A
         C[Camera or gallery] --> A
         A <--> V[Android speech services]
         A --> D[Save or share text or PDF]
@@ -146,12 +173,15 @@ The user can review scans later, switch languages and open optional utilities fr
 
 ```mermaid
 flowchart LR
-    A[Choose language] --> B[Dashboard]
+    A[Choose language] --> Account[Local login or guest] --> B[Dashboard]
     B --> C[Choose crop]
     C --> P[Photo options]
     P --> D[Camera or gallery]
     D -->|Cancel| P
-    D -->|Select photo| E[Upload to private API]
+    B -->|Local photo first| D
+    D -->|Confirm crop| Q[Android quality gates and ONNX]
+    Q -->|Save to scoped history| F
+    D -->|Guest server option| E[Upload to private API]
     E -->|Invalid image or network error| D
     E -->|Stored result| F[Localized report]
     B --> H[Scan history]

@@ -1,5 +1,7 @@
 # Krishi AI
 
+[Demo.9 installation and demonstration](docs/DEMO9.md) · [Crop routing results](docs/CROP_ROUTING.md). Capture first, then confirm the crop. Registered accounts are local. Guest mode retains the optional private server.
+
 **AI-Based Detection of Insect-Related Crop Damage** is a private Android demonstration that suggests a possible cause from plant symptoms even when no insect is visible. Fresh installations default to on-device CPU inference. FastAPI remains an optional mode for Grad-CAM and shared history. A fresh clone contains no weights. See the [offline guide and acceptance checklist](docs/offline.md) before demonstrating on a phone.
 
 | Crop | Local experimental model | Correct accepted / reviewed test | Correct damage alerts / damage examples |
@@ -15,7 +17,7 @@
 
 These are offline results on screened panels. Index groups cannot guarantee independent farms. Soybean calibration was evaluated on a previously examined test panel. A symptom match suggests a possible pest and cannot confirm a species or justify treatment.
 
-## Demo.8 on macOS and Android
+## Demo.9 on macOS and Android
 
 See [hardware verification](docs/HARDWARE_VERIFICATION.md) for the Android decoder fix and device results.
 Read [Mac setup](docs/MAC_SETUP.md) and [installation and field guide](docs/offline.md).
@@ -31,7 +33,7 @@ Use [verify.bat](verify.bat) on the prepared laptop. Reserve [deploy.bat](deploy
 - [Ten-minute script and 80 viva answers](docs/rehearsal.md)
 - [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
 
-The private bundle opens at `artifacts/release/KrishiAI-v0.1.5-demo.8/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.2 through demo.7 bundles remain separate.
+The private bundle opens at `artifacts/release/KrishiAI-v0.2.0-demo.9/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.2 through demo.8 bundles remain separate.
 
 This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. The existing maize, rice and soybean models are unchanged.
 

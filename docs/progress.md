@@ -516,3 +516,6 @@ Collected 270 credited CC BY images with ml.crop_external. 21/94 correct species
 
 ## Demo.9 | test(ui): render private English screens and verify native-script language selectors
 Opt-in golden rendering passed at 412×915. Inspected menu scripts, credited imagery and camera preview. Both 0.2.0+7 APKs built with all eight approved assets. Screens are Flutter fixtures, not handset captures.
+
+## Demo.9 | docs(demo): publish account diagrams, crop rejection evidence and laptop acceptance
+36 Python, 35 regular Flutter and 21 separately executed live cases passed. Static analysis clean. JVM checks matched 124 tensors and 202 decisions. Seven diagrams, ten species rows and 14 slide pages rendered. Physical acceptance remains deferred.

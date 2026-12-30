@@ -1,5 +1,7 @@
 # Krishi AI demonstration report
 
+**December 30 follow-up.** [Demo.9](DEMO9.md) adds local accounts and photo-first capture. A [four-way classifier](CROP_ROUTING.md) scored 202/202 on familiar images but 21/94 on separately sourced community observations. It was excluded. See localized test results and user instructions in the follow-up.
+
 ## Abstract and problem
 
 A farmer may find damaged leaves or shoots after the insect has gone. Krishi AI explores whether a phone photo of the symptom can suggest a plausible insect group and identify situations where a specialist should inspect the plant. The Android app uses local ONNX models or an optional private CPU server. It supports English, Kannada, Hindi, Telugu, Tamil and Malayalam. The prototype covers selected damage patterns in four crops. Tea requires a single leaf photographed on white paper.

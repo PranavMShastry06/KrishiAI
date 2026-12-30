@@ -133,3 +133,17 @@ require macro F1 >= .90 including abstentions, each recall >= .85,
 >=95% rejection on at least 100 unsupported examples spanning five
 crops and unrelated scenes, and >=.85 recall per independent crop source.
 Missing evidence blocks deployment. Do not tune on held-out results.
+
+## December 30 | Demo.9 laptop acceptance
+
+Completed local profile, SQLite, secure session, guest copy, six-language
+UI, photo-first confirmation, map filtering, weather and voice changes.
+Reports and offline damage models remain available. See DEMO9.md and
+CROP_ROUTING.md. The external trial failed. No automatic production routing.
+Do not change thresholds using the challenge results. Future work needs
+matched, site-separated cohorts with additional background controls.
+
+The owner deferred phone tests. Next authorized hardware task is a
+non-destructive Field upgrade from Demo.8. Verify account isolation,
+secure session restart, repeated guest import, six-language speech,
+PDF, maps, TalkBack, true airplane mode and the native replay.

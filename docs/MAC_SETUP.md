@@ -61,7 +61,7 @@ before rerunning. For a persistent local API use ./start_mac.sh and run
 The primary private debug APK belongs in mobile/build/app/outputs/flutter-apk/.
 Build checks enforce the tracked eight-file inventory before and after assembly.
 Keep all APKs local. Only use ./deploy_mac.sh during an explicitly authorized
-phone phase. It requires the verified demo.8 release folder and installs
+phone phase. It requires the verified demo.9 release folder and installs
 with data preservation. For an earlier Windows installation use ./deploy_mac.sh --field
 only during the phone phase. The companion APK is built first under
 artifacts/field. The two applications keep separate histories.
@@ -73,7 +73,13 @@ Packaging refuses to replace a previous delivery. Verify with
 python delivery.py verify. Use ./verify_mac.sh inside the private bundle
 for manifest verification only. Building and testing require the repository. Never uninstall to bypass a signing mismatch.
 
-For demo.8 keep the reviewed tea panel under artifacts/tea, gallery
+For demo.9 keep the reviewed tea panel under artifacts/tea, gallery
 under artifacts/demo7-samples and all four .pt files under artifacts.
 Only a fresh tea audit needs python -m pip install pyarrow==27.0.0.
 See [tea reproduction](TEA.md). Never overwrite the current checkpoints.
+
+Demo.9 also requires the private gallery for screens. Run
+`.venv/bin/python -m ml.brand_photos` from the checkout before Flutter
+tests. The build script performs this automatically. Run the screenshot
+command in [DEMO9.md](DEMO9.md) before a future packaging run. Preserve
+the original before.png separately. Do not bundle arbitrary screen captures.

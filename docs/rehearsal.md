@@ -1,5 +1,15 @@
 # Krishi AI · Demonstration and viva
 
+## Demo.9 opening and additional viva questions
+
+Show the language selector and use guest mode for shared examples. Take a photograph before choosing the crop. Show the optional score and explain why it cannot measure severity. Use the server section below only for a separate, explicit guest demonstration.
+
+**Why exclude automatic routing?** Only 21 of 94 new supported photos routed correctly. Just 45 of 176 unsupported photos were rejected. Familiar images masked the failure.
+
+**What happens after logout?** SQLite invalidates the token digest. The secure token is removed. Member files remain in their separate folder. Guest scans stay shared.
+
+**Did you collect the evaluation photographs?** No. These are credited downloaded datasets and observations. See [routing methods](CROP_ROUTING.md).
+
 ## Ten-minute presentation with live demonstration
 
 **0:00–1:00 | Open with a leaf.** Show a credited maize example. “Imagine finding this leaf after the feeding insect has left. Where would you look next? Our starting point is the damage that remains. We use a photograph to suggest a cause worth investigating. Several insects can produce similar symptoms, so we keep the recommendation provisional.” Ask the audience to identify the visible symptom before revealing the label.

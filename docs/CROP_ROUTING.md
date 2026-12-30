@@ -71,3 +71,5 @@ graph was evaluated for each accepted, correctly routed case.
 The laptop-only sequence completed 162 cases and got 161 correct.
 [Chain matrices](metrics/crop-chain.json) use the listed label order
 with an additional rejection column. No fifth graph is shipped.
+
+[Visualize external errors by species](routing.html). Regenerate with `.venv/bin/python -m ml.routing_chart`.

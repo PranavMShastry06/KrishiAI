@@ -1,5 +1,7 @@
 # Krishi AI field guide and implementation notes
 
+See [Demo.9](DEMO9.md) for account setup and the current installation path.
+
 ## Android installation and user manual
 
 Both APKs are private, debug signed and target Android API 24 or newer.
@@ -31,8 +33,8 @@ Afterward revoke debugging access if no longer needed.
 higher system text scaling. Use the microphone only after reading the notice.
 Tap stop to cancel. All commands have touch alternatives. If a speech pack
 is missing, use the buttons and read the localized summary.
-8. Use Weather or Nearby farm shops with GPS permission or enter coordinates
-in Settings. A warning means the weather update failed and an older response
+8. Use Weather or Nearby farm shops with GPS permission or disable GPS in Settings
+and enter a town or village. Confirm the returned place before relying on it. A warning means the weather update failed and an older response
 is displayed. Check the time before use. Map positions are approximate.
 No listed shop has verified government approval.
 

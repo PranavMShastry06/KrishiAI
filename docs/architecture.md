@@ -1,5 +1,7 @@
 # Architecture
 
+Demo.9 introduces a local account gate and separate guest and member folders. See [account and storage architecture](DEMO9.md), [ER and workflow diagrams](diagrams.md) and [experimental routing](CROP_ROUTING.md). A crop choice is mandatory before offline inference.
+
 ## Local scans
 
 Flutter calls the Android field channel. A single worker decodes and rotates each image, converts RGB to a normalized tensor and runs the selected ONNX graph. The application checks image quality, similarity and confidence before mapping a symptom to a suspected insect group. A temporary directory holds the photo and JSON until both writes succeed. Each published folder uses a random identifier in private no-backup storage. Local and remote history are separate. See [offline.md](offline.md) for the implementation and limits.

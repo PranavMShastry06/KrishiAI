@@ -1694,3 +1694,11 @@ The December 30 follow-up requests independent soybean validation before
 closing demo.7. Preserve the deployed model unless a candidate demonstrates
 a verified improvement without unacceptable regressions. No UI redesign
 or phone access. Deadline remains December 31. No additional expenditure.
+
+## December 30 | Demo.9 scope
+
+The latest owner instruction authorizes the Harvest redesign, local accounts,
+crop routing research and a new private release. Laptop-only checks for
+this phase. Phone disconnected. Preserve Demo.8 and the four shipped
+models. The external routing gates failed. Keep explicit crop confirmation.
+Deadline December 31, 2026. Additional expenditure ₹0.

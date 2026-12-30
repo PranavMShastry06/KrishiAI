@@ -19,7 +19,7 @@ def render():
         raise ValueError("Need seven source diagrams and the cached Mermaid library")
     body = "".join(f'<section><h2>{html.escape(title)}</h2>'
                    f'<pre class="mermaid">{html.escape(code)}</pre></section>' for title,code in parts)
-    page = OUT/"demo8-render.html"
+    page = OUT/"demo9-render.html"
     page.write_text("""<!doctype html><html><head><meta charset="utf-8"><title>Krishi AI</title>
 <style>body{font:16px system-ui;color:#163d30;background:#edf3ea}
 section{margin:2rem auto;background:white;max-width:1350px;padding:2rem;break-after:page}
@@ -35,8 +35,8 @@ mermaid.run().then(()=>document.body.dataset.ready='yes')</script></body></html>
         if ('data-ready="yes"' not in rendered or rendered.count("<svg")!=7 or
                 "Syntax error in text" in rendered or "<script" in rendered):
             raise ValueError("Diagram rendering incomplete")
-        (OUT/"demo8-diagrams.html").write_text(rendered,encoding="utf8")
-        pdf = OUT/"demo8-slides.pdf"
+        (OUT/"demo9-diagrams.html").write_text(rendered,encoding="utf8")
+        pdf = OUT/"demo9-slides.pdf"
         subprocess.run(command+["--no-pdf-header-footer","--print-to-pdf="+str(pdf),
                                 (ROOT/"docs/presentation.html").as_uri()],check=True,timeout=180)
         if not pdf.read_bytes().startswith(b"%PDF-"):

@@ -1,5 +1,7 @@
 # Private API reference
 
+Demo.9 member sessions never authenticate to FastAPI. The existing API remains a guest-only app option with shared history. Keep it private. No fifth-model endpoint is deployed.
+
 Run ./start_mac.sh in the prepared repository. Use http://127.0.0.1:8000/docs
 for the generated schema and /openapi.json for tooling. This single-user demo
 shares history with every caller. Keep the service on loopback with one worker.

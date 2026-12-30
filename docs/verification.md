@@ -1,5 +1,9 @@
 ﻿# Verification and release notes
 
+## December 30 | Demo.9 laptop verification
+
+[Release evidence](DEMO9.md) and [routing experiment](CROP_ROUTING.md). The last device record remains Demo.8.
+
 ## December 30 | Demo.8 physical Android follow-up
 
 Use [the hardware report](HARDWARE_VERIFICATION.md) for signing, the
