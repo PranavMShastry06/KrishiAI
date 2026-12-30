@@ -92,6 +92,6 @@ See [the verification log](progress.md) for tested paths and unresolved hardware
 | Platform integration | Three simulated tests passed for voice command routing, supplier directions and map search during an outage. |
 | Live Flutter and FastAPI | Twenty-one tests passed. Maize, tea and soybean in six languages, rice, blank image, invalid upload. Positive cases verify advice, score, history and payloads for speech output, saving and sharing. Camera or gallery selection and platform delivery are mocked. |
 | Providers | Open-Meteo returned seven days for the sample coordinate. Overpass returned eight entries. No real shop or licence was verified. |
-| Hardware | Demo.7 testing is laptop-only. Camera, gallery, GPS, permissions, installed voices, document picker, external apps and phone network routing remain unverified on hardware. |
+| Hardware | [Demo.8 on a Galaxy A55](HARDWARE_VERIFICATION.md) matched the 202 desktop decisions. One device cannot establish field accuracy or universal compatibility. |
 
 The ordinary Flutter suite skips live cases when no private server or fixtures are supplied. Run python -m ml.flutter_check separately as described in the [demo](demo.md). It selects successful rice, tea and soybean fixtures for interface checks. Use the complete HTTP replay for model evidence. The APK uses the debug signing identity. Do not distribute it as a store build.

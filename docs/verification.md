@@ -1,5 +1,15 @@
 ﻿# Verification and release notes
 
+## December 30 | Demo.8 physical Android follow-up
+
+Use [the hardware report](HARDWARE_VERIFICATION.md) for signing, the
+Demo.7 decoder failure, updated APK hashes, Galaxy A55 measurements,
+the 202-case offline panel and interactive checks. Both rebuilt APKs
+passed asset and signature validation. Only Field was installed.
+The Mac rerun passed 36 Python, 25 regular Flutter and 21 separate live
+tests. Flutter analysis found no issues. Earlier entries below describe
+their original verification dates and scope.
+
 ## December 30 | Demo.7 on Apple Silicon
 
 Private Android 0.1.4+5, verified on the laptop. Both debug APKs passed

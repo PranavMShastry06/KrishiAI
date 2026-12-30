@@ -78,7 +78,7 @@ The [panel results](metrics/offline-panel.json) include confusion matrices with 
 
 The CPU replay accepted 162 of 202 images (80.2% coverage). 161 accepted labels matched. One healthy tea image was called non-insect damage. Correct accepted damage recall was 53/69. Tea abstained on 81/81 external field images. Green mirid injury and blister blight can resemble punctures. See [tea study](TEA.md).
 
-## Later physical acceptance checklist
+## Repeatable physical acceptance checklist
 
 - Verify update installation preserves language and server preferences. Check permission denials and small screens.
 - Disable network connectivity and disconnect USB. Scan credited photos for each supported crop. Confirm tea rejection on natural backgrounds, blank-photo abstention, EXIF orientation and recovery after invalid files. Compare decisions against laptop evidence.
@@ -87,24 +87,23 @@ The CPU replay accepted 162 of 202 images (80.2% coverage). 161 accepted labels 
 - Check camera shutter, microphone, stop, spoken output, location consent and external Maps. Verify server mode and Grad-CAM separately.
 - Measure first and repeated scan latency and memory while changing crops. Confirm network loss never redirects a local photograph.
 
-### Acceptance record to fill on the actual device
+### December 30 acceptance record
 
-Record date, package ID, APK hash, Android version, device class, RAM, locale,
-connection mode and pass/fail per step. Keep identifiers and photos private.
-A failure needs reproduction steps and an observed result. Leave unrun rows open.
+See [Galaxy A55 results and limitations](HARDWARE_VERIFICATION.md) for
+measured times, hashes, sample counts and outstanding checks. Demo.7
+failed before inference on this device. Use the corrected Demo.8 Field build.
 
-| Step | Evidence required | Current status |
-|---|---|---|
-| Signing and launch | Check app label, version and preservation of any prior installation | Deferred |
-| Network isolation | Airplane mode, unplug USB, cold start, four correct crop selections, no server | Deferred |
-| Quality and rejection | Blank, wrong crop, low light, rotated portrait, field tea and invalid input | Deferred |
-| History | Restart, compare, filter, search, cancel deletion and delete one test record | Deferred |
-| Locale and display | Six languages, largest text, dark mode, screen reader, small screen | Deferred |
-| Voice | Decline, grant, cancel, unavailable language, narration, no background listening | Deferred |
-| PDF | Preview all pages, script shaping, reopen saved bytes, cancel sharing | Deferred |
-| Services | GPS denied, manual location, outage warning, directions and licence notice | Deferred |
-| Server | Explicit opt-in, USB forwarding, heatmap, interrupted request, separate history | Deferred |
-| Resource use | Cold/warm latency, installed storage, peak memory and repeated crop changes | Deferred |
+| Step | Observed on one Android 17 phone |
+|---|---|
+| Signing and launch | Different primary signer preserved. Field updated in place. |
+| Network isolation | Zero app traffic on 242 native cases. Full disconnection remains open. |
+| Quality and rejection | Blank, dark, invalid input and EXIF checked. Field validity remains open. |
+| History | Restart, compare, filter, partial ID, cancel and delete checked. |
+| Locale and display | Six menus and TTS playback events checked. Screen reader remains open. |
+| Voice | Microphone and Stop exercised. One spoken result reported by owner. |
+| PDF | Reopened saved tea report. Six-script renderer test. Cancelled sharing. |
+| Services | Denial, GPS, manual coordinates, weather, supplier fallback and Maps checked. |
+| Resource use | First and later scan times and post-scan PSS measured in instrumentation. |
 
 Before advising anyone, compare field symptoms with [FAO maize scouting guidance](https://www.fao.org/fileadmin/templates/fcc/Fall_Armyworm/web_guidance-note-2.pdf),
 [TNAU rice stem borer symptoms](https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html)

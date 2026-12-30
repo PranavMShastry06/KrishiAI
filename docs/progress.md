@@ -466,3 +466,20 @@ on-device panel. Updated the viva distinctions between local and server
 mode. Ran .venv/bin/python -m ml.render_docs with separate Demo.8 output
 paths. The offline HTML contained seven diagrams. The exported deck had
 13 PDF pages for 13 source sections. The credited gallery is unchanged.
+
+## December 30 | Interactive acceptance and cleanup
+Tested and documented Android gallery and camera, restart, search, filter,
+comparison, isolated deletion, report preview, saving and cancelled sharing.
+GPS denial and recovery, weather, supplier timeout, manual lookup and Maps
+handoff exercised. Verified six locales and TTS playback events. Spoken
+command evidence is partial. A temporary server returned one tea scan
+and Grad-CAM. Removed forwarding, verified failure handling and restored
+local mode. Restored stay-awake to 0 and removed only hash-matched test
+gallery entries. See HARDWARE_VERIFICATION.md for commands and limits.
+
+## December 30 | Demo.8 sealed
+Ran .venv/bin/python -m ml.package_demo, .venv/bin/python delivery.py verify,
+bundled ./verify_mac.sh and shasum -a 256 -c SHA256SUMS.txt. All 137
+entries passed. Manifest SHA-256
+1477bfd0eebef7856e29906b2f73630063c53e0d800982e98732402b89aa1b5e.
+Packaged Field SHA-256 matches the installed 0.1.5+6 APK. No expenditure.

@@ -103,3 +103,24 @@ directory. Demo.2 through demo.6 remain intact. Four selectors are
 operational within demonstration scope. Independent field transfer failed
 for tea and soybean. Next seek site-separated controls and damage photos
 without tuning on the current challenges. Install only if requested later.
+
+## December 30 | Demo.8 Android acceptance
+
+The owner authorized a USB session. Demo.7 failed photo decoding on a
+Galaxy A55. cd49049 fixed the zero divisor. cf7d970 added connected
+regression coverage. Use Field 0.1.5+6 for the existing signing conflict.
+The physical results, caveats and cleanup are in HARDWARE_VERIFICATION.md.
+An installed build matched the desktop ONNX decisions on 202 panel files
+and 40 overlapping cases. Phone tests covered the four gallery flows,
+blank camera input, PDF, GPS, weather, supplier lookup, Maps, six menus,
+speech playback, local history, temporary server history and Grad-CAM.
+Recognition remains partial. No UI redesign. No training or weight changes.
+
+Next, arrange a separate unplugged airplane-mode cold start and supervised
+six-language speech and accessibility checks. Do not perform more device
+work without a fresh request. Seek site-separated tea and soybean data
+before proposing any replacement model.
+
+The sealed folder is artifacts/release/KrishiAI-v0.1.5-demo.8.
+Both bundle checks passed and all 137 hashes matched. Preserve every
+release. The manifest digest is recorded in progress.md.

@@ -15,8 +15,9 @@
 
 These are offline results on screened panels. Index groups cannot guarantee independent farms. Soybean calibration was evaluated on a previously examined test panel. A symptom match suggests a possible pest and cannot confirm a species or justify treatment.
 
-## Demo.7 on macOS
+## Demo.8 on macOS and Android
 
+See [hardware verification](docs/HARDWARE_VERIFICATION.md) for the Android decoder fix and device results.
 Read [Mac setup](docs/MAC_SETUP.md) and [installation and field guide](docs/offline.md).
 Use `./verify_mac.sh` for checks and `./build_mac.sh` for both private debug APKs.
 [Evaluation charts](docs/evaluation.html) show coverage, damage recall, confusion
@@ -30,7 +31,7 @@ Use [verify.bat](verify.bat) on the prepared laptop. Reserve [deploy.bat](deploy
 - [Ten-minute script and 80 viva answers](docs/rehearsal.md)
 - [Attributed samples](docs/demo-samples.md) and [verification report](docs/verification.md)
 
-The private bundle opens at `artifacts/release/KrishiAI-v0.1.4-demo.7/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.2 through demo.6 bundles remain separate.
+The private bundle opens at `artifacts/release/KrishiAI-v0.1.5-demo.8/START-HERE.txt`. Keep it local because the APK embeds the model graphs. The demo.2 through demo.7 bundles remain separate.
 
 This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. The existing maize, rice and soybean models are unchanged.
 
