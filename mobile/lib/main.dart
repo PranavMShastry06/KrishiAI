@@ -1088,8 +1088,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             const SizedBox(height: 4),
             Text(plan.guidance),
             const SizedBox(height: 8),
-            if (plan.label == null) Text(t.ipmHold),
-            if (plan.outsideReview) Text(t.ipmOutdated),
+            if (plan.label == null) Text(plan.guidanceText(t)),
             if (species != null && plan.diagnosis != null)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
@@ -1118,12 +1117,12 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             if (plan.label != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(plan.label!),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(plan.guidanceText(t)),
+                ),
               ),
-            Text(
-              '${t.ipmSource} · $reviewed · ${plan.source}',
-              style: const TextStyle(fontSize: 13),
-            ),
+            Text(plan.provenance(t), style: const TextStyle(fontSize: 13)),
             shopAction(),
           ],
         ),

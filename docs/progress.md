@@ -687,3 +687,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(voice): bound stalled microphone setup and ignore late locale discovery. Flutter passed services failure tests (00:01 +10).
 
 - fix(ipm): withhold guidance when stored model gates contradict acceptance. Flutter passed treatment offline tests (00:01 +16).
+
+- feat(a11y): announce newly unlocked treatment guidance using the same text as exports. Flutter passed treatment offline tests (00:01 +16).

@@ -173,6 +173,8 @@ void main() {
         for (final field in [
           t.ipmExpert,
           plan.diagnosis!,
+          plan.guidanceText(t),
+          plan.provenance(t),
           t.ipmLabel,
           t.ipmSafety,
           t.ipmSource,

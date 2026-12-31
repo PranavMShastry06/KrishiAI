@@ -9,6 +9,8 @@ class Treatment {
   final String source;
   final String? diagnosis;
   final String? label;
+
+  /// Distinguish blocked label references from IPM-only crops.
   final bool outsideReview;
   final Diagnosis? requiredDiagnosis;
 
@@ -21,13 +23,13 @@ class Treatment {
     this.requiredDiagnosis,
   });
 
-  String text(AppLocalizations t) => [
-    t.treatment,
-    guidance,
-    label ?? t.ipmHold,
-    if (outsideReview) t.ipmOutdated,
-    '${t.ipmSource} · $reviewed · $source',
-  ].join('\n');
+  String provenance(AppLocalizations t) =>
+      '${t.ipmSource} · $reviewed · $source';
+  String guidanceText(AppLocalizations t) =>
+      [label ?? t.ipmHold, if (outsideReview) t.ipmOutdated].join('\n');
+
+  String text(AppLocalizations t) =>
+      [t.treatment, guidance, guidanceText(t), provenance(t)].join('\n');
 }
 
 /// Only the exact independently identified species can unlock a label.
