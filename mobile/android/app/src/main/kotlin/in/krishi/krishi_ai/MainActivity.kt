@@ -53,6 +53,7 @@ class MainActivity : FlutterActivity() {
                                 result.success(select(owner).importShared(applicationContext))
                             }
                             "scan" -> result.success(select(owner).scan(arg("crop"),arg("path"),arg("timestamp")))
+                            "recheck" -> result.success(select(owner).recheck(arg("id")))
                             "history" -> result.success(select(owner).history())
                             "delete" -> result.success(select(owner).delete(arg("id")))
                             "pdf" -> result.success(ReportPdf.render(arg("text"),call.argument("photo"),call.argument("overlay")))

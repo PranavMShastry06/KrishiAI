@@ -83,6 +83,7 @@ public class Probe extends Instrumentation {
                 check(((List<?>) history.invoke(engine)).isEmpty(), "History delete");
             }
             String crop;
+            boolean checkedReplay = false;
             int count = 0;
             while ((crop = cases.readLine()) != null) {
                 String path = new File(inputs, count + ".jpg").getPath();
@@ -90,6 +91,47 @@ public class Probe extends Instrumentation {
                 JSONObject row = new JSONObject((String) scan.invoke(engine, crop, path, time));
                 row.put("ms", SystemClock.elapsedRealtime() - begin);
                 row.put("pss_kib", Debug.getPss());
+                boolean rejected = row.getString("status").equals("uncertain");
+                check(rejected == row.has("rejection"), "Missing or unexpected reason");
+                if (rejected) check(!row.has("pest") && !row.has("damage_type"), "Rejected diagnosis");
+                if (row.has("diagnostics")) {
+                    JSONObject d = row.getJSONObject("diagnostics");
+                    JSONObject values = d.getJSONObject("scores");
+                    double top = 0, sum = 0;
+                    for (Iterator<String> it = values.keys(); it.hasNext();) {
+                        double v = values.getDouble(it.next());
+                        top = Math.max(top, v);
+                        sum += v;
+                    }
+                    check(Math.abs(sum - 1) < 1e-5, "Invalid probability sum");
+                    String expected = d.getDouble("similarity") < d.getDouble("min_similarity")
+                            ? "similarity" : top < d.getDouble("threshold") ? "score" : "";
+                    check(expected.equals(row.optString("rejection")), "Gate order");
+                    if (!checkedReplay && rejected) {
+                        // Simulate an older scan only in this disposable instrumentation store.
+                        File record = new File(new File(row.getString("photo")).getParentFile(), "record.json");
+                        JSONObject legacy = new JSONObject(row.toString());
+                        legacy.remove("diagnostics");
+                        legacy.remove("rejection");
+                        byte[] bytes = legacy.toString().getBytes("UTF-8");
+                        save(record, bytes);
+                        String replay = (String) field.getMethod("recheck", String.class)
+                                .invoke(engine, row.getString("id"));
+                        if (replay != null) {
+                            JSONObject checkup = new JSONObject(replay);
+                            check(checkup.getBoolean("replay") && checkup.has("rejection"), "Recheck");
+                            checkedReplay = true;
+                        }
+                        try (DataInputStream in = new DataInputStream(new FileInputStream(record))) {
+                            byte[] after = new byte[bytes.length];
+                            in.readFully(after);
+                            check(in.read() == -1 && Arrays.equals(bytes, after), "History mutated");
+                        }
+                    }
+                } else {
+                    check(Arrays.asList("size","contrast","backing").contains(row.getString("rejection")),
+                            "No scores after inference");
+                }
                 row.remove("id");
                 row.remove("photo");
                 rows.println(row);
@@ -97,6 +139,7 @@ public class Probe extends Instrumentation {
                 count++;
             }
             check(!rows.checkError() && ((List<?>) history.invoke(engine)).size() == count, "History");
+            check(checkedReplay, "No legacy recheck covered");
             result.putInt("cases", count);
             check(rx >= 0 && tx >= 0, "Traffic counters unavailable");
             result.putLong("rx", TrafficStats.getUidRxBytes(uid) - rx);

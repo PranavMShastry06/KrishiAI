@@ -69,10 +69,20 @@ class FieldEngine(private val context: Context) {
         record.put("status","uncertain")
         val w = photo.width
         val h = photo.height
+        if (minOf(w,h) < 64) {
+            record.put("rejection","size")
+            return
+        }
         val pixels = IntArray(w*h)
         photo.getPixels(pixels,0,w,0,0,w,h)
-        if (!Pixels.usable(pixels,w,h)) return
-        if (crop == "tea" && !Pixels.plainBacking(pixels,w,h)) return
+        if (!Pixels.usable(pixels,w,h)) {
+            record.put("rejection","contrast")
+            return
+        }
+        if (crop == "tea" && !Pixels.plainBacking(pixels,w,h)) {
+            record.put("rejection","backing")
+            return
+        }
         val data = FloatBuffer.wrap(Pixels.tensor(pixels,w,h))
         OnnxTensor.createTensor(OrtEnvironment.getEnvironment(),data,longArrayOf(1,3,224,224)).use { input ->
             model(crop).run(mapOf("image" to input)).use { output ->
@@ -81,9 +91,25 @@ class FieldEngine(private val context: Context) {
                 check(scores.size == meta.getJSONArray("labels").length())
                 val index = Decision.select(scores, similarity, meta.getDouble("min_similarity"),
                     meta.getDouble("threshold"))
-                if (index == Decision.UNFAMILIAR) return
+                // Keep raw outputs separate from an accepted prediction, even for a high
+                // softmax score on an unfamiliar input. Never infer a pest from a rejection.
+                val labels = meta.getJSONArray("labels")
+                val values = JSONObject()
+                for (i in scores.indices) values.put(labels.getString(i), scores[i].toDouble())
+                record.put("diagnostics", JSONObject()
+                    .put("scores", values)
+                    .put("similarity", similarity.toDouble())
+                    .put("min_similarity", meta.getDouble("min_similarity"))
+                    .put("threshold", meta.getDouble("threshold")))
+                if (index == Decision.UNFAMILIAR) {
+                    record.put("rejection","similarity")
+                    return
+                }
                 record.put("confidence", scores.max().toDouble())
-                if (index == Decision.LOW_SCORE) return
+                if (index == Decision.LOW_SCORE) {
+                    record.put("rejection","score")
+                    return
+                }
                 val label = meta.getJSONArray("labels").getString(index)
                 record.put("damage_type",label).put("status","completed")
                 val pest = meta.getJSONObject("mapping").getString(label)
@@ -112,6 +138,28 @@ class FieldEngine(private val context: Context) {
             photo.recycle()
             if (temp.exists()) temp.deleteRecursively()
         }
+    }
+
+    /** Recheck only the selected legacy record, never modify it or use a Dart path.
+     * Saved JPEGs were re-encoded after inference. Do not replace the historical decision.
+     */
+    fun recheck(id: String): String? {
+        require(UUID.fromString(id).toString() == id)
+        val folder = File(store, id)
+        val old = JSONObject(File(folder, "record.json").readText())
+        val crop = old.getString("crop")
+        require(crop in listOf("rice", "maize", "soybean", "tea") && old.getString("id") == id)
+        if (old.optString("status") != "uncertain" || old.has("rejection")) return null
+        val bitmap = decode(File(folder, "photo.jpg").path)
+        val replay = JSONObject()
+        try {
+            classify(crop, bitmap, replay)
+        } finally {
+            bitmap.recycle()
+        }
+        if (old.optString("model") != replay.getString("model") || !replay.has("rejection")) return null
+        return JSONObject().put("rejection", replay.getString("rejection"))
+            .put("diagnostics", replay.optJSONObject("diagnostics")).put("replay", true).toString()
     }
 
     fun history() = store.listFiles().orEmpty().filter { it.isDirectory && !it.isHidden }
