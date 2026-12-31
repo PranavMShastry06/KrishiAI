@@ -8,8 +8,9 @@ class ForecastCache {
   Future<({Map data, bool stale})> read(
     String key,
     DateTime now,
-    Future<dynamic> Function() fetch,
-  ) async {
+    Future<dynamic> Function() fetch, {
+    bool refresh = false,
+  }) async {
     final request = ++_request;
     final old = _last;
     final usable =
@@ -18,7 +19,9 @@ class ForecastCache {
         !now.isBefore(old.at) &&
         now.day == old.at.day &&
         now.difference(old.at) < const Duration(hours: 2);
-    if (usable && now.difference(old.at) < const Duration(minutes: 15)) {
+    if (!refresh &&
+        usable &&
+        now.difference(old.at) < const Duration(minutes: 15)) {
       return (data: old.data, stale: false);
     }
     try {

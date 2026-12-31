@@ -430,7 +430,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     records = await loadRecords();
     go('history');
   }, label: t.history);
-  Future<void> nearby(bool weather) => run(() async {
+  Future<void> nearby(bool weather, {bool refresh = false}) => run(() async {
     double north, east;
     if (manual) {
       final name = town.text.trim();
@@ -484,6 +484,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             'forecast_days': '7',
           }),
         ),
+        refresh: refresh,
       );
       stale = reading.stale;
       weatherPlace = locality;
@@ -1800,7 +1801,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               ),
             ),
           ),
-          row(Icons.refresh, t.retry, () => nearby(true)),
+          row(Icons.refresh, t.retry, () => nearby(true, refresh: true)),
           row(
             Icons.open_in_new,
             'Open-Meteo · CC BY 4.0',

@@ -100,6 +100,39 @@ void main() {
       valid,
     );
   });
+  test(
+    'Explicit refresh bypasses cache without discarding a usable forecast',
+    () async {
+      final cache = ForecastCache();
+      final now = DateTime(2026, 12, 31, 12);
+      await cache.read('farm', now, () async => valid);
+      final next = now.add(const Duration(minutes: 1));
+      final offline = await cache.read(
+        'farm',
+        next,
+        () async => throw Exception('offline'),
+        refresh: true,
+      );
+      expect(offline.stale, isTrue);
+      expect(cache.timestamp, now);
+      final updated = await cache.read(
+        'farm',
+        next,
+        () async => valid,
+        refresh: true,
+      );
+      expect(updated.stale, isFalse);
+      expect(cache.timestamp, next);
+      expect(
+        (await cache.read(
+          'farm',
+          next,
+          () async => fail('cache bypassed'),
+        )).stale,
+        isFalse,
+      );
+    },
+  );
   test('No stale fallback after midnight or clock reversal', () async {
     final cache = ForecastCache();
     final start = DateTime(2026, 12, 30, 23, 55);
