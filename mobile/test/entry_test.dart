@@ -34,6 +34,11 @@ void main() {
       await tester.tap(find.byTooltip('Show password'));
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(secret).obscureText, isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(secret).obscureText, isTrue);
+      expect(tester.widget<TextField>(secret).controller!.text, 'short');
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.pumpAndSettle();
       expect(find.text('Use 10–128 characters.'), findsOneWidget);

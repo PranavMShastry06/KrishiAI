@@ -657,3 +657,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(migration): fail before uploading invalid local profile settings. Flutter passed cloud session entry tests (00:02 +6).
 
 - fix(auth): bind profile writes to the active project and local owner. Flutter passed cloud session entry tests (00:02 +7).
+
+- fix(auth): conceal a revealed password on loss of foreground focus. Flutter passed entry session tests (00:02 +2).

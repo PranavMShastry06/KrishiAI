@@ -8,7 +8,7 @@ class Entry extends StatefulWidget {
   State<Entry> createState() => _EntryState();
 }
 
-class _EntryState extends State<Entry> {
+class _EntryState extends State<Entry> with WidgetsBindingObserver {
   static const vault = FlutterSecureStorage();
   Accounts? accounts;
   Cloud? cloud;
@@ -36,6 +36,7 @@ class _EntryState extends State<Entry> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     start();
   }
 
@@ -75,7 +76,15 @@ class _EntryState extends State<Entry> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && reveal && mounted) {
+      setState(() => reveal = false);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     name.dispose();
     password.dispose();
     super.dispose();
