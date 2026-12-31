@@ -24,7 +24,7 @@ app = FastAPI(
 async def private_responses(request, call_next):
     """Keep photos and scan metadata out of shared HTTP caches."""
     response = await call_next(request)
-    if request.url.path.startswith(("/scan/", "/history/")):
+    if request.url.path.split("/", 2)[1] in {"scan", "history"}:
         response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
     return response

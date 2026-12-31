@@ -726,3 +726,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(history): roll back failed deletions before touching scan files. Passed unittest discovery for test_scan_history.py.
 
 - test(history): pin comparison order for simultaneous and imported scans. Passed unittest discovery for test_scan_history.py.
+
+- fix(api): apply private cache headers to scan and history redirects. Passed unittest discovery for test_api_contract.py.
