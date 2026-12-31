@@ -99,8 +99,22 @@ class Accounts {
 
   /// Reserve a namespace longer than any legal local handle. Never merge by
   /// email, nickname or matching numeric IDs from another installation.
+  Future<String> _cloudHandle(String project, String uid) async =>
+      'firebase:${await digest(jsonEncode([project, uid]))}';
+
+  /// Check an existing binding without allocating a new device account.
+  Future<void> requireCloudOwner(int id, String project, String uid) async {
+    final rows = await db.query(
+      'members',
+      columns: ['id'],
+      where: 'id=? AND handle=?',
+      whereArgs: [id, await _cloudHandle(project, uid)],
+    );
+    if (rows.isEmpty) throw StateError('Account changed');
+  }
+
   Future<Member> cloudMember(String project, String uid) async {
-    final handle = 'firebase:${await digest(jsonEncode([project, uid]))}';
+    final handle = await _cloudHandle(project, uid);
     return db.transaction((tx) async {
       final rows = await tx.query(
         'members',

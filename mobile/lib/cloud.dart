@@ -65,13 +65,23 @@ class Cloud {
     }
   }
 
-  DocumentReference<Map<String, dynamic>> get document => FirebaseFirestore
-      .instance
-      .collection('profiles')
-      .doc(auth.currentUser!.uid);
+  DocumentReference<Map<String, dynamic>> profile(String uid) =>
+      FirebaseFirestore.instance.collection('profiles').doc(uid);
 
-  Future<void> save(SharedPreferences prefs, Member member, String lang) async {
-    await document
+  Future<void> save(
+    Accounts accounts,
+    SharedPreferences prefs,
+    Member member,
+    String lang,
+  ) async {
+    final uid = auth.currentUser!.uid;
+    await accounts.requireCloudOwner(
+      member.id,
+      auth.app.options.projectId,
+      uid,
+    );
+    if (auth.currentUser?.uid != uid) throw StateError('Account changed');
+    await profile(uid)
         .set(profileFields(prefs, member, lang))
         .timeout(const Duration(seconds: 12));
   }
@@ -86,10 +96,12 @@ class Cloud {
     bool restore = false,
   }) async {
     final user = auth.currentUser!;
+    final document = profile(user.uid);
     final member = await accounts.cloudMember(
       auth.app.options.projectId,
       user.uid,
     );
+    if (auth.currentUser?.uid != user.uid) throw StateError('Account changed');
     final prefix = '${member.id}.';
     if (restore && prefs.containsKey('${prefix}lang')) return member;
     final fields = profileFields(prefs, copy ?? member, lang);
@@ -116,6 +128,7 @@ class Cloud {
           await prefs.setInt(key, v);
       }
     }
+    if (auth.currentUser?.uid != user.uid) throw StateError('Account changed');
     return member;
   }
 }

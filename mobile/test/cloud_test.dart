@@ -6,6 +6,25 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   test(
+    'A changed Firebase identity cannot save a previous member profile',
+    () async {
+      sqfliteFfiInit();
+      final a = await Accounts.open(databaseFactoryFfi, inMemoryDatabasePath);
+      addTearDown(a.db.close);
+      final user = await a.cloudMember('alpha', 'one');
+      await a.requireCloudOwner(user.id, 'alpha', 'one');
+      await expectLater(
+        a.requireCloudOwner(user.id, 'beta', 'one'),
+        throwsStateError,
+      );
+      await expectLater(
+        a.requireCloudOwner(user.id, 'alpha', 'two'),
+        throwsStateError,
+      );
+      expect(await a.db.query('members'), hasLength(1));
+    },
+  );
+  test(
     'Invalid local types and unsupported radii never enter uploads',
     () async {
       SharedPreferences.setMockInitialValues({'7.km': '5'});
