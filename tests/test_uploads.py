@@ -4,7 +4,7 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi import HTTPException, UploadFile
 from PIL import Image
@@ -86,3 +86,17 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(error.exception.status_code, 400)
                 read.assert_not_called()
             self.assertTrue(upload.file.closed)
+
+    async def test_failed_rollback_still_cleans_generated_files(self):
+        def fail(path, crop):
+            path.with_suffix(".cam.jpg").touch()
+            raise RuntimeError("private input")
+
+        db = Mock()
+        db.rollback.side_effect = RuntimeError("private database")
+        with patch.object(scan, "predict_image", fail), self.assertLogs(scan.__name__) as logs:
+            with self.assertRaises(HTTPException) as error:
+                await scan.scan_crop(UploadFile(BytesIO(self.photo())), "rice", "Hindi", db)
+        self.assertEqual(error.exception.status_code, 500)
+        self.assertNotIn("private", str(logs.output))
+        self.assertEqual(list(self.folder.iterdir()), [])

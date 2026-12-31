@@ -98,8 +98,11 @@ async def scan_crop(
         db.commit()
 
     except Exception as error:
-        db.rollback()
         logger = logging.getLogger(__name__)
+        try:
+            db.rollback()
+        except Exception as rollback_error:
+            logger.warning("Scan rollback failed (%s)", type(rollback_error).__name__)
         logger.error("Scan failed for %s (%s)", crop, type(error).__name__)
         for path in ((photo,) if preserve_overlay else (overlay, photo)):
             try:

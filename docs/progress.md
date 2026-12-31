@@ -716,3 +716,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(privacy): protect generated Grad-CAM overlays with private exclusive writes. Passed unittest discovery for test_*.py.
 
 - fix(api): close uploaded streams on early form validation errors. Passed unittest discovery for test_uploads.py.
+
+- fix(api): clean failed scan files even when database rollback raises. Passed unittest discovery for test_uploads.py.
