@@ -220,3 +220,25 @@ Next verify installed package and signer, install +12 in place with adb
 install -r, confirm existing history, check microphone permission, stop,
 retry, backgrounding, camera, gallery, scan, history, weather, shops and
 result narration by speech. Capture both result states on the A55.
+
+## Field 0.3.4+13 | 31 December 2026
+
+[Offline treatment evidence and renewal](TREATMENT.md). All four crops have
+IPM cards on matching completed damage. Only two species have conditional
+Indian label entries. Recheck label and restriction evidence before April
+2027. No model, account or database change.
+
+Run flutter analyze and flutter test in mobile. From the root run
+.venv/bin/python -m unittest discover -s tests and .venv/bin/python -m
+ml.flutter_check separately. Clean analysis, 52 local Flutter passes,
+21 live passes and 38 Python passes. Built in mobile with
+KRISHI_SIBLING=1 flutter build apk --debug. Verified eight assets with
+.venv/bin/python -m ml.verify_migration --apk and compared signer digests
+before adb install --user 0 --no-incremental -r.
+
+A55 installed hash matched the private APK under
+artifacts/release/CropSentry-v0.3.4-13. All 33 scan record hashes matched.
+Checked maize treatment and Android PDF preview text, uncertain rice
+suppression and the locked yellow stem borer gate. Confirmation branches
+tested in software only. No live local approval lookup, field trials or
+spoken-language quality certification. Voice tests checked TTS payloads.

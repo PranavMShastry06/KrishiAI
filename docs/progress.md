@@ -612,3 +612,6 @@ Field 0.3.4+13 passed analysis and all 21 live scenarios after tests distinguish
 
 ## CropSentry | test(field): verify treatment in offline PDF payloads, narration and history
 52 Flutter passes, 21 live Flutter passes, 38 Python passes. No expert declarations made on hardware. Device display setting restored.
+
+## CropSentry | docs(ipm): record source evidence, review limits and A55 verification
+Published label provenance and renewal criteria. Private Field APK and treatment notes passed SHA-256 verification.
