@@ -76,3 +76,13 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
             image_service.write_private_jpeg(image, overlay)
         with Image.open(overlay) as stored:
             self.assertEqual(stored.size, image.size)
+
+    async def test_invalid_fields_close_without_reading_photo(self):
+        for crop, language in [("unknown", "English"), ("rice", "unknown")]:
+            upload = UploadFile(BytesIO(self.photo()))
+            with patch.object(upload, "read") as read:
+                with self.assertRaises(HTTPException) as error:
+                    await scan.scan_crop(upload, crop, language, None)
+                self.assertEqual(error.exception.status_code, 400)
+                read.assert_not_called()
+            self.assertTrue(upload.file.closed)

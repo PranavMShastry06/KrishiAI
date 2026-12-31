@@ -35,23 +35,23 @@ async def scan_crop(
     language: str = Form("English"),
     db: Session = Depends(get_db)
 ):
-    crop = crop.strip().lower()
-    language = language.strip().lower()
-
-    # Older clients may still request wheat and expect an unsupported record.
-    if crop not in SUPPORTED_CROPS and crop != "wheat":
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported crop"
-        )
-
-    if language not in SUPPORTED_LANGUAGES:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported language"
-        )
-
     try:
+        crop = crop.strip().lower()
+        language = language.strip().lower()
+
+        # Older clients may still request wheat and expect an unsupported record.
+        if crop not in SUPPORTED_CROPS and crop != "wheat":
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported crop"
+            )
+
+        if language not in SUPPORTED_LANGUAGES:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported language"
+            )
+
         contents = await image.read(MAX_FILE_SIZE + 1)
     finally:
         await image.close()
