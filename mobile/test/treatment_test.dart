@@ -95,6 +95,38 @@ void main() {
     },
   );
 
+  test(
+    'Reopening data never imports a previous label or declarations',
+    () async {
+      final t = await AppLocalizations.delegate.load(
+        AppLocalizations.supportedLocales.first,
+      );
+      final saved = {
+        ...rice,
+        'confirmed': true,
+        'localReview': true,
+        'label': 'stale reference',
+        'diagnosis': 'stale diagnosis',
+      };
+      final original = Map.of(saved);
+      expect(
+        treatmentFor(
+          t,
+          saved,
+          now,
+          confirmed: Diagnosis.yellowStemBorer,
+          localReview: true,
+        )!.label,
+        isNotNull,
+      );
+      expect(saved, original);
+      final reopened = treatmentFor(t, Map.of(saved), now)!;
+      expect(reopened.label, isNull);
+      expect(reopened.text(t), isNot(contains('stale')));
+      expect(reopened.text(t), contains(t.ipmHold));
+    },
+  );
+
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'IPM and independent confirmation in ${locale.languageCode}',
