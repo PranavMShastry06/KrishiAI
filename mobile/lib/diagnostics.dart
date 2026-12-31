@@ -1,5 +1,12 @@
 import 'l10n/app_localizations.dart';
 
+/// Preserve small differences from certainty when rounding high scores.
+String confidenceText(Object? n) {
+  if (n is! num || !n.isFinite || n < 0 || n > 1) return '—';
+  if (n < 1 && n >= .9995) return '>99.9%';
+  return '${(100 * n).toStringAsFixed(1)}%';
+}
+
 String symptomLabel(AppLocalizations t, Object? label) => switch (label) {
   'healthy' => t.healthy,
   'non_insect' => t.other,
@@ -37,7 +44,9 @@ String modelDetails(AppLocalizations t, Map report) {
     if (report['model'] is String) report['model'],
     if (report['replay'] == true) t.replayNote,
   ];
-  String percent(num n) => '${(100 * n).toStringAsFixed(2)}%';
+  String formatScore(num n) => report['status'] != 'completed'
+      ? n.toStringAsFixed(5)
+      : '${(100 * n).toStringAsFixed(2)}%';
   if (d is Map &&
       d['scores'] is Map &&
       d['similarity'] is num &&
@@ -50,8 +59,8 @@ String modelDetails(AppLocalizations t, Map report) {
       lines.addAll([
         '${t.similarity} · ${d["similarity"].toStringAsFixed(5)}',
         '${t.minimum} · ${d["min_similarity"].toStringAsFixed(5)}',
-        '${t.score} · ${percent(scores.first.value)}',
-        '${t.minimum} · ${percent(d["threshold"])}',
+        '${t.score} · ${formatScore(scores.first.value)}',
+        '${t.minimum} · ${formatScore(d["threshold"])}',
         '',
         if (report['rejection'] == 'similarity' &&
             scores.first.value < d['threshold'])
@@ -59,11 +68,11 @@ String modelDetails(AppLocalizations t, Map report) {
         t.rawOutputs,
         if (report['status'] == 'uncertain') t.noMatch,
         for (final item in scores)
-          '${symptomLabel(t, item.key)} · ${percent(item.value)}',
+          '${symptomLabel(t, item.key)} · ${formatScore(item.value)}',
       ]);
     }
   } else if (report['confidence'] is num) {
-    lines.add('${t.score} · ${percent(report["confidence"])}');
+    lines.add('${t.score} · ${formatScore(report["confidence"])}');
   }
   return lines.join('\n');
 }

@@ -156,7 +156,11 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         heard = '';
       });
     }
-    await speech.cancel();
+    try {
+      await speech.cancel();
+    } on PlatformException {
+      /* Session already invalidated. */
+    }
   }
 
   @override
@@ -547,23 +551,35 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     }
   }, label: weather ? t.weather : t.shops);
   String get summary => describe(report);
+  String pestName(Map report) => switch (report['pest']) {
+    'Fall armyworm' => t.armyworm,
+    'Stem borer' => t.borer,
+    'Tea mosquito bug' => t.teaBug,
+    'Caterpillar or semilooper' => t.caterpillar,
+    _ => '',
+  };
+  String inspectionFor(Map report) => switch (report['damage_type']) {
+    'chewing' => t.checkLeaves,
+    'punctures' => t.checkTea,
+    _
+        when report['crop'] == 'tea' &&
+            report['status'] == 'uncertain' &&
+            report['rejection'] != 'backing' =>
+      t.teaPhoto,
+    'dead_heart' || 'white_head' => t.checkShoot,
+    _ => '',
+  };
   String describe(Map report) {
     final d = report['damage_type'];
     final label = symptomLabel(t, d);
-    final pest = switch (report['pest']) {
-      'Fall armyworm' => t.armyworm,
-      'Stem borer' => t.borer,
-      'Tea mosquito bug' => t.teaBug,
-      'Caterpillar or semilooper' => t.caterpillar,
-      _ => '',
-    };
+    final pest = pestName(report);
     final species = report['pest'] == 'Fall armyworm'
         ? ' (Spodoptera frugiperda)'
         : '';
     final cause = pest.isEmpty ? '' : '\n${t.probable} · $pest$species';
     final result = switch (report['status']) {
       'completed' =>
-        '$label$cause\n${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%',
+        '$label$cause\n${t.score} · ${confidenceText(report['confidence'])}',
       'uncertain' => rejectionText(t, report),
       'unsupported' => t.unsupported,
       _ => t.pending,
@@ -572,17 +588,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       return "${local(report['crop'])} · #${report['id'] ?? report['scan_id']}\n$result";
     }
     final warning = report['crop'] == 'soybean' ? "\n${t.soyWarning}" : "";
-    final inspection = switch (d) {
-      'chewing' => t.checkLeaves,
-      'punctures' => t.checkTea,
-      _
-          when report['crop'] == 'tea' &&
-              report['status'] == 'uncertain' &&
-              report['rejection'] != 'backing' =>
-        t.teaPhoto,
-      'dead_heart' || 'white_head' => t.checkShoot,
-      _ => '',
-    };
+    final inspection = inspectionFor(report);
     return "#${report['id'] ?? report['scan_id']}   ·   ${local(report['crop'])}\n${report['created_at'] ?? ''}\n${t.pilot}\n$result$warning\n\n${inspection.isEmpty ? '' : '$inspection\n'}${d == 'healthy' ? t.monitor : t.advice}";
   }
 
@@ -638,12 +644,12 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     }
   });
 
-  Widget photograph(String path) => ClipRRect(
+  Widget photograph(String path, {double height = 220}) => ClipRRect(
     borderRadius: BorderRadius.circular(18),
     child: Image.file(
       File(path),
       cacheWidth: 800,
-      height: 220,
+      height: height,
       fit: BoxFit.contain,
       errorBuilder: (_, e, s) => Text(t.invalidPhoto),
     ),
@@ -739,6 +745,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     t.voiceCrop: () => go('crop'),
     t.voiceHistory: history,
     t.voiceWeather: () => nearby(true),
+    t.findShops: () => nearby(false),
     t.voiceShops: () => nearby(false),
     t.voiceLanguage: () => go('settings'),
     t.voiceBack: previous,
@@ -819,7 +826,9 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     try {
       if (narrated) await audio.stop();
       if (!current()) return;
-      if (!await speech.initialize()) {
+      if (!await speech.initialize(
+        options: [SpeechToText.androidNoBluetooth],
+      )) {
         error(t.micError);
         return;
       }
@@ -843,7 +852,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       if (!current()) return;
       final id = preferredSpeechLocale(code, ids.map((e) => e.localeId));
       if (id == null) {
-        error(t.micError);
+        error(t.speechUnavailable);
         return;
       }
       voiceTimeout = Timer(
@@ -1021,68 +1030,179 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   }
 
   Widget decisionCard() {
-    final green =
-        report['status'] == 'completed' && report['damage_type'] == 'healthy';
-    final alert =
-        report['status'] == 'completed' &&
-        [
-          'chewing',
-          'punctures',
-          'white_head',
-          'dead_heart',
-        ].contains(report['damage_type']);
-    final color = green
-        ? emerald
-        : alert
-        ? const Color(0xff982e23)
-        : const Color(0xff815208);
-    final lines = summary
-        .split('\n')
-        .skip(2)
-        .where((line) => !line.startsWith(t.score))
-        .toList();
-    return Card(
-      color: green
-          ? const Color(0xffdcf5e4)
-          : alert
-          ? const Color(0xffffe6de)
-          : const Color(0xffffedc5),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    final complete = report['status'] == 'completed';
+    final healthy = complete && report['damage_type'] == 'healthy';
+    final value = report['confidence'];
+    final accent = !complete
+        ? (dark ? const Color(0xffffce72) : const Color(0xff805006))
+        : healthy
+        ? (dark ? const Color(0xff95ebbd) : emerald)
+        : (dark ? const Color(0xffffae99) : const Color(0xff982e23));
+    final label = complete
+        ? symptomLabel(t, report['damage_type'])
+        : report['status'] == 'unsupported'
+        ? t.unsupported
+        : t.uncertain;
+    final pest = complete ? pestName(report) : '';
+    final photo = reportPhoto;
+    final inspection = inspectionFor(report);
+    final bold = TextStyle(
+      color: accent,
+      fontWeight: FontWeight.w800,
+      fontSize: 18,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          color: Color.alphaBlend(
+            accent.withValues(alpha: dark ? .15 : .10),
+            dark ? const Color(0xff152720) : Colors.white,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  green
-                      ? Icons.check_circle_outline
-                      : alert
-                      ? Icons.bug_report_outlined
-                      : Icons.info_outline,
-                  color: color,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    local(report['crop']),
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            local(report['crop']),
+                            style: bold.copyWith(fontSize: 24),
+                          ),
+                          const SizedBox(height: 8),
+                          if (complete && !healthy) Text(t.observed),
+                          Text(label, style: bold),
+                          if (pest.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(t.probable),
+                            Text(pest, style: bold),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    if (complete &&
+                        value is num &&
+                        value.isFinite &&
+                        value >= 0 &&
+                        value <= 1)
+                      SizedBox(
+                        width: 102,
+                        child: Column(
+                          children: [
+                            SizedBox.square(
+                              dimension: 78,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    child: CircularProgressIndicator(
+                                      value: value.toDouble(),
+                                      strokeWidth: 6,
+                                      color: accent,
+                                      backgroundColor: accent.withValues(
+                                        alpha: .15,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(6),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        confidenceText(value),
+                                        style: bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            Text(
+                              t.confidenceLabel,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Icon(
+                        complete ? Icons.eco_outlined : Icons.help_outline,
+                        color: accent,
+                        size: 40,
+                      ),
+                  ],
                 ),
+                if (report['status'] == 'uncertain') ...[
+                  const SizedBox(height: 8),
+                  Text(rejectionText(t, report).split('\n').skip(1).join('\n')),
+                ],
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              lines.isEmpty ? summary : lines.join('\n'),
-              style: const TextStyle(color: forest, fontSize: 17, height: 1.45),
+          ),
+        ),
+        if (photo != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: photograph(photo, height: 144),
+          ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.nextAction,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  [
+                    if (inspection.isNotEmpty) inspection,
+                    if (report['crop'] == 'soybean') t.soyWarning,
+                    healthy ? t.monitor : t.advice,
+                  ].join(' '),
+                ),
+                if (complete)
+                  Text(t.pilot, style: const TextStyle(fontSize: 13)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        FilledButton.icon(
+          onPressed: () => speak(narration),
+          icon: const Icon(Icons.volume_up_outlined),
+          label: Text(t.listenResult),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: () => nearby(false),
+              icon: const Icon(Icons.storefront),
+              label: Text(t.findShops),
+            ),
+            TextButton.icon(
+              onPressed: previewPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('PDF'),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 
@@ -1282,13 +1402,16 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         ];
       case 'report':
         return [
-          heading(t.report),
+          Text(
+            t.report,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          ),
           decisionCard(),
-          if (offline) Text(t.localSaved),
-          if (offline && report['photo'] != null) photograph(report['photo']),
           ExpansionTile(
             title: Text(t.details),
             children: [
+              if (offline) Text(t.localSaved),
+              if (offline) Text(t.offlineHint),
               if (!offline && report['status'] == 'completed')
                 row(Icons.layers_outlined, 'Grad-CAM', () => go('cam')),
 
@@ -1309,11 +1432,6 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                 );
               }),
             ),
-          const Divider(height: 44),
-          if (offline) Text(t.offlineHint),
-          if (!offline && recentServerPhoto != null)
-            photograph(recentServerPhoto!),
-          row(Icons.volume_up_outlined, t.report, () => speak(narration)),
           row(
             Icons.download_outlined,
             t.save,
@@ -1331,7 +1449,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               );
             }, label: t.share),
           ),
-          row(Icons.picture_as_pdf_outlined, 'PDF', previewPdf),
+
           row(
             Icons.history,
             t.compare,
@@ -1355,7 +1473,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               }
             }),
           ),
-          row(Icons.storefront, t.shops, () => nearby(false)),
+
           if (offline)
             row(Icons.delete_outline, t.removeScan, () => go('remove')),
         ];

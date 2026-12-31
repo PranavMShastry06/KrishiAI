@@ -1,7 +1,7 @@
 name: krishi_ai
 description: "Private crop damage screening with on-device CPU inference."
 publish_to: 'none'
-version: 0.3.2+11
+version: 0.3.3+12
 
 environment:
   sdk: ^3.14.3

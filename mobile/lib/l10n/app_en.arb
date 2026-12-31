@@ -105,7 +105,7 @@
   "signOut": "Sign out",
   "localOnly": "Local account only. No cloud sync or password recovery. Guest history is shared on this phone.",
   "loginError": "Check name and password. Choose a unique name to register.",
-  "details": "Model details",
+  "details": "Advanced details",
   "flag": "Flag for review",
   "listeningNow": "Listening…",
   "stopVoice": "Stop",
@@ -136,5 +136,10 @@
   "micError": "Check microphone permission and speech service.",
   "voiceMiss": "Command unclear. Try saying the name of a button.",
   "openGallery": "Open gallery",
-  "listenResult": "Listen to result"
+  "listenResult": "Listen to result",
+  "confidenceLabel": "Model confidence",
+  "observed": "Observed damage",
+  "nextAction": "Recommended action",
+  "findShops": "Find farm shops",
+  "speechUnavailable": "Speech is unavailable in this language. Check Android speech settings."
 }
