@@ -5,6 +5,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test('Malformed profiles cannot change typed preferences', () {
+    final valid = {
+      'nickname': 'Farm',
+      'lang': 'kn',
+      'km': 5,
+      'large': true,
+      'dark': false,
+    };
+    expect(checkedProfile({...valid, 'server': 'private'}), valid);
+    for (final change in [
+      {'lang': 'other'},
+      {'large': 1},
+      {'dark': 'yes'},
+      {'km': 5.0},
+      {'km': 16},
+      {'nickname': '  '},
+      {'nickname': 'x' * 41},
+    ]) {
+      expect(
+        () => checkedProfile({...valid, ...change}),
+        throwsFormatException,
+      );
+    }
+  });
   test(
     'Cloud identity is stable per project and isolated from local handles',
     () async {

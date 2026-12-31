@@ -24,6 +24,27 @@ Map<String, dynamic> profileFields(
   };
 }
 
+/// Validate before writing any downloaded values into typed device preferences.
+/// Unknown server fields are never copied to the phone.
+Map<String, dynamic> checkedProfile(Map<String, dynamic> data) {
+  final nickname = data['nickname'];
+  final radius = data['km'];
+  if (nickname is! String ||
+      nickname.trim().runes.length < 2 ||
+      nickname.runes.length > 40 ||
+      !const {'en', 'kn', 'hi', 'ta', 'te', 'ml'}.contains(data['lang']) ||
+      radius is! int ||
+      !const {5, 15, 30}.contains(radius) ||
+      data['dark'] is! bool ||
+      data['large'] is! bool) {
+    throw const FormatException('Invalid profile settings');
+  }
+  return {
+    for (final key in ['nickname', 'lang', 'km', 'dark', 'large'])
+      key: data[key],
+  };
+}
+
 class Cloud {
   final FirebaseAuth auth;
   Cloud(this.auth);
@@ -72,9 +93,7 @@ class Cloud {
           .get(const GetOptions(source: Source.server))
           .timeout(const Duration(seconds: 10));
       if (snapshot.exists) {
-        for (final key in fields.keys) {
-          fields[key] = snapshot.get(key);
-        }
+        fields.addAll(checkedProfile(snapshot.data()!));
       } else {
         await document.set(fields).timeout(const Duration(seconds: 12));
       }
