@@ -39,9 +39,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(secret).obscureText, isTrue);
       expect(tester.widget<TextField>(secret).controller!.text, 'short');
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.pumpAndSettle();
       expect(find.text('Use 10–128 characters.'), findsOneWidget);
+      expect(tester.widget<TextField>(secret).obscureText, isTrue);
       await tester.tap(find.text('Create account'));
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(secret).obscureText, isTrue);

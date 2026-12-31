@@ -92,6 +92,7 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
 
   Future<void> login(AppLocalizations t, {bool reset = false}) async {
     if (busy) return;
+    reveal = false;
     final email = name.text.trim();
     String? problem;
     if (online && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
@@ -177,8 +178,10 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
       }
     } finally {
       reveal = false;
-      password.clear();
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        password.clear();
+        setState(() => busy = false);
+      }
     }
   }
 
