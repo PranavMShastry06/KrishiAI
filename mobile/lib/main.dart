@@ -97,14 +97,15 @@ String? supportedLanguage(Object? value) {
   return names.containsKey(code) ? code : null;
 }
 
-const languages = [
-  'English',
-  'Kannada',
-  'Hindi',
-  'Telugu',
-  'Tamil',
-  'Malayalam',
-];
+/// The API uses English names even when the user sees native script.
+const apiLanguages = {
+  'en': 'English',
+  'hi': 'Hindi',
+  'kn': 'Kannada',
+  'ml': 'Malayalam',
+  'ta': 'Tamil',
+  'te': 'Telugu',
+};
 const crops = ['maize', 'rice', 'soybean', 'tea'];
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -339,10 +340,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           return;
         }
         final req = http.MultipartRequest('POST', Uri.parse('$base/scan/'));
-        req.fields.addAll({
-          'crop': crop,
-          'language': languages[names.keys.toList().indexOf(code)],
-        });
+        req.fields.addAll({'crop': crop, 'language': apiLanguages[code]!});
         req.files.add(await http.MultipartFile.fromPath('image', image.path));
         req.followRedirects = false;
         final response = await req.send().timeout(const Duration(seconds: 60));

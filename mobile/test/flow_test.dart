@@ -3,6 +3,12 @@ import 'package:krishi_ai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('Every selectable language maps to a unique API language', () {
+    expect(apiLanguages.keys.toSet(), names.keys.toSet());
+    expect(apiLanguages.values.toSet(), hasLength(names.length));
+    expect(apiLanguages['ta'], 'Tamil');
+    expect(apiLanguages['te'], 'Telugu');
+  });
   test('Restore supported regional tags and ignore broken language values', () {
     expect(supportedLanguage('KN-in'), 'kn');
     expect(supportedLanguage(' hi_IN '), 'hi');
