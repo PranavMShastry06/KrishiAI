@@ -127,6 +127,43 @@ void main() {
     },
   );
 
+  test('Speech and PDF text preserve confirmed label context', () async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final t = await AppLocalizations.delegate.load(locale);
+      for (final pair in [
+        (rice, Diagnosis.yellowStemBorer),
+        (soy, Diagnosis.tobaccoCaterpillar),
+      ]) {
+        final plan = treatmentFor(
+          t,
+          pair.$1,
+          now,
+          confirmed: pair.$2,
+          localReview: true,
+        )!;
+        final text = plan.text(t);
+        for (final field in [
+          t.ipmExpert,
+          plan.diagnosis!,
+          t.ipmLabel,
+          t.ipmSafety,
+          t.ipmSource,
+          reviewed,
+          plan.source,
+          t.ipmWait,
+          t.ipmReentry,
+        ]) {
+          expect(text, contains(field), reason: locale.languageCode);
+        }
+        expect(text, isNot(contains(t.ipmHold)));
+        expect(
+          text.contains(t.ipmFish),
+          pair.$2 == Diagnosis.tobaccoCaterpillar,
+        );
+      }
+    }
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'IPM and independent confirmation in ${locale.languageCode}',

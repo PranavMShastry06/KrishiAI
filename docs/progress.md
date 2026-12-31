@@ -623,3 +623,5 @@ Published label provenance and renewal criteria. Private Field APK and treatment
 - verify the complete crop, symptom and pest routing matrix. Passed flutter test test/treatment_test.dart in mobile.
 
 - prevent saved report metadata from supplying expert attestations. Passed flutter test test/treatment_test.dart in mobile.
+
+- require provenance and safety warnings in localized exports. Passed flutter test test/treatment_test.dart in mobile.
