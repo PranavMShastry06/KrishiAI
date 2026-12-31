@@ -1049,9 +1049,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   }
 
   Widget treatmentCard(Treatment plan) {
-    final species = report['crop'] == 'rice'
-        ? Diagnosis.yellowStemBorer
-        : Diagnosis.tobaccoCaterpillar;
+    final species = plan.requiredDiagnosis;
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
@@ -1083,7 +1081,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             const SizedBox(height: 8),
             if (plan.label == null) Text(t.ipmHold),
             if (plan.outsideReview) Text(t.ipmOutdated),
-            if (plan.diagnosis != null)
+            if (species != null && plan.diagnosis != null)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 title: Text(t.ipmReview),

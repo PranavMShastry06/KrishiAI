@@ -10,6 +10,7 @@ class Treatment {
   final String? diagnosis;
   final String? label;
   final bool outsideReview;
+  final Diagnosis? requiredDiagnosis;
 
   const Treatment(
     this.guidance,
@@ -17,6 +18,7 @@ class Treatment {
     this.diagnosis,
     this.label,
     this.outsideReview = false,
+    this.requiredDiagnosis,
   });
 
   String text(AppLocalizations t) => [
@@ -65,6 +67,7 @@ Treatment? treatmentFor(
     return Treatment(
       guidance,
       allowed ? '$source · CIB&RC/PPQS · APEDA' : source,
+      requiredDiagnosis: current ? species : null,
       outsideReview: !current,
       diagnosis: current ? name : null,
       label: allowed

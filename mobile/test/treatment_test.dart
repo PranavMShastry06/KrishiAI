@@ -34,6 +34,10 @@ void main() {
       expect(plan.guidance, t.ipmRice);
       expect(plan.text(t).contains(t.ipmOutdated), !entry.value);
       expect(plan.diagnosis != null, entry.value, reason: entry.key.toString());
+      expect(
+        plan.requiredDiagnosis,
+        entry.value ? Diagnosis.yellowStemBorer : null,
+      );
       expect(plan.label != null, entry.value);
       if (!entry.value) expect(plan.text(t), contains(t.ipmHold));
     }
