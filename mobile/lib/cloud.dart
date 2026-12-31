@@ -13,15 +13,22 @@ Map<String, dynamic> profileFields(
   Member m,
   String lang,
 ) {
-  T read<T>(String key, T fallback) =>
-      prefs.get('${m.id}.$key') as T? ?? fallback;
-  return {
+  T read<T extends Object>(String key, T fallback) {
+    final value = prefs.get('${m.id}.$key');
+    return value == null
+        ? fallback
+        : value is T
+        ? value
+        : throw const FormatException('Invalid local setting');
+  }
+
+  return checkedProfile({
     'nickname': read('nickname', m.name),
     'lang': read('lang', lang),
     'dark': read('dark', false),
     'large': read('large', false),
     'km': read('km', 15),
-  };
+  });
 }
 
 /// Validate before writing any downloaded values into typed device preferences.

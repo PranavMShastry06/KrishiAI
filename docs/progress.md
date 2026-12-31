@@ -653,3 +653,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(map): keep radius text readable on the light canvas in dark mode. Flutter passed field tests (00:00 +5).
 
 - fix(profiles): validate incoming settings before touching device preferences. Flutter passed cloud session entry tests (00:02 +5).
+
+- fix(migration): fail before uploading invalid local profile settings. Flutter passed cloud session entry tests (00:02 +6).

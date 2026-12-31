@@ -5,6 +5,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test(
+    'Invalid local types and unsupported radii never enter uploads',
+    () async {
+      SharedPreferences.setMockInitialValues({'7.km': '5'});
+      final prefs = await SharedPreferences.getInstance();
+      Map read() => profileFields(prefs, (id: 7, name: 'Grower'), 'en');
+      expect(read, throwsFormatException);
+      await prefs.setInt('7.km', -1);
+      expect(read, throwsFormatException);
+      await prefs.setInt('7.km', 30);
+      expect(read()['km'], 30);
+    },
+  );
   test('Malformed profiles cannot change typed preferences', () {
     final valid = {
       'nickname': 'Farm',
