@@ -582,3 +582,6 @@ Deployed firestore.rules using Firebase CLI. Billing disabled and free tier conf
 
 ## CropSentry | fix(android): preserve gate diagnostics and safely recheck legacy uncertain reports
 Instrumented the Field build on a Galaxy A55 with 629 cases. Verified score sums, gate order, unchanged decisions and read-only recheck. All six PDF languages reopened. Passed 124 preprocessing and 202 Java decision comparisons.
+
+## CropSentry | feat(mobile): explain uncertain scans and class scores in six languages
+Flutter analysis, 44 regular tests and 21 live tests passed. Restored the tea backing guidance in PDF reports and checked the opt-in screenshot suite. Model details distinguishes rejected scores from diagnoses.

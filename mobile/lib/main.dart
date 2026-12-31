@@ -1,4 +1,5 @@
 import 'supplier.dart';
+import 'diagnostics.dart';
 import 'forecast.dart';
 import 'accounts.dart';
 import 'cloud.dart';
@@ -354,6 +355,32 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     }
   }, label: t.analysis);
 
+  Future<void> openSaved(Map saved, String origin) => run(() async {
+    final view = Map.of(saved);
+    if (offline &&
+        saved['status'] == 'uncertain' &&
+        saved['rejection'] == null &&
+        saved['id'] is String &&
+        saved['photo'] != null) {
+      try {
+        final raw = await field.invokeMethod<String>('recheck', {
+          'owner': owner,
+          'id': saved['id'],
+        });
+        if (raw != null) view.addAll(jsonDecode(raw) as Map);
+      } on PlatformException {
+        // A missing photo or model must not hide a historical scan.
+      } on MissingPluginException {
+        // Older Field packages do not support a read-only recheck.
+      }
+    }
+    if (!mounted) return;
+    recentServerPhoto = null;
+    report = view;
+    back = origin;
+    go('report');
+  });
+
   Future<List> loadRecords() async {
     if (!offline) return await getJson(Uri.parse('$base/history/'));
     final rows = await field.invokeListMethod<String>('history', {
@@ -514,15 +541,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   String get summary => describe(report);
   String describe(Map report) {
     final d = report['damage_type'];
-    final label = switch (d) {
-      'healthy' => t.healthy,
-      'non_insect' => t.other,
-      'chewing' => t.chewing,
-      'punctures' => t.punctures,
-      'dead_heart' => t.deadHeart,
-      'white_head' => t.whiteHead,
-      _ => t.uncertain,
-    };
+    final label = symptomLabel(t, d);
     final pest = switch (report['pest']) {
       'Fall armyworm' => t.armyworm,
       'Stem borer' => t.borer,
@@ -537,7 +556,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     final result = switch (report['status']) {
       'completed' =>
         '$label$cause\n${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%',
-      'uncertain' => t.uncertain,
+      'uncertain' => rejectionText(t, report),
       'unsupported' => t.unsupported,
       _ => t.pending,
     };
@@ -548,7 +567,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     final inspection = switch (d) {
       'chewing' => t.checkLeaves,
       'punctures' => t.checkTea,
-      _ when report['crop'] == 'tea' && report['status'] == 'uncertain' =>
+      _
+          when report['crop'] == 'tea' &&
+              report['status'] == 'uncertain' &&
+              report['rejection'] != 'backing' =>
         t.teaPhoto,
       'dead_heart' || 'white_head' => t.checkShoot,
       _ => '',
@@ -1155,12 +1177,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               row(
                 Icons.article_outlined,
                 "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
-                () {
-                  recentServerPhoto = null;
-                  report = r;
-                  back = 'history';
-                  go('report');
-                },
+                () => openSaved(r, 'history'),
                 thumbnail: offline ? r['photo'] : null,
               ),
         ];
@@ -1227,9 +1244,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
 
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(
-                  '#${report["id"] ?? report["scan_id"]} · ${report["created_at"] ?? ""}\n${report["confidence"] is num ? "${t.score} · ${(report["confidence"] * 100).toStringAsFixed(1)}%" : ""}\n${t.focus}',
-                ),
+                child: Text(modelDetails(t, report)),
               ),
             ],
           ),
@@ -1683,12 +1698,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               row(
                 Icons.article_outlined,
                 local(r['crop']),
-                () {
-                  report = r;
-                  recentServerPhoto = null;
-                  back = 'home';
-                  go('report');
-                },
+                () => openSaved(r, 'home'),
                 detail: r['created_at'],
                 thumbnail: offline ? r['photo'] : null,
               ),

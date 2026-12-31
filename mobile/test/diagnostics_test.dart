@@ -1,0 +1,52 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:krishi_ai/diagnostics.dart';
+import 'package:krishi_ai/l10n/app_localizations.dart';
+
+void main() {
+  for (final locale in AppLocalizations.supportedLocales) {
+    test(
+      'Specific rejection messages and rejected scores in ${locale.languageCode}',
+      () async {
+        final t = await AppLocalizations.delegate.load(locale);
+        for (final e in {
+          'size': t.tooSmall,
+          'contrast': t.poorContrast,
+          'backing': t.teaPhoto,
+          'similarity': t.unfamiliar,
+          'score': t.weakScore,
+        }.entries) {
+          expect(rejectionText(t, {'rejection': e.key}), contains(e.value));
+        }
+        expect(rejectionText(t, {}), contains(t.noReason));
+        final report = {
+          'status': 'uncertain',
+          'rejection': 'similarity',
+          'replay': true,
+          'diagnostics': {
+            'scores': {'chewing': 0.2, 'healthy': 0.3, 'non_insect': 0.5},
+            'threshold': 0.7,
+            'similarity': 0.3,
+            'min_similarity': 0.49,
+          },
+        };
+        expect(rejectionText(t, report), contains(t.replayNote));
+        final details = modelDetails(t, report);
+        expect(details, contains(t.weakScore));
+        for (final token in [
+          t.noMatch,
+          t.other,
+          t.healthy,
+          t.chewing,
+          '50.00%',
+          '70.00%',
+          '0.30000',
+          '0.49000',
+        ]) {
+          expect(details, contains(token));
+        }
+        expect(details, isNot(contains(t.armyworm)));
+        expect(modelDetails(t, {'status': 'uncertain'}), isNot(contains('%')));
+      },
+    );
+  }
+}
