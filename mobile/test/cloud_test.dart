@@ -5,6 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test('Restore requires a complete typed profile for this owner', () async {
+    const member = (id: 8, name: 'Grower');
+    SharedPreferences.setMockInitialValues({
+      '8.lang': 'te',
+      '9.nickname': 'Other',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    expect(completeProfile(prefs, member), isFalse);
+    await prefs.setString('8.nickname', 'Grower');
+    await prefs.setBool('8.dark', true);
+    await prefs.setBool('8.large', false);
+    await prefs.setInt('8.km', 15);
+    expect(completeProfile(prefs, member), isTrue);
+    await prefs.setString('8.lang', 'unknown');
+    expect(completeProfile(prefs, member), isFalse);
+  });
   test(
     'A changed Firebase identity cannot save a previous member profile',
     () async {

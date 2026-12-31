@@ -52,6 +52,20 @@ Map<String, dynamic> checkedProfile(Map<String, dynamic> data) {
   };
 }
 
+/// A language alone can be left by an interrupted first sign-in.
+bool completeProfile(SharedPreferences prefs, Member member) {
+  final data = {
+    for (final key in ['nickname', 'lang', 'dark', 'large', 'km'])
+      key: prefs.get('${member.id}.$key'),
+  };
+  try {
+    checkedProfile(data);
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
 class Cloud {
   final FirebaseAuth auth;
   Cloud(this.auth);
@@ -103,17 +117,19 @@ class Cloud {
     );
     if (auth.currentUser?.uid != user.uid) throw StateError('Account changed');
     final prefix = '${member.id}.';
-    if (restore && prefs.containsKey('${prefix}lang')) return member;
-    final fields = profileFields(prefs, copy ?? member, lang);
+    if (restore && completeProfile(prefs, member)) return member;
+    final Map<String, dynamic> fields;
     if (create) {
+      fields = profileFields(prefs, copy ?? member, lang);
       await document.set(fields).timeout(const Duration(seconds: 12));
     } else {
       final snapshot = await document
           .get(const GetOptions(source: Source.server))
           .timeout(const Duration(seconds: 10));
       if (snapshot.exists) {
-        fields.addAll(checkedProfile(snapshot.data()!));
+        fields = checkedProfile(snapshot.data()!);
       } else {
+        fields = profileFields(prefs, member, lang);
         await document.set(fields).timeout(const Duration(seconds: 12));
       }
     }
