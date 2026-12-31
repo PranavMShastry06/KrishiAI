@@ -1,4 +1,5 @@
 
+import os
 from pathlib import Path
 from uuid import uuid4
 from io import BytesIO
@@ -37,7 +38,7 @@ def save_image(contents: bytes):
     # pre-existing file if exclusive creation failed.
     image.info.clear()
     path = UPLOAD_DIR / f"{uuid4().hex}.jpg"
-    output = path.open("xb")
+    output = open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
     try:
         with output:
             image.save(output, format="JPEG", quality=95)

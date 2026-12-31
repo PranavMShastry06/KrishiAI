@@ -706,3 +706,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(uploads): reject animated inputs instead of silently choosing a frame. Passed unittest discovery for test_uploads.py.
 
 - fix(uploads): distinguish storage failures from malformed image input. Passed unittest discovery for test_uploads.py.
+
+- fix(privacy): create uploaded photos with owner-only POSIX permissions. Passed unittest discovery for test_uploads.py.

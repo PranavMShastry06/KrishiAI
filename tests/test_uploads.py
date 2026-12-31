@@ -1,4 +1,5 @@
 """Exercise image ingestion without accessing user uploads or history."""
+import os
 import unittest
 from io import BytesIO
 from pathlib import Path
@@ -34,8 +35,13 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(self.folder.iterdir()), [])
 
     async def test_storage_failure_hides_local_paths(self):
-        with patch.object(Path, "open", side_effect=OSError("private folder")):
+        with patch.object(os, "open", side_effect=OSError("private folder")):
             with self.assertRaises(HTTPException) as error:
                 await scan.scan_crop(UploadFile(BytesIO(self.photo())), "tea", "Tamil", None)
         self.assertEqual(error.exception.status_code, 500)
         self.assertNotIn("private folder", error.exception.detail)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX file modes")
+    def test_private_image_permissions(self):
+        path = self.folder / image_service.save_image(self.photo())
+        self.assertEqual(path.stat().st_mode & 0o077, 0)
