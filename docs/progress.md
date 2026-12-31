@@ -585,3 +585,6 @@ Instrumented the Field build on a Galaxy A55 with 629 cases. Verified score sums
 
 ## CropSentry | feat(mobile): explain uncertain scans and class scores in six languages
 Flutter analysis, 44 regular tests and 21 live tests passed. Restored the tea backing guidance in PDF reports and checked the opt-in screenshot suite. Model details distinguishes rejected scores from diagnoses.
+
+## CropSentry | fix(voice): refresh recognition callbacks and route commands across screens
+Checked RECORD_AUDIO and recognition service declarations. Flutter analysis clean and 13 targeted tests passed. Awaiting USB for live voice.

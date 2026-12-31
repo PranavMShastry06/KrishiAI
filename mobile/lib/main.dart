@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'supplier.dart';
 import 'diagnostics.dart';
 import 'forecast.dart';
@@ -41,7 +43,7 @@ String speechKey(String words) => words
     .replaceAll(RegExp(r'[.,!?।]+'), ' ')
     .trim()
     .replaceAll(RegExp(r'\s+'), ' ')
-    .replaceFirst(RegExp(r'^hey krishi '), '');
+    .replaceFirst(RegExp(r'^(?:hey )?(?:krishi|crop ?sentry) '), '');
 
 /// Prefer the Indian dialect. Never silently listen in another language.
 String? preferredSpeechLocale(String language, Iterable<String> available) {
@@ -139,14 +141,18 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   Map? comparison;
   String? filter;
   bool listening = false;
+  bool processingVoice = false;
+  Timer? voiceTimeout;
+  bool get micActive => listening || processingVoice;
   bool narrated = false;
   String heard = '';
   int attempt = 0;
   Future<void> stopVoice() async {
     attempt++;
+    voiceTimeout?.cancel();
     if (mounted) {
       setState(() {
-        listening = false;
+        listening = processingVoice = false;
         heard = '';
       });
     }
@@ -157,7 +163,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      if (listening) {
+      if (micActive) {
         stopVoice();
       } else {
         attempt++;
@@ -183,7 +189,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     nickname.dispose();
     host.dispose();
     town.dispose();
-    if (listening) speech.cancel();
+    voiceTimeout?.cancel();
+    if (micActive) speech.cancel();
     super.dispose();
   }
 
@@ -238,6 +245,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       ? labels[crops.indexOf(key)]
       : key;
   void go(String next) => setState(() {
+    if (micActive) stopVoice();
     if (!['preview', 'confirm'].contains(next)) pendingPhoto = null;
     if (next != 'report') heard = '';
     if (next != 'pdf') {
@@ -642,7 +650,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   );
 
   Future<void> speak(String text) => run(() async {
-    if (listening) await stopVoice();
+    if (micActive) await stopVoice();
     if (await audio.setLanguage('$code-IN') != 1) throw Exception();
     narrated = true;
     if (await audio.speak(text) != 1) throw Exception();
@@ -720,6 +728,13 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     t.farmTab: history,
     t.shopTab: () => nearby(false),
     t.profile: () => go('settings'),
+    t.scanTab: () => go('crop'),
+    if (code == 'en') ...{
+      'nearby shops': () => nearby(false),
+      'find farm shops': () => nearby(false),
+      'open scan history': history,
+      if (page == 'report') 'read result': () => speak(narration),
+    },
     t.voiceScan: () => go('crop'),
     t.voiceCrop: () => go('crop'),
     t.voiceHistory: history,
@@ -731,8 +746,9 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     t.voicePhoto: openCamera,
     if (page == 'preview') t.voiceAnalyse: analyse,
     if (page == 'report') ...{
-      t.voiceExplain: () => speak(summary),
-      t.voiceAdvice: () => speak(summary),
+      t.listenResult: () => speak(narration),
+      t.voiceExplain: () => speak(narration),
+      t.voiceAdvice: () => speak(narration),
     },
     t.scan: () => go('crop'),
     t.crop: () => go('crop'),
@@ -740,7 +756,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     t.languageLabel: () => go('settings'),
     if (page != 'home') t.backLabel: previous,
     if (page == 'preview') t.analysePhoto: analyse,
-    if (page == 'report') t.report: () => speak(summary),
+    if (page == 'report') t.report: () => speak(narration),
     for (final entry in names.entries)
       entry.value: () {
         widget.prefs.setString(pref('lang'), entry.key);
@@ -754,19 +770,19 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         crop = key;
         go(page == 'confirm' && pendingPhoto != null ? 'preview' : 'capture');
       },
-    if (page == 'home' && offline)
-      t.gallery: () => capture(ImageSource.gallery, photoFirst: true),
-    if (page == 'capture') t.gallery: () => capture(ImageSource.gallery),
-    if (page == 'capture') t.camera: () => capture(ImageSource.camera),
+    t.openGallery: () => openSource(ImageSource.gallery),
+    t.gallery: () => openSource(ImageSource.gallery),
+    t.camera: openCamera,
   };
-  void openCamera() {
-    if (page == 'capture') {
-      capture(ImageSource.camera);
+  String get narration => [
+    local(report['crop']),
+    ...summary.split('\n').skip(report['status'] == 'unsupported' ? 1 : 2),
+  ].join('. ');
+  void openCamera() => openSource(ImageSource.camera);
+  void openSource(ImageSource source) {
+    if (page == 'capture' || offline) {
+      capture(source, photoFirst: page != 'capture');
     } else {
-      if (offline && page == 'home') {
-        capture(ImageSource.camera, photoFirst: true);
-        return;
-      }
       go('crop');
       messenger.currentState?.showSnackBar(
         SnackBar(content: Text(t.cropFirst)),
@@ -784,55 +800,89 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> listen() => run(() async {
+  Future<void> listen() async {
+    if (micActive || busy) return;
     final ticket = ++attempt;
-    heard = '';
+    bool current() => mounted && ticket == attempt;
+    setState(() {
+      processingVoice = true;
+      heard = '';
+    });
+    void error(String message) {
+      if (!current()) return;
+      stopVoice();
+      messenger.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+
     try {
       if (narrated) await audio.stop();
-    } on MissingPluginException {
-      /* Text output remains optional. */
-    }
-    if (!await speech.initialize(
-      onError: (_) {
-        if (!mounted) return;
-        setState(() => listening = false);
-        fail();
-      },
-      onStatus: (status) {
-        if (mounted) setState(() => listening = status == 'listening');
-      },
-    )) {
-      throw Exception();
-    }
-    final ids = await speech.locales();
-    final id = preferredSpeechLocale(code, ids.map((e) => e.localeId));
-    if (id == null) throw StateError('Unavailable language');
-    if (!mounted || ticket != attempt) return;
-    await speech.listen(
-      listenOptions: SpeechListenOptions(
-        localeId: id,
-        listenFor: const Duration(seconds: 15),
-        pauseFor: const Duration(seconds: 4),
-        partialResults: true,
-      ),
-      onResult: (r) {
-        if (!mounted || ticket != attempt) return;
-        setState(() => heard = r.recognizedWords);
-        if (!r.finalResult) return;
-        attempt++;
-        setState(() => listening = false);
-        final words = speechKey(r.recognizedWords);
-        for (final e in commands.entries) {
-          if (words == speechKey(e.key)) {
-            heard = "";
-            e.value();
+      if (!current()) return;
+      if (!await speech.initialize()) {
+        error(t.micError);
+        return;
+      }
+      if (!current()) return;
+      // SpeechToText caches initialization across account and language changes.
+      speech.errorListener = (e) => error(
+        ['error_no_match', 'error_speech_timeout'].contains(e.errorMsg)
+            ? t.voiceMiss
+            : t.micError,
+      );
+      speech.statusListener = (status) {
+        if (!current()) return;
+        if (status == 'listening' || status == 'notListening') {
+          setState(() {
+            listening = status == 'listening';
+            processingVoice = !listening;
+          });
+        }
+      };
+      final ids = await speech.locales();
+      if (!current()) return;
+      final id = preferredSpeechLocale(code, ids.map((e) => e.localeId));
+      if (id == null) {
+        error(t.micError);
+        return;
+      }
+      voiceTimeout = Timer(
+        const Duration(seconds: 19),
+        () => error(t.voiceMiss),
+      );
+      await speech.listen(
+        listenOptions: SpeechListenOptions(
+          localeId: id,
+          listenFor: const Duration(seconds: 15),
+          pauseFor: const Duration(seconds: 4),
+          partialResults: true,
+        ),
+        onResult: (r) {
+          if (!current()) return;
+          if (!r.finalResult) {
+            setState(() => heard = r.recognizedWords);
             return;
           }
-        }
-        fail();
-      },
-    );
-  });
+          final words = speechKey(r.recognizedWords);
+          for (final entry in commands.entries) {
+            if (words.isNotEmpty && words == speechKey(entry.key)) {
+              attempt++;
+              voiceTimeout?.cancel();
+              setState(() {
+                listening = processingVoice = false;
+                heard = '';
+              });
+              entry.value();
+              return;
+            }
+          }
+          error(t.voiceMiss);
+        },
+      );
+    } catch (_) {
+      error(t.micError);
+    }
+  }
 
   Widget navigation() {
     final tabs = [t.homeTab, t.farmTab, t.scanTab, t.shopTab, t.profile];
@@ -1263,7 +1313,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           if (offline) Text(t.offlineHint),
           if (!offline && recentServerPhoto != null)
             photograph(recentServerPhoto!),
-          row(Icons.volume_up_outlined, t.report, () => speak(summary)),
+          row(Icons.volume_up_outlined, t.report, () => speak(narration)),
           row(
             Icons.download_outlined,
             t.save,
@@ -1360,7 +1410,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               Icons.logout,
               t.signOut,
               () => run(() async {
-                if (listening) await speech.cancel();
+                if (micActive) await speech.cancel();
                 try {
                   if (narrated) await audio.stop();
                 } finally {
@@ -1753,8 +1803,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               actions: [
                 if (!busy && page != 'intro')
                   IconButton(
-                    tooltip: listening ? t.stopVoice : t.voice,
-                    onPressed: listening
+                    tooltip: micActive ? t.stopVoice : t.voice,
+                    onPressed: micActive
                         ? stopVoice
                         : () async {
                             if (!(widget.prefs.getBool(pref('micNotice')) ??
@@ -1787,12 +1837,12 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                             if (mounted) await listen();
                           },
                     icon: Icon(
-                      listening ? Icons.stop_circle_outlined : Icons.mic_none,
+                      micActive ? Icons.stop_circle_outlined : Icons.mic_none,
                     ),
                   ),
               ],
             ),
-            bottomSheet: listening || heard.isNotEmpty
+            bottomSheet: micActive
                 ? SafeArea(
                     child: Card(
                       child: ListTile(
@@ -1803,13 +1853,15 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                               Transform.scale(scale: value, child: child),
                           child: Icon(listening ? Icons.mic : Icons.hearing),
                         ),
-                        title: Text(listening ? t.listeningNow : t.retry),
+                        title: Text(
+                          listening ? t.listeningNow : t.processingVoice,
+                        ),
                         subtitle: Text(
                           heard,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        onTap: listening ? null : listen,
+
                         trailing: IconButton(
                           onPressed: stopVoice,
                           tooltip: t.stopVoice,
