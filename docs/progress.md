@@ -619,3 +619,5 @@ Published label provenance and renewal criteria. Private Field APK and treatment
 - check both review boundaries and retain IPM after expiry. Passed flutter test test/treatment_test.dart in mobile.
 
 - reject malformed confidence even with both declarations. Passed flutter test test/treatment_test.dart in mobile.
+
+- verify the complete crop, symptom and pest routing matrix. Passed flutter test test/treatment_test.dart in mobile.

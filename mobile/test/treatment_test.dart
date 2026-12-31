@@ -67,6 +67,34 @@ void main() {
     expect(treatmentFor(t, {...soy, 'confidence': 1}, now)!.guidance, t.ipmSoy);
   });
 
+  test(
+    'Only five supported crop, symptom and cause triples yield IPM',
+    () async {
+      final t = await AppLocalizations.delegate.load(
+        AppLocalizations.supportedLocales.first,
+      );
+      final routes = {
+        ('rice', 'dead_heart', 'Stem borer'): t.ipmRice,
+        ('rice', 'white_head', 'Stem borer'): t.ipmRice,
+        ('tea', 'punctures', 'Tea mosquito bug'): t.ipmTea,
+        ('maize', 'chewing', 'Fall armyworm'): t.ipmMaize,
+        ('soybean', 'chewing', 'Caterpillar or semilooper'): t.ipmSoy,
+      };
+      for (final crop in routes.keys.map((r) => r.$1).toSet()) {
+        for (final symptom in routes.keys.map((r) => r.$2).toSet()) {
+          for (final pest in routes.keys.map((r) => r.$3).toSet()) {
+            final key = (crop, symptom, pest);
+            expect(
+              treatmentFor(t, sample(crop, symptom, pest), now)?.guidance,
+              routes[key],
+              reason: key.toString(),
+            );
+          }
+        }
+      }
+    },
+  );
+
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'IPM and independent confirmation in ${locale.languageCode}',
