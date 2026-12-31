@@ -635,3 +635,5 @@ Checked guide labels against the English catalog and verified local links. Flutt
 
 ## CropSentry | docs(release): document private APK and model verification
 Ran the README commands against Field 0.3.4+13. APK and treatment notes matched SHA-256 checksums and eight model assets verified.
+
+- fix(weather): retain last valid observations on impossible sensor values. Flutter passed recovery services tests (00:01 +9).

@@ -47,6 +47,28 @@ void main() {
       );
     },
   );
+  test('Invalid observations fall back to the same farm', () async {
+    final start = DateTime(2026, 12, 31, 10);
+    final cache = ForecastCache();
+    await cache.read('farm', start, () async => valid);
+    for (final bad in [
+      {'relative_humidity_2m': 101},
+      {'temperature_2m': double.nan},
+      {'wind_speed_10m': -3},
+      {'precipitation': -1},
+    ]) {
+      final result = await cache.read(
+        'farm',
+        start.add(const Duration(minutes: 16)),
+        () async => {
+          ...valid,
+          'current': {...valid['current'] as Map, ...bad},
+        },
+      );
+      expect(result.stale, isTrue);
+      expect(cache.timestamp, start);
+    }
+  });
   test('No stale fallback after midnight or clock reversal', () async {
     final cache = ForecastCache();
     final start = DateTime(2026, 12, 30, 23, 55);

@@ -37,7 +37,14 @@ class ForecastCache {
         'precipitation',
         'wind_speed_10m',
       ]) {
-        if (current[key] is! num) throw const FormatException();
+        final value = current[key];
+        if (value is! num || !value.isFinite) throw const FormatException();
+      }
+      if (current['relative_humidity_2m'] < 0 ||
+          current['relative_humidity_2m'] > 100 ||
+          current['wind_speed_10m'] < 0 ||
+          current['precipitation'] < 0) {
+        throw const FormatException();
       }
       for (final key in [
         'temperature_2m_min',
