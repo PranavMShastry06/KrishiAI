@@ -32,6 +32,7 @@ void main() {
         localReview: true,
       )!;
       expect(plan.guidance, t.ipmRice);
+      expect(plan.text(t).contains(t.ipmOutdated), !entry.value);
       expect(plan.diagnosis != null, entry.value, reason: entry.key.toString());
       expect(plan.label != null, entry.value);
       if (!entry.value) expect(plan.text(t), contains(t.ipmHold));

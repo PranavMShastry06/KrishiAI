@@ -9,13 +9,21 @@ class Treatment {
   final String source;
   final String? diagnosis;
   final String? label;
+  final bool outsideReview;
 
-  const Treatment(this.guidance, this.source, {this.diagnosis, this.label});
+  const Treatment(
+    this.guidance,
+    this.source, {
+    this.diagnosis,
+    this.label,
+    this.outsideReview = false,
+  });
 
   String text(AppLocalizations t) => [
     t.treatment,
     guidance,
     label ?? t.ipmHold,
+    if (outsideReview) t.ipmOutdated,
     '${t.ipmSource} · $reviewed · $source',
   ].join('\n');
 }
@@ -57,6 +65,7 @@ Treatment? treatmentFor(
     return Treatment(
       guidance,
       allowed ? '$source · CIB&RC/PPQS · APEDA' : source,
+      outsideReview: !current,
       diagnosis: current ? name : null,
       label: allowed
           ? [

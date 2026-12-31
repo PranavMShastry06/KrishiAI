@@ -162,5 +162,6 @@
   "ipmExpert": "Expert confirmation reported by user",
   "previousShop": "Previous shop",
   "nextShop": "Next shop",
-  "resetMap": "Reset map view"
+  "resetMap": "Reset map view",
+  "ipmOutdated": "Label review is out of date. Check the phone date and consult a local adviser."
 }
