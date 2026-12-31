@@ -12,22 +12,30 @@ def predict_image(image_path, crop):
     model, meta = MODELS[crop]
     result.update(experimental=meta.get("experimental", True), model=meta["arch"])
     with Image.open(image_path) as im:
-        if min(im.size) < 64 or ImageStat.Stat(im.convert("L")).stddev[0] < 4:
-            result.update(status="uncertain", message="Photo too small or low contrast. Retake in daylight.")
+        if min(im.size) < 64:
+            result.update(status="uncertain", rejection="size", message="Image too small. Use at least 64 pixels on each side.")
+            return result
+        if ImageStat.Stat(im.convert("L")).stddev[0] < 4:
+            result.update(status="uncertain", rejection="contrast", message="Low contrast. Retake in daylight.")
             return result
         rgb = im.convert("RGB")
     if crop == "tea":
         from ml.tea_photo import plain_backing
         if not plain_backing(rgb):
-            result.update(status="uncertain", message="Place one tea leaf on plain white paper and retake.")
+            result.update(status="uncertain", rejection="backing", message="Place one tea leaf on plain white paper and retake.")
             return result
-    index, score, heat, pooled = explain(model, image_tensor(rgb).unsqueeze(0), pooled=True)
+    index, score, heat, pooled, scores = explain(model, image_tensor(rgb).unsqueeze(0), diagnostics=True)
     similarity = (normalize(pooled) @ meta["centroids"].T).max().item()
+    # Report the scores from the same forward pass without changing nullable confidence.
+    result["diagnostics"] = dict(scores=dict(zip(meta["labels"], scores, strict=True)),
+                                 similarity=similarity, min_similarity=meta["min_similarity"],
+                                 threshold=meta["threshold"])
     if not similarity >= meta["min_similarity"]:
-        result.update(status="uncertain", message="Image outside reviewed examples. Check crop and retake.")
+        result.update(status="uncertain", rejection="similarity", message="Image outside reviewed examples. Check crop and retake.")
         return result
     result.update(confidence=score, status="uncertain", message="Retake or seek expert review")
     if not score >= meta["threshold"]:
+        result.update(rejection="score", message="Top score below the crop threshold. Seek expert review.")
         return result
     label = meta["labels"][index]
     if heat.max() > 0:

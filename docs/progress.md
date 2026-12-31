@@ -576,3 +576,6 @@ Deployed firestore.rules using Firebase CLI. Billing disabled and free tier conf
 
 ## CropSentry | feat(android): rename app and exported reports to CropSentry
 0.3.1+10 retained both app IDs and Firebase bindings. Both APKs show CropSentry and passed eight asset checks. Flutter analysis, 38 tests and refreshed SHOTS test passed. Matching signer update on A55 retained all 26 files. Installed hash matched and the device UI reported CropSentry.
+
+## CropSentry | fix(api): report inference gates and class scores from the Grad-CAM forward pass
+38 Python tests passed. Replayed the private JPEG through the server model and verified a similarity rejection without assigning a pest. Original confidence semantics retained.
