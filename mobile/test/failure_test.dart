@@ -45,7 +45,14 @@ void main() {
         await tester.tap(find.text('Speak a menu option').last);
         await tester.pumpAndSettle();
       }
-      expect(find.text(failed), findsOneWidget);
+      expect(
+        find.text(
+          feature == 'Voice'
+              ? 'Check microphone permission and speech service.'
+              : failed,
+        ),
+        findsOneWidget,
+      );
       expect(
         calls,
         contains(feature == 'Voice' ? 'initialize' : 'requestPermission'),

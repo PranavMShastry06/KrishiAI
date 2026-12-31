@@ -588,3 +588,6 @@ Flutter analysis, 44 regular tests and 21 live tests passed. Restored the tea ba
 
 ## CropSentry | fix(voice): refresh recognition callbacks and route commands across screens
 Checked RECORD_AUDIO and recognition service declarations. Flutter analysis clean and 13 targeted tests passed. Awaiting USB for live voice.
+
+## CropSentry | test(voice): exercise processing before final command and microphone denial
+flutter test test/{field,services,failure}_test.dart passed 13 tests including the Crop Sentry wake phrase.

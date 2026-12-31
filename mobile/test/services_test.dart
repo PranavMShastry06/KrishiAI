@@ -84,9 +84,21 @@ void main() {
     expect(find.textContaining('may send audio online'), findsOneWidget);
     await tester.tap(find.text('Speak a menu option').last);
     await tester.pumpAndSettle();
+    for (final status in ['listening', 'notListening']) {
+      await messenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(MethodCall('notifyStatus', status)),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(status == 'listening' ? 'Listening…' : 'Processing speech…'),
+        findsOneWidget,
+      );
+    }
     final result = jsonEncode({
       'alternates': [
-        {'recognizedWords': 'Scan crop', 'confidence': -1.0},
+        {'recognizedWords': 'Hey Crop Sentry, scan crop!', 'confidence': -1.0},
       ],
       'resultType': 2,
     });
