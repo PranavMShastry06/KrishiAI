@@ -73,6 +73,9 @@ async def scan_crop(
             detail=str(error)
         )
 
+    photo = UPLOAD_DIR / filename
+    overlay = photo.with_suffix(".cam.jpg")
+    preserve_overlay = overlay.is_symlink() or overlay.exists()
     try:
         result = await run_in_threadpool(predict_image,
             UPLOAD_DIR / filename, crop
@@ -98,8 +101,7 @@ async def scan_crop(
         db.rollback()
         logger = logging.getLogger(__name__)
         logger.error("Scan failed for %s (%s)", crop, type(error).__name__)
-        photo = UPLOAD_DIR / filename
-        for path in (photo.with_suffix(".cam.jpg"), photo):
+        for path in ((photo,) if preserve_overlay else (overlay, photo)):
             try:
                 path.unlink(missing_ok=True)
             except OSError:

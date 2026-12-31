@@ -38,11 +38,16 @@ def save_image(contents: bytes):
     # pre-existing file if exclusive creation failed.
     image.info.clear()
     path = UPLOAD_DIR / f"{uuid4().hex}.jpg"
+    write_private_jpeg(image, path, quality=95)
+    return path.name
+
+
+def write_private_jpeg(image, path, *, quality=75):
+    """Share exclusive, private creation across photos and derived overlays."""
     output = open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
     try:
         with output:
-            image.save(output, format="JPEG", quality=95)
+            image.save(output, format="JPEG", quality=quality)
     except Exception:
         path.unlink(missing_ok=True)
         raise
-    return path.name

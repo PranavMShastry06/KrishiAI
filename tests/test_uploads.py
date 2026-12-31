@@ -65,3 +65,14 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(FileExistsError):
                 image_service.save_image(self.photo())
         self.assertEqual(original.read_bytes(), b"existing")
+
+    def test_private_overlay_does_not_replace_existing_file(self):
+        overlay = self.folder / "sample.cam.jpg"
+        image = Image.new("RGB", (24, 36))
+        image_service.write_private_jpeg(image, overlay)
+        if os.name == "posix":
+            self.assertEqual(overlay.stat().st_mode & 0o077, 0)
+        with self.assertRaises(FileExistsError):
+            image_service.write_private_jpeg(image, overlay)
+        with Image.open(overlay) as stored:
+            self.assertEqual(stored.size, image.size)

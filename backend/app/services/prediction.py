@@ -1,4 +1,5 @@
 from PIL import Image, ImageOps, ImageStat
+from backend.app.services.image_service import write_private_jpeg
 from backend.app.services.registry import MODELS, load_models
 
 
@@ -41,7 +42,7 @@ def predict_image(image_path, crop):
     if heat.max() > 0:
         mask = Image.fromarray((heat.numpy()*255).astype("uint8")).resize(rgb.size, Image.Resampling.BILINEAR)
         colors = ImageOps.colorize(mask, "#122943", "#ffb020")
-        Image.blend(rgb, colors, .44).save(image_path.with_suffix(".cam.jpg"))
+        write_private_jpeg(Image.blend(rgb, colors, .44), image_path.with_suffix(".cam.jpg"))
     advice = {
         "punctures": "Check tender tea leaves for dark puncture marks. Green mirid injury and blister blight can look similar. Ask a local crop expert before treatment.",
         "dead_heart": "Check other central shoots for wilting. Confirm the cause before treatment.",

@@ -712,3 +712,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - test(uploads): verify orientation correction and metadata removal. Passed unittest discovery for test_uploads.py.
 
 - test(uploads): preserve existing files on generated name collisions. Passed unittest discovery for test_uploads.py.
+
+- fix(privacy): protect generated Grad-CAM overlays with private exclusive writes. Passed unittest discovery for test_*.py.
