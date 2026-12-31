@@ -1,3 +1,11 @@
+bool validCoordinates(Object? latitude, Object? longitude) =>
+    latitude is num &&
+    latitude.isFinite &&
+    latitude.abs() <= 90 &&
+    longitude is num &&
+    longitude.isFinite &&
+    longitude.abs() <= 180;
+
 /// Keep the remote filter and offline eligibility check in sync.
 const supplierCategories = {
   'agrarian',

@@ -730,3 +730,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(api): apply private cache headers to scan and history redirects. Passed unittest discovery for test_api_contract.py.
 
 - refactor(api): derive language discovery from validated scan options. Passed unittest discovery for test_api_contract.py.
+
+- fix(location): validate GPS and provider coordinates before use. Flutter passed services supplier tests (00:01 +8).

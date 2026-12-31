@@ -450,12 +450,6 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         point['admin1'],
         point['country'],
       ].whereType<String>().join(', ');
-      if (!north.isFinite ||
-          !east.isFinite ||
-          north.abs() > 90 ||
-          east.abs() > 180) {
-        throw const FormatException();
-      }
     } else {
       locality = "GPS";
       var perm = await Geolocator.checkPermission();
@@ -473,6 +467,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       north = pos.latitude;
       east = pos.longitude;
     }
+    // GPS and manual geocoding must pass the same checks before disclosure.
+    if (!validCoordinates(north, east)) throw const FormatException();
     final lat = north.toStringAsFixed(3), lon = east.toStringAsFixed(3);
     if (weather) {
       final reading = await weatherCache.read(
@@ -532,10 +528,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             if (item is! Map) continue;
             final point = item['center'] ?? item;
             if (point is! Map ||
-                point['lat'] is! num ||
-                point['lon'] is! num ||
-                point['lat'].abs() > 90 ||
-                point['lon'].abs() > 180 ||
+                !validCoordinates(point['lat'], point['lon']) ||
                 item['tags'] is! Map ||
                 !isSupplier(item['tags']) ||
                 (item['tags']['name'] != null &&
