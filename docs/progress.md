@@ -675,3 +675,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - feat(ipm): explain expired label reviews in cards, narration and PDFs. Flutter passed treatment offline tests (00:01 +15).
 
 - refactor(ipm): bind the expert checkbox directly to the reviewed species. Flutter passed treatment offline tests (00:01 +15).
+
+- fix(i18n): recover regional and invalid saved language preferences. Flutter passed flow entry tests (00:03 +9).

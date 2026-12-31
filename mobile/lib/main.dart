@@ -89,6 +89,14 @@ const names = {
   'ta': 'தமிழ்',
   'ml': 'മലയാളം',
 };
+
+/// Older installations can store regional language tags or obsolete values.
+String? supportedLanguage(Object? value) {
+  if (value is! String) return null;
+  final code = value.trim().toLowerCase().split(RegExp('[-_]')).first;
+  return names.containsKey(code) ? code : null;
+}
+
 const languages = [
   'English',
   'Kannada',
@@ -199,7 +207,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  late String code = widget.prefs.getString(pref('lang')) ?? 'en';
+  late String code = supportedLanguage(widget.prefs.get(pref('lang'))) ?? 'en';
   late final host = TextEditingController(
     text: widget.prefs.getString(pref('server')) ?? 'http://127.0.0.1:8000',
   );

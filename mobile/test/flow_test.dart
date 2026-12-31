@@ -3,6 +3,21 @@ import 'package:krishi_ai/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('Restore supported regional tags and ignore broken language values', () {
+    expect(supportedLanguage('KN-in'), 'kn');
+    expect(supportedLanguage(' hi_IN '), 'hi');
+    for (final tag in ['', null, 42, 'unsupported']) {
+      expect(supportedLanguage(tag), isNull);
+    }
+  });
+  testWidgets('A malformed saved locale does not block the dashboard', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'lang': 42});
+    await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose crop'), findsOneWidget);
+  });
   for (final words in const [
     [
       "English",

@@ -38,8 +38,8 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
       error = false,
       register = false;
   late String lang =
-      widget.prefs.getString('entryLang') ??
-      widget.prefs.getString('lang') ??
+      supportedLanguage(widget.prefs.get('entryLang')) ??
+      supportedLanguage(widget.prefs.get('lang')) ??
       'en';
   final name = TextEditingController(), password = TextEditingController();
   @override
