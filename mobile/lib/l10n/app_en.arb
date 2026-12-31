@@ -159,5 +159,8 @@
   "ipmReentry": "Hours before re-entry",
   "ipmSource": "Sources reviewed",
   "ipmLabel": "Indian label reference only",
-  "ipmExpert": "Expert confirmation reported by user"
+  "ipmExpert": "Expert confirmation reported by user",
+  "previousShop": "Previous shop",
+  "nextShop": "Next shop",
+  "resetMap": "Reset map view"
 }

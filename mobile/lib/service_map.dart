@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'l10n/app_localizations.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// North-up distance map. All marks come from the current Overpass response.
@@ -31,6 +33,7 @@ class _ServiceMapState extends State<ServiceMap> {
 
   @override
   Widget build(BuildContext context) {
+    final t = lookupAppLocalizations(Localizations.localeOf(context));
     final active = widget.places[selected];
     return Column(
       children: [
@@ -81,6 +84,7 @@ class _ServiceMapState extends State<ServiceMap> {
         Row(
           children: [
             IconButton(
+              tooltip: t.previousShop,
               icon: const Icon(Icons.chevron_left),
               onPressed: () => select(selected - 1),
             ),
@@ -91,10 +95,12 @@ class _ServiceMapState extends State<ServiceMap> {
               ),
             ),
             IconButton(
+              tooltip: t.nextShop,
               icon: const Icon(Icons.chevron_right),
               onPressed: () => select(selected + 1),
             ),
             IconButton(
+              tooltip: t.resetMap,
               icon: const Icon(Icons.center_focus_strong),
               onPressed: () => view.value = Matrix4.identity(),
             ),
