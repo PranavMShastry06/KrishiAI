@@ -681,3 +681,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - refactor(i18n): route uploads by locale instead of menu position. Flutter passed flow tests (00:00 +9).
 
 - fix(profiles): repair incomplete local settings from a validated server snapshot. Flutter passed cloud session tests (00:02 +7).
+
+- fix(offline): keep legacy cloud profiles usable with optional defaults. Flutter passed cloud session tests (00:03 +7).

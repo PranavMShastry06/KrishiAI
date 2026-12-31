@@ -52,14 +52,12 @@ Map<String, dynamic> checkedProfile(Map<String, dynamic> data) {
   };
 }
 
-/// A language alone can be left by an interrupted first sign-in.
-bool completeProfile(SharedPreferences prefs, Member member) {
-  final data = {
-    for (final key in ['nickname', 'lang', 'dark', 'large', 'km'])
-      key: prefs.get('${member.id}.$key'),
-  };
+/// Older cloud members may have only the language marker. Missing optional
+/// settings have safe local defaults and must not block offline diagnosis.
+bool canRestoreProfile(SharedPreferences prefs, Member member) {
+  if (!prefs.containsKey('${member.id}.lang')) return false;
   try {
-    checkedProfile(data);
+    profileFields(prefs, member, 'en');
     return true;
   } on FormatException {
     return false;
@@ -117,7 +115,7 @@ class Cloud {
     );
     if (auth.currentUser?.uid != user.uid) throw StateError('Account changed');
     final prefix = '${member.id}.';
-    if (restore && completeProfile(prefs, member)) return member;
+    if (restore && canRestoreProfile(prefs, member)) return member;
     final Map<String, dynamic> fields;
     if (create) {
       fields = profileFields(prefs, copy ?? member, lang);

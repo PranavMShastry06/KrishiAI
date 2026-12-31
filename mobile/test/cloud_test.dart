@@ -5,21 +5,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  test('Restore requires a complete typed profile for this owner', () async {
+  test('Offline restore accepts missing optional preferences but rejects invalid types', () async {
     const member = (id: 8, name: 'Grower');
     SharedPreferences.setMockInitialValues({
       '8.lang': 'te',
       '9.nickname': 'Other',
     });
     final prefs = await SharedPreferences.getInstance();
-    expect(completeProfile(prefs, member), isFalse);
+    expect(canRestoreProfile(prefs, member), isTrue);
+    expect(canRestoreProfile(prefs, (id: 9, name: 'Other')), isFalse);
+    await prefs.setString('8.large', 'invalid');
+    expect(canRestoreProfile(prefs, member), isFalse);
     await prefs.setString('8.nickname', 'Grower');
     await prefs.setBool('8.dark', true);
     await prefs.setBool('8.large', false);
     await prefs.setInt('8.km', 15);
-    expect(completeProfile(prefs, member), isTrue);
+    expect(canRestoreProfile(prefs, member), isTrue);
     await prefs.setString('8.lang', 'unknown');
-    expect(completeProfile(prefs, member), isFalse);
+    expect(canRestoreProfile(prefs, member), isFalse);
   });
   test(
     'A changed Firebase identity cannot save a previous member profile',
