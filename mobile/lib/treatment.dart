@@ -50,6 +50,28 @@ Treatment? treatmentFor(
       score > 1) {
     return null;
   }
+  // Legacy scans may omit diagnostics. When supplied, require consistency
+  // with the recorded gates. Never lower a model threshold here.
+  final diagnostics = scan['diagnostics'];
+  if (diagnostics != null) {
+    if (diagnostics is! Map) return null;
+    final threshold = diagnostics['threshold'];
+    final similarity = diagnostics['similarity'];
+    final minimum = diagnostics['min_similarity'];
+    if (threshold is! num ||
+        !threshold.isFinite ||
+        threshold < 0 ||
+        score < threshold ||
+        similarity is! num ||
+        !similarity.isFinite ||
+        similarity > 1 ||
+        minimum is! num ||
+        !minimum.isFinite ||
+        minimum < -1 ||
+        similarity < minimum) {
+      return null;
+    }
+  }
   final today = DateTime(now.year, now.month, now.day);
   final current =
       !today.isBefore(DateTime(2026, 12, 31)) &&

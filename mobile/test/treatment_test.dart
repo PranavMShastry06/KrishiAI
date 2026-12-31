@@ -12,6 +12,29 @@ void main() {
     'status': 'completed',
   };
   final rice = sample('rice', 'white_head', 'Stem borer');
+  test('Contradictory stored gates cannot unlock guidance', () async {
+    final t = await AppLocalizations.delegate.load(
+      AppLocalizations.supportedLocales.first,
+    );
+    const gates = {'threshold': .91, 'similarity': .6, 'min_similarity': .6};
+    Treatment? review(Object d) => treatmentFor(
+      t,
+      {...rice, 'diagnostics': d},
+      now,
+      confirmed: Diagnosis.yellowStemBorer,
+      localReview: true,
+    );
+    expect(review(gates)!.label, isNotNull);
+    for (final bad in [
+      'malformed',
+      {},
+      {...gates, 'threshold': .92},
+      {...gates, 'similarity': .59},
+      {...gates, 'min_similarity': double.nan},
+    ]) {
+      expect(review(bad), isNull);
+    }
+  });
   final soy = sample('soybean', 'chewing', 'Caterpillar or semilooper');
 
   test('The review window uses inclusive local calendar dates', () async {
