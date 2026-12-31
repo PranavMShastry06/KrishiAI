@@ -62,3 +62,26 @@ As an application safeguard, label references turn off outside 31 December
 choice, not a legal expiry. Recheck before extending it. IPM remains offline.
 Run flutter test test/treatment_test.dart test/offline_test.dart in mobile
 and .venv/bin/python -m ml.flutter_check at the repository root.
+
+## Verifying the development branch
+
+The source after Field 0.3.4+13 cross-checks the recorded score and cosine
+similarity against the saved gates when diagnostics are present. A partial,
+non-finite or contradictory gate record suppresses the IPM card. A legacy
+report with no diagnostic object still uses its completed status, score
+and exact crop, damage and pest mapping. These checks do not run inference
+again or alter any thresholds.
+
+Keep these cases separate when reviewing a report.
+
+| Observation | Expected behavior |
+|---|---|
+| Verified mapping with both gates exactly at minimum | IPM guidance remains available |
+| A completed record with a score below its saved threshold | No treatment card |
+| An eligible species before or after the review window | IPM remains available with a localized date warning |
+| An IPM-only crop during or outside the review window | No ingredient or confirmation controls |
+| A confirmed label in a software fixture | The announced guidance and exported text contain the same safety and provenance information |
+
+Use test/treatment_test.dart to exercise artificial dates without changing
+the phone clock. Check screen-reader playback separately on the target
+device. Widget tests cover the text supplied to the platform.

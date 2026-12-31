@@ -696,3 +696,6 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 
 ## CropSentry | docs(auth): explain profile recovery and local owner verification
 Validated against profileFields, canRestoreProfile, requireCloudOwner and the passing isolated account tests. No live Firebase writes.
+
+## CropSentry | docs(ipm): specify regression checks for archived scans and expired reviews
+Verified treatment decisions with the passing six-language treatment suite using fixture dates only.
