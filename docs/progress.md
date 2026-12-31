@@ -600,3 +600,6 @@ Field 0.3.3+12 uses accepted scores only. Added Android handset mic mode and lan
 
 ## CropSentry | test(results): check accepted confidence and suppress rejected percentages
 flutter analyze clean. flutter test passed 45, with 22 opt-in skips. python -m ml.flutter_check passed all 21 including six languages and all crops.
+
+## CropSentry | docs(verification): record field coverage, build checks and pending A55 acceptance
+Recorded 629 Android decision comparisons on +11 and local +12 validation. APK checksum, previous signer and eight assets verified. No device listed for +12.

@@ -185,3 +185,38 @@ artifacts/release/CropSentry-v0.3.0-9. The preserved Demo.10 release
 uses the previous local-only flow. Next verify actual recovery email
 delivery with a consenting mailbox and repeat login on a second handset.
 Do not enable billing or upload local histories.
+
+## Field 0.3.3+12 | voice and results
+
+The previous +11 in-place A55 update preserved the saved scan and history.
+Its private replay compared Android ONNX with CPU ONNX and PyTorch.
+All 629 decisions matched, including 112 early exits. Two blank controls
+used different internal names for the same rejection. The saved maize
+example failed similarity first and also failed the score gate. Legacy
+rechecks use recompressed JPEGs and cannot recover original scores exactly.
+
+Damage hits on the 202-image panel were maize 14/14, rice 13/14,
+soybean 13/19 and tea 13/22. Independent checks found important gaps.
+Of 20 PlantVillage northern leaf blight examples, 14 returned other damage
+and six deferred. All 120 UCI rice disease photos deferred. Of 22 external
+soybean caterpillar cases, 14 deferred and eight returned healthy.
+All 81 external tea samples deferred, 80 for backing. Species-only
+photographs are not symptom labels. These checks do not establish field
+accuracy. Keep existing gates and require reviewed independent labels,
+rights, grouped controls and validation before extending coverage.
+
+Run flutter analyze and flutter test from mobile, then .venv/bin/python
+-m ml.flutter_check from the root separately to avoid competing builds of
+the SQLite native asset. Results were clean analysis, 45 local passes,
+21 live passes and 38 Python passes. Checked 24 result layouts across
+six languages with private Android replay records. Rejected scores use
+decimals in Advanced details. Confidence describes class output only.
+
+Built with KRISHI_SIBLING=1 flutter build apk --debug from mobile.
+Private artifacts/release/CropSentry-v0.3.3-12 contains the APK, checksums,
+private investigation and Flutter renders. Eight mobile assets verified.
+Certificate matches +11. No new phone acceptance while ADB lists no device.
+Next verify installed package and signer, install +12 in place with adb
+install -r, confirm existing history, check microphone permission, stop,
+retry, backgrounding, camera, gallery, scan, history, weather, shops and
+result narration by speech. Capture both result states on the A55.
