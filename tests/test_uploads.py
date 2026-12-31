@@ -45,3 +45,14 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
     def test_private_image_permissions(self):
         path = self.folder / image_service.save_image(self.photo())
         self.assertEqual(path.stat().st_mode & 0o077, 0)
+
+    def test_pixels_are_rotated_without_retaining_source_exif(self):
+        data = BytesIO()
+        tags = Image.Exif()
+        tags[274] = 6
+        tags[315] = "private artist"
+        Image.new("RGB", (70, 120)).save(data, "JPEG", exif=tags)
+        path = self.folder / image_service.save_image(data.getvalue())
+        with Image.open(path) as stored:
+            self.assertEqual(stored.size, (120, 70))
+            self.assertFalse(stored.getexif())
