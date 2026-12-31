@@ -165,6 +165,13 @@ void main() {
           return http.Response(
             jsonEncode({
               'elements': [
+                null,
+                {'center': 'invalid'},
+                {
+                  'lat': 95,
+                  'lon': 77,
+                  'tags': {'shop': 'seeds'},
+                },
                 {
                   'tags': {'name': 'Test fixture', 'shop': 'seeds'},
                   'center': {'lat': 12.98, 'lon': 77.58},

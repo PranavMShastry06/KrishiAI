@@ -523,8 +523,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           if (response['remark'] != null) throw const FormatException();
           final candidates = <Map>[];
           for (final item in response['elements'] as List) {
+            if (item is! Map) continue;
             final point = item['center'] ?? item;
-            if (point['lat'] is! num ||
+            if (point is! Map ||
+                point['lat'] is! num ||
                 point['lon'] is! num ||
                 point['lat'].abs() > 90 ||
                 point['lon'].abs() > 180 ||
@@ -547,11 +549,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               (point['lat'] as num).toDouble(),
               (point['lon'] as num).toDouble(),
             );
-            candidates.add({
-              ...item as Map,
-              'distance': distance,
-              'bearing': bearing,
-            });
+            candidates.add({...item, 'distance': distance, 'bearing': bearing});
           }
           shops = candidates;
           shops.sort(
