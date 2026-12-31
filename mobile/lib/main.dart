@@ -848,6 +848,8 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         ..showSnackBar(SnackBar(content: Text(message)));
     }
 
+    // Initialization and locale discovery can stall before listening starts.
+    voiceTimeout = Timer(const Duration(seconds: 30), () => error(t.micError));
     try {
       if (narrated) await audio.stop();
       if (!current()) return;
@@ -880,6 +882,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         error(t.speechUnavailable);
         return;
       }
+      voiceTimeout?.cancel();
       voiceTimeout = Timer(
         const Duration(seconds: 19),
         () => error(t.voiceMiss),

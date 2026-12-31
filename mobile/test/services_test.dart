@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,31 @@ Future<void> home(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Stalled language discovery times out and ignores late results', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final locales = Completer<List<String>>();
+    bool started = false;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'locales') return locales.future;
+      if (call.method == 'listen') started = true;
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    SharedPreferences.setMockInitialValues({'lang': 'en', 'micNotice': true});
+    await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.mic_none));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.mic_none), findsOneWidget);
+    locales.complete(['en_IN:English']);
+    await tester.pumpAndSettle();
+    expect(started, isFalse);
+  });
   testWidgets('Forecast requests seven days and reuses the location cache', (
     tester,
   ) async {

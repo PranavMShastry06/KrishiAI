@@ -683,3 +683,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(profiles): repair incomplete local settings from a validated server snapshot. Flutter passed cloud session tests (00:02 +7).
 
 - fix(offline): keep legacy cloud profiles usable with optional defaults. Flutter passed cloud session tests (00:03 +7).
+
+- fix(voice): bound stalled microphone setup and ignore late locale discovery. Flutter passed services failure tests (00:01 +10).
