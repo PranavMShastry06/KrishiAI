@@ -57,14 +57,7 @@ def crops():
 @app.get("/languages")
 def languages():
     return {
-        "supported_languages": [
-            "English",
-            "Kannada",
-            "Hindi",
-            "Telugu",
-            "Tamil",
-            "Malayalam"
-        ]
+        "supported_languages": [name.title() for name in scan.SUPPORTED_LANGUAGES]
     }
 
 

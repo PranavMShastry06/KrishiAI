@@ -25,3 +25,12 @@ class ContractTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertEqual(response.headers["Cache-Control"], "private, no-store")
                     self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+
+    def test_discovery_lists_match_the_scan_contract(self):
+        self.assertEqual(main.languages()["supported_languages"], [
+            "English", "Kannada", "Hindi", "Telugu", "Tamil", "Malayalam",
+        ])
+        self.assertEqual(main.crops()["supported_crops"], [
+            crop.title() for crop in main.scan.SUPPORTED_CROPS
+        ])
+        self.assertNotIn("Wheat", main.crops()["supported_crops"])
