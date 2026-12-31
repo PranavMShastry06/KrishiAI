@@ -5,6 +5,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException
 from backend.app.services import image_service
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.core.database import get_db
 from backend.app.models.scan import Scan
@@ -50,8 +51,12 @@ def delete_scan(scan_id: int, db: Session = Depends(get_db)):
         )
 
     filename = scan.image_path
-    db.delete(scan)
-    db.commit()
+    try:
+        db.delete(scan)
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(500, "Unable to delete scan") from None
 
     if (filename and re.fullmatch(r"[0-9a-f]{32}\.jpg", filename)
             and not db.query(Scan.id).filter(Scan.image_path == filename).first()):

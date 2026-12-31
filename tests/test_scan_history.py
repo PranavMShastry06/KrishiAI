@@ -7,6 +7,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.core.database import Base
 from backend.app.routes import history
@@ -29,3 +30,19 @@ class HistoryTests(unittest.TestCase):
                     with self.assertRaises(HTTPException) as error:
                         action(key, self.db)
                     self.assertEqual(error.exception.status_code, 404)
+
+    def test_delete_commit_failure_preserves_row_and_files(self):
+        filename = "a" * 32 + ".jpg"
+        photo = self.folder / filename
+        overlay = photo.with_suffix(".cam.jpg")
+        photo.touch()
+        overlay.touch()
+        self.db.add(history.Scan(crop="tea", image_path=filename))
+        self.db.commit()
+        with patch.object(self.db, "commit", side_effect=SQLAlchemyError("private path")):
+            with self.assertRaises(HTTPException) as error:
+                history.delete_scan(1, self.db)
+        self.assertEqual(error.exception.status_code, 500)
+        self.assertNotIn("private", error.exception.detail)
+        self.assertEqual(history.get_scan(1, self.db).image_path, filename)
+        self.assertTrue(photo.exists() and overlay.exists())
