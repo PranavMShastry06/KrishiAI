@@ -609,3 +609,6 @@ flutter test test/treatment_test.dart passed six locale suites. Cross-checked PP
 
 ## CropSentry | feat(field): share gated treatment guidance across scan cards, speech and PDFs
 Field 0.3.4+13 passed analysis and all 21 live scenarios after tests distinguished repeated pest text and scrolled to longer translations. Signed in-place A55 installation preserved all 33 record hashes. Verified maize PDF preview, rice confirmation defaults and uncertainty suppression.
+
+## CropSentry | test(field): verify treatment in offline PDF payloads, narration and history
+52 Flutter passes, 21 live Flutter passes, 38 Python passes. No expert declarations made on hardware. Device display setting restored.

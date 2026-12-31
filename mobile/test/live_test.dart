@@ -119,6 +119,8 @@ void main() {
       await tester.tap(audio);
       await tester.pumpAndSettle();
       expect(spoken, contains(expected));
+      expect(spoken, contains(t.treatment));
+      expect(spoken, contains(t.ipmHold));
       String? saved;
       messenger.setMockMethodCallHandler(channel, (call) async {
         expect(call.method, 'save');
@@ -169,7 +171,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining(id).first);
       await tester.pumpAndSettle();
-      expect(find.textContaining(expected), findsOneWidget);
+      expect(find.text(expected), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(t.treatment).hitTestable(),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text("${t.probable} · $expected"), findsOneWidget);
     }, skip: url.isEmpty || path.isEmpty);
   }
 }
