@@ -699,3 +699,6 @@ Validated against profileFields, canRestoreProfile, requireCloudOwner and the pa
 
 ## CropSentry | docs(ipm): specify regression checks for archived scans and expired reviews
 Verified treatment decisions with the passing six-language treatment suite using fixture dates only.
+
+## CropSentry | docs(qa): record source regression results and device acceptance boundaries
+Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Preserved Field +13 APK checksum and eight verified assets.

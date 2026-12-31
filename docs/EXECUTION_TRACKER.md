@@ -242,3 +242,35 @@ Checked maize treatment and Android PDF preview text, uncertain rice
 suppression and the locked yellow stem borer gate. Confirmation branches
 tested in software only. No live local approval lookup, field trials or
 spoken-language quality certification. Voice tests checked TTS payloads.
+
+## 31 December 2026 | Source verification after Field +13
+
+The last installed artifact remains 0.3.4+13. Development changes since
+4364ebb cover profile ownership, migration, voice startup, translations,
+accessible maps and forms, weather validation and IPM consistency. The
+signed release folder and its eight assets passed verification unchanged.
+
+Run these separately from the repository root after sourcing mac_env.sh.
+
+```sh
+(cd mobile && flutter analyze && flutter test --no-pub -r expanded)
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python -m ml.flutter_check
+```
+
+Analysis was clean. Local Flutter passed 76 with 22 opt-in skips. The
+separate live run passed 21 against four loaded crops. Python passed 38.
+The opt-in screenshot test was not run. Live API tests exercise FastAPI,
+not Firebase or native speech services.
+
+### Next acceptance pass
+
+1. Keep +13 available. Give any future release candidate a distinct build
+   number and compare signing certificates before an authorized update.
+2. Check password masking during app switching and voice setup cancellation.
+   Verify TalkBack reads the validation error and all shop map controls.
+3. Restore an existing test member offline. Verify cloud settings on a
+   second authorized device using a consenting account. Never use a
+   production member to simulate a failed migration.
+4. Follow the [treatment checks](TREATMENT.md) and [account recovery notes](FIREBASE.md).
+   Keep confirmed-label testing on controlled fixtures.
