@@ -603,3 +603,6 @@ flutter analyze clean. flutter test passed 45, with 22 opt-in skips. python -m m
 
 ## CropSentry | docs(verification): record field coverage, build checks and pending A55 acceptance
 Recorded 629 Android decision comparisons on +11 and local +12 validation. APK checksum, previous signer and eight assets verified. No device listed for +12.
+
+## CropSentry | feat(ipm): add six-language offline guidance and guarded Indian label references
+flutter test test/treatment_test.dart passed six locale suites. Cross-checked PPQS label intervals, IPM sources and restriction lists. Require independent identification and local review. No maize or tea ingredient enabled.

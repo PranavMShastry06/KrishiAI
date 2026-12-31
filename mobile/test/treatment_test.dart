@@ -1,0 +1,78 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:krishi_ai/treatment.dart';
+import 'package:krishi_ai/l10n/app_localizations.dart';
+
+void main() {
+  final now = DateTime(2026, 12, 31);
+  Map sample(String crop, String damage, String pest) => {
+    'crop': crop,
+    'damage_type': damage,
+    'pest': pest,
+    'confidence': .91,
+    'status': 'completed',
+  };
+  final rice = sample('rice', 'white_head', 'Stem borer');
+  final soy = sample('soybean', 'chewing', 'Caterpillar or semilooper');
+  for (final locale in AppLocalizations.supportedLocales) {
+    test(
+      'IPM and independent confirmation in ${locale.languageCode}',
+      () async {
+        final t = await AppLocalizations.delegate.load(locale);
+        for (final scan in [
+          rice,
+          soy,
+          sample('maize', 'chewing', 'Fall armyworm'),
+          sample('tea', 'punctures', 'Tea mosquito bug'),
+        ]) {
+          final base = treatmentFor(t, scan, now)!;
+          expect(base.text(t), contains(t.ipmHold));
+          expect(base.label, isNull);
+          for (final pest in Diagnosis.values) {
+            Treatment? review(Map data) =>
+                treatmentFor(t, data, now, confirmed: pest, localReview: true);
+            for (final change in [
+              {'status': 'uncertain'},
+              {'status': 'unsupported'},
+              {'damage_type': 'healthy'},
+              {'damage_type': 'non_insect'},
+              {'pest': null},
+              {'confidence': double.nan},
+              {'rejection': 'score'},
+              {'crop': 'unknown'},
+            ]) {
+              expect(review({...scan, ...change}), isNull);
+            }
+            expect(treatmentFor(t, scan, now, confirmed: pest)!.label, isNull);
+            expect(
+              treatmentFor(t, scan, now, localReview: true)!.label,
+              isNull,
+            );
+            expect(
+              treatmentFor(
+                t,
+                scan,
+                DateTime(2027, 4),
+                confirmed: pest,
+                localReview: true,
+              )!.label,
+              isNull,
+            );
+            final label = review(scan)!.label;
+            if (scan == rice && pest == Diagnosis.yellowStemBorer) {
+              expect(label, contains('Chlorantraniliprole 18.5% w/w SC'));
+              expect(label, contains('${t.ipmWait} · 47'));
+              expect(label, contains('${t.ipmReentry} · 24'));
+            } else if (scan == soy && pest == Diagnosis.tobaccoCaterpillar) {
+              expect(label, contains('Indoxacarb 15.8% EC'));
+              expect(label, contains(t.ipmFish));
+              expect(label, contains('${t.ipmWait} · 31'));
+              expect(label, contains('${t.ipmReentry} · 48'));
+            } else {
+              expect(label, isNull);
+            }
+          }
+        }
+      },
+    );
+  }
+}
