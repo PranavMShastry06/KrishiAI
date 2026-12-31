@@ -625,3 +625,5 @@ Published label provenance and renewal criteria. Private Field APK and treatment
 - prevent saved report metadata from supplying expert attestations. Passed flutter test test/treatment_test.dart in mobile.
 
 - require provenance and safety warnings in localized exports. Passed flutter test test/treatment_test.dart in mobile.
+
+- check localized treatment and shop commands for voice collisions. Passed flutter test test/field_test.dart in mobile.

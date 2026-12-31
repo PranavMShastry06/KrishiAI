@@ -33,6 +33,8 @@ void main() {
           t.soybean,
           t.openGallery,
           t.listenResult,
+          t.treatment,
+          t.findShops,
           t.voiceScan,
           t.voiceCamera,
           t.voicePhoto,
@@ -49,6 +51,7 @@ void main() {
         expect(actions.map(speechKey).toSet(), hasLength(actions.length));
         for (final action in actions) {
           expect(speechKey('$action।'), speechKey(action));
+          expect(speechKey('Hey Crop Sentry, $action!'), speechKey(action));
         }
       }
     },
