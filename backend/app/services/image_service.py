@@ -19,6 +19,10 @@ def save_image(contents: bytes):
             if image.format not in ("JPEG", "PNG", "WEBP"):
                 raise ValueError("Unsupported image format")
 
+            # A diagnosis must describe one unambiguous photograph.
+            if getattr(image, "is_animated", False):
+                raise ValueError("Multiple frames")
+
             if image.width * image.height > 20000000:
                 raise ValueError("Image resolution too large")
 
