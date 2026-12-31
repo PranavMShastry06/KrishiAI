@@ -15,6 +15,15 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
   Member? migration;
   bool online = false, reveal = false, resetSent = false;
   String? validation;
+  void clearFeedback(String _) {
+    if (validation != null || error || resetSent) {
+      setState(() {
+        validation = null;
+        error = resetSent = false;
+      });
+    }
+  }
+
   void clearForm() {
     password.clear();
     reveal = error = resetSent = false;
@@ -351,6 +360,7 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
                   TextField(
                     enabled: !busy,
                     controller: name,
+                    onChanged: clearFeedback,
                     keyboardType: online
                         ? TextInputType.emailAddress
                         : TextInputType.text,
@@ -367,6 +377,7 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
                   TextField(
                     enabled: !busy,
                     controller: password,
+                    onChanged: clearFeedback,
                     obscureText: !reveal,
                     onSubmitted: (_) => login(t),
                     enableSuggestions: false,

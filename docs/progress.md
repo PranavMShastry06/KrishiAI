@@ -661,3 +661,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(auth): conceal a revealed password on loss of foreground focus. Flutter passed entry session tests (00:02 +2).
 
 - fix(auth): mask credentials on submission including validation failures. Flutter passed entry session tests (00:02 +2).
+
+- fix(auth): dismiss stale errors and reset notices when editing credentials. Flutter passed entry session tests (00:02 +2).

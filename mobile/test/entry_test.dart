@@ -45,6 +45,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Use 10–128 characters.'), findsOneWidget);
       expect(tester.widget<TextField>(secret).obscureText, isTrue);
+      await tester.enterText(secret, 'corrected input');
+      await tester.pumpAndSettle();
+      expect(find.text('Use 10–128 characters.'), findsNothing);
       await tester.tap(find.text('Create account'));
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(secret).obscureText, isTrue);
