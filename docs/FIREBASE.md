@@ -100,3 +100,32 @@ The local password verifier and secure local session continue independently.
   and reopened 24 PDF pages in six languages. After logout the synthetic
   migration identity and document were removed. All 26 original files under
   no_backup remained, and SQLite integrity_check returned ok.
+
+## Profile recovery and account isolation in the development branch
+
+These checks apply to the source after Field 0.3.4+13. They do not change
+the deployed Firestore rules or the preserved APK.
+
+- Before migration, the app checks the saved profile while the local
+  session is still open. If validation fails, correct the profile before
+  retrying. No new cloud registration has started at that point.
+- A profile save first looks up the existing member ID bound to the
+  Firebase project and user. It checks the active UID again after SQLite
+  returns. A mismatch stops the save without creating a local account.
+  Sign in again with the intended identity before retrying.
+- An existing authenticated session can start offline with a valid language
+  marker. Older profiles may omit optional settings. Missing preferences
+  use local defaults. Invalid types, unsupported languages or invalid radii
+  require recovery from a valid online profile.
+- A fresh sign-in validates the server fields before writing preferences.
+  An invalid server snapshot stops entry. Do not clear device storage as a
+  recovery step because local scan histories are stored there.
+
+For isolated verification, run the following from the repository root.
+
+```sh
+(cd mobile && flutter test test/cloud_test.dart test/session_test.dart test/entry_test.dart)
+```
+
+These tests use in-memory SQLite and temporary preferences. They do not
+prove deployed rules, real email delivery or cross-device synchronization.

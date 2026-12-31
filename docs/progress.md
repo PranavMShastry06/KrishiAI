@@ -693,3 +693,6 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(migration): check profile eligibility before ending a local session. Flutter passed cloud session entry tests (00:05 +9).
 
 - fix(i18n): use consistent Unicode nickname limits before local and cloud saves. Flutter passed cloud entry tests (00:01 +9).
+
+## CropSentry | docs(auth): explain profile recovery and local owner verification
+Validated against profileFields, canRestoreProfile, requireCloudOwner and the passing isolated account tests. No live Firebase writes.
