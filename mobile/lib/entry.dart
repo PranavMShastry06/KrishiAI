@@ -233,7 +233,10 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
         cloud: online && member != null ? cloud : null,
         migrate: !online && cloud != null && member != null
             ? () async {
-                final source = member;
+                final source = member!;
+                // Validate while the local account is still open for corrections.
+                // No Firebase identity should be created for an unusable copy.
+                profileFields(widget.prefs, source, lang);
                 await logout();
                 if (mounted) {
                   setState(() {

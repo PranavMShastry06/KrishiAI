@@ -689,3 +689,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(ipm): withhold guidance when stored model gates contradict acceptance. Flutter passed treatment offline tests (00:01 +16).
 
 - feat(a11y): announce newly unlocked treatment guidance using the same text as exports. Flutter passed treatment offline tests (00:01 +16).
+
+- fix(migration): check profile eligibility before ending a local session. Flutter passed cloud session entry tests (00:05 +9).

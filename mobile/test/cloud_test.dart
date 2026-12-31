@@ -5,6 +5,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test(
+    'Migration can retry a corrected local profile without removing history',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        '4.nickname': ' ',
+        '4.lang': 'ml',
+        '4.scan': 'private',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      Map prepare() => profileFields(prefs, (id: 4, name: 'Grower'), 'en');
+      expect(prepare, throwsFormatException);
+      await prefs.setString('4.nickname', 'Farm');
+      expect(prepare()['lang'], 'ml');
+      expect(prepare(), isNot(contains('scan')));
+      expect(prefs.getString('4.scan'), 'private');
+    },
+  );
   test('Offline restore accepts missing optional preferences but rejects invalid types', () async {
     const member = (id: 8, name: 'Grower');
     SharedPreferences.setMockInitialValues({
