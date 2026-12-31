@@ -649,3 +649,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - feat(a11y): name shop navigation and map reset in six languages. Flutter passed field offline tests (00:01 +8).
 
 - fix(map): clear obsolete selection and zoom when results change. Flutter passed field tests (00:00 +5).
+
+- fix(map): keep radius text readable on the light canvas in dark mode. Flutter passed field tests (00:00 +5).

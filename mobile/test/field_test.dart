@@ -128,6 +128,11 @@ void main() {
       for (final action in ['Previous shop', 'Next shop', 'Reset map view']) {
         expect(find.byTooltip(action), findsOneWidget);
       }
+      // The map surface stays pale under either application theme.
+      expect(
+        tester.widget<Text>(find.text('5 km')).style?.color,
+        const Color(0xff164532),
+      );
       final a = find.byKey(const ValueKey('place-0')),
           b = find.byKey(const ValueKey('place-1'));
       expect(tester.getCenter(a).dy, lessThan(tester.getCenter(b).dy));

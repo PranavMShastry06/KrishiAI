@@ -77,7 +77,13 @@ class _ServiceMapState extends State<ServiceMap> {
                         top: 4,
                         child: Icon(Icons.north, color: Color(0xff164532)),
                       ),
-                      Positioned(bottom: 4, child: Text('${widget.radius} km')),
+                      Positioned(
+                        bottom: 4,
+                        child: Text(
+                          '${widget.radius} km',
+                          style: const TextStyle(color: Color(0xff164532)),
+                        ),
+                      ),
                       const Icon(Icons.my_location, color: Color(0xff175991)),
                       for (final index in [
                         for (var i = 0; i < widget.places.length; i++)
