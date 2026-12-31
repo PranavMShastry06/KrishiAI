@@ -54,9 +54,13 @@ String modelDetails(AppLocalizations t, Map report) {
       value is num && value.isFinite && value >= 0 && value <= 1;
   bool cosine(Object? value) =>
       value is num && value.isFinite && value >= -1 && value <= 1;
-  String formatScore(num n) => report['status'] != 'completed'
-      ? n.toStringAsFixed(5)
-      : '${(100 * n).toStringAsFixed(2)}%';
+  String formatScore(num n) {
+    if (report['status'] != 'completed') return n.toStringAsFixed(5);
+    if (n > 0 && n < .00005) return '<0.01%';
+    if (n < 1 && n >= .99995) return '>99.99%';
+    return '${(100 * n).toStringAsFixed(2)}%';
+  }
+
   if (d is Map &&
       d['scores'] is Map &&
       cosine(d['similarity']) &&

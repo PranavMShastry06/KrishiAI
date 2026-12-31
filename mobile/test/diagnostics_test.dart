@@ -3,6 +3,22 @@ import 'package:krishi_ai/diagnostics.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  test('Detailed probabilities retain their open interval', () async {
+    final t = await AppLocalizations.delegate.load(
+      AppLocalizations.supportedLocales.first,
+    );
+    final text = modelDetails(t, {
+      'status': 'completed',
+      'diagnostics': {
+        'scores': {'chewing': .999999, 'healthy': .000001},
+        'similarity': .7,
+        'min_similarity': .4,
+        'threshold': .8,
+      },
+    });
+    expect(text, contains('>99.99%'));
+    expect(text, contains('<0.01%'));
+  });
   test('Malformed score sets cannot invent a winning class', () async {
     final t = await AppLocalizations.delegate.load(
       AppLocalizations.supportedLocales.first,

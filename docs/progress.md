@@ -669,3 +669,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(reports): omit missing legacy identifiers and dates from model details. Flutter passed diagnostics offline tests (00:01 +12).
 
 - fix(diagnostics): suppress invalid score sets and stale rejected confidence. Flutter passed diagnostics offline tests (00:01 +13).
+
+- fix(diagnostics): avoid rounding nonzero class probabilities to certainty. Flutter passed diagnostics offline tests (00:01 +14).
