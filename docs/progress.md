@@ -632,3 +632,6 @@ Published label provenance and renewal criteria. Private Field APK and treatment
 
 ## CropSentry | docs(field): add a privacy-conscious three-report demonstration
 Checked guide labels against the English catalog and verified local links. Flutter analysis clean and 57 local tests passed with 22 opt-in skips.
+
+## CropSentry | docs(release): document private APK and model verification
+Ran the README commands against Field 0.3.4+13. APK and treatment notes matched SHA-256 checksums and eight model assets verified.

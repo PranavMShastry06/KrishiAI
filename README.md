@@ -1,5 +1,26 @@
 # CropSentry
 
+## Current private Android build
+
+**Field 0.3.4+13** adds offline integrated pest management for supported
+damage patterns. Start with the [three-report demo](docs/FIELD_DEMO.md).
+The [treatment evidence register](docs/TREATMENT.md) documents which
+references require independent confirmation and when the review expires.
+
+On the release Mac, verify the private files before a demonstration.
+Run this from the repository root.
+
+```sh
+(cd artifacts/release/CropSentry-v0.3.4-13 && shasum -a 256 -c SHA256SUMS)
+.venv/bin/python -m ml.verify_migration --apk artifacts/release/CropSentry-v0.3.4-13/CropSentry-Field.apk
+```
+
+The first check covers the APK and its accompanying treatment notes.
+The second checks the bundled model assets. Neither requires a phone.
+The local release folder is intentionally excluded from Git.
+
+## Earlier releases and account setup
+
 [CropSentry 0.3.0+9 · Firebase setup and verified account migration](docs/FIREBASE.md). Use Cloud for email login or This phone for existing local accounts. Scans stay on the device.
 
 [Demo.10 submission guide and current verification limits](docs/FINAL_ACCEPTANCE.md). The final candidate requires crop confirmation. See [Demo.10 Galaxy A55 results](docs/A55_DEMO10.md) for the tested Field build.
