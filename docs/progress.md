@@ -724,3 +724,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(history): handle scan identifiers outside SQLite integer bounds. Passed unittest discovery for test_scan_history.py.
 
 - fix(history): roll back failed deletions before touching scan files. Passed unittest discovery for test_scan_history.py.
+
+- test(history): pin comparison order for simultaneous and imported scans. Passed unittest discovery for test_scan_history.py.

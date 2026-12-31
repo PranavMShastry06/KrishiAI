@@ -1,5 +1,6 @@
 """Check SQLite history behavior with an isolated, disposable database."""
 import unittest
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -46,3 +47,11 @@ class HistoryTests(unittest.TestCase):
         self.assertNotIn("private", error.exception.detail)
         self.assertEqual(history.get_scan(1, self.db).image_path, filename)
         self.assertTrue(photo.exists() and overlay.exists())
+
+    def test_compare_order_is_stable_for_same_second_scans(self):
+        # Mobile comparison selects the next older matching crop by list order.
+        for key, day in [(7, 1), (2, 2), (5, 2)]:
+            self.db.add(history.Scan(id=key, crop="rice", created_at=datetime(2026, 1, day)))
+        self.db.commit()
+        self.db.expire_all()
+        self.assertEqual([row.id for row in history.get_history(self.db)], [5, 2, 7])
