@@ -62,6 +62,8 @@ The private bundle opens at `artifacts/release/KrishiAI-v0.2.1-demo.10/START-HER
 
 This build includes a zoomable area map using distances and bearings from Overpass results, illustrated onboarding, local history thumbnails, six-language voice commands and a page preview of the generated PDF. [Soybean sensitivity testing](docs/metrics/soy-robustness.json) records how lighting affected the small validation set. The existing maize, rice and soybean models are unchanged.
 
+[Server scan storage and recovery](docs/SCAN_STORAGE.md) covers upload limits, privacy and failed saves.
+
 History search accepts localized crop names, dates and scan IDs. Deleting via the API attempts to remove unshared managed files. Weather caches seven days of forecasts in memory for 15 minutes at the same rounded location. Shop lookup may send rounded coordinates to a second Overpass provider on failure.
 
 For desktop export install onnx==1.24.0 and onnxruntime==1.32.0 in .venv. With the four checkpoints and credited gallery present run python -m ml.export_mobile. Graphs expect normalized RGB from ml.model.tensor in shape 1 x 3 x 224 x 224. Android handles decoding and quality checks. Grad-CAM requires FastAPI.

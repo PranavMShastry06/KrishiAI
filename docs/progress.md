@@ -734,3 +734,6 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(location): validate GPS and provider coordinates before use. Flutter passed services supplier tests (00:01 +8).
 
 - fix(weather): refresh on explicit retry while preserving outage fallback. Flutter passed services recovery tests (00:01 +13).
+
+## CropSentry | docs(api): explain private scan storage and recovery after failed saves
+Ran the documented isolated suites. Nine upload, three history and two metadata tests passed.
