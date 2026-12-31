@@ -38,6 +38,35 @@ void main() {
     }
   });
 
+  test('Invalid stored scores cannot reach treatment', () async {
+    final t = await AppLocalizations.delegate.load(
+      AppLocalizations.supportedLocales.first,
+    );
+    for (final score in [
+      null,
+      false,
+      '0.9',
+      -1,
+      0,
+      1.01,
+      double.infinity,
+      double.negativeInfinity,
+    ]) {
+      expect(
+        treatmentFor(
+          t,
+          {...soy, 'confidence': score},
+          now,
+          confirmed: Diagnosis.tobaccoCaterpillar,
+          localReview: true,
+        ),
+        isNull,
+        reason: 'score $score',
+      );
+    }
+    expect(treatmentFor(t, {...soy, 'confidence': 1}, now)!.guidance, t.ipmSoy);
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'IPM and independent confirmation in ${locale.languageCode}',

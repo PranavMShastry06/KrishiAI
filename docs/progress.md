@@ -617,3 +617,5 @@ Field 0.3.4+13 passed analysis and all 21 live scenarios after tests distinguish
 Published label provenance and renewal criteria. Private Field APK and treatment notes passed SHA-256 verification.
 
 - check both review boundaries and retain IPM after expiry. Passed flutter test test/treatment_test.dart in mobile.
+
+- reject malformed confidence even with both declarations. Passed flutter test test/treatment_test.dart in mobile.
