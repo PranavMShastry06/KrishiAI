@@ -14,6 +14,13 @@ router = APIRouter(
     tags=["Scan History"]
 )
 
+def _stored_scan(db, scan_id):
+    # SQLite INTEGER keys are signed 64-bit. Python accepts larger integers.
+    if not -(1 << 63) <= scan_id < (1 << 63):
+        return None
+    return db.get(Scan, scan_id)
+
+
 @router.get("/")
 def get_history(db: Session = Depends(get_db)):
     return db.query(Scan).order_by(
@@ -22,9 +29,7 @@ def get_history(db: Session = Depends(get_db)):
 
 @router.get("/{scan_id}")
 def get_scan(scan_id: int, db: Session = Depends(get_db)):
-    scan = db.query(Scan).filter(
-        Scan.id == scan_id
-    ).first()
+    scan = _stored_scan(db, scan_id)
 
     if not scan:
         raise HTTPException(
@@ -36,9 +41,7 @@ def get_scan(scan_id: int, db: Session = Depends(get_db)):
 
 @router.delete("/{scan_id}")
 def delete_scan(scan_id: int, db: Session = Depends(get_db)):
-    scan = db.query(Scan).filter(
-        Scan.id == scan_id
-    ).first()
+    scan = _stored_scan(db, scan_id)
 
     if not scan:
         raise HTTPException(
@@ -66,7 +69,7 @@ def delete_scan(scan_id: int, db: Session = Depends(get_db)):
 def explanation(scan_id: int, db: Session = Depends(get_db)):
     from fastapi.responses import FileResponse
     from backend.app.services.image_service import UPLOAD_DIR
-    scan = db.get(Scan, scan_id)
+    scan = _stored_scan(db, scan_id)
     # Old or manually imported records must never select arbitrary filesystem paths.
     if (scan and scan.status == "completed" and scan.image_path
             and re.fullmatch(r"[0-9a-f]{32}\.jpg", scan.image_path)):

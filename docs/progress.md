@@ -720,3 +720,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(api): clean failed scan files even when database rollback raises. Passed unittest discovery for test_uploads.py.
 
 - fix(history): prevent stale overlays from attaching to new records. Passed unittest discovery for test_uploads.py.
+
+- fix(history): handle scan identifiers outside SQLite integer bounds. Passed unittest discovery for test_scan_history.py.
