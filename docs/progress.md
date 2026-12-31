@@ -647,3 +647,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - refactor(shops): share exact category filters between lookup and results. Flutter passed supplier services tests (00:01 +6).
 
 - feat(a11y): name shop navigation and map reset in six languages. Flutter passed field offline tests (00:01 +8).
+
+- fix(map): clear obsolete selection and zoom when results change. Flutter passed field tests (00:00 +5).

@@ -26,6 +26,16 @@ class _ServiceMapState extends State<ServiceMap> {
   int selected = 0;
   final view = TransformationController();
   @override
+  void didUpdateWidget(ServiceMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.places != widget.places ||
+        oldWidget.radius != widget.radius) {
+      selected = 0;
+      view.value = Matrix4.identity();
+    }
+  }
+
+  @override
   void dispose() {
     view.dispose();
     super.dispose();
@@ -34,6 +44,7 @@ class _ServiceMapState extends State<ServiceMap> {
   @override
   Widget build(BuildContext context) {
     final t = lookupAppLocalizations(Localizations.localeOf(context));
+    if (widget.places.isEmpty) return const SizedBox.shrink();
     final active = widget.places[selected];
     return Column(
       children: [

@@ -5,6 +5,42 @@ import 'package:krishi_ai/service_map.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('Map safely handles refreshed and empty search results', (
+    tester,
+  ) async {
+    final shops = [
+      for (final name in ['First', 'Second'])
+        {
+          'tags': {'name': name},
+          'distance': 500.0,
+          'bearing': 90.0,
+        },
+    ];
+    Future<void> render(List rows) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ServiceMap(
+              places: rows,
+              radius: 5,
+              fallback: 'Shop',
+              navigate: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await render(shops);
+    await tester.tap(find.byTooltip('Next shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Second'), findsOneWidget);
+    await render(shops.take(1).toList());
+    expect(find.text('First'), findsOneWidget);
+    await render([]);
+    expect(find.byTooltip('Next shop'), findsNothing);
+  });
   test("Prefer Indian speech locales and decline absent languages", () {
     expect(preferredSpeechLocale("en", ["en_US", "en-IN"]), "en-IN");
     expect(preferredSpeechLocale("kn", ["hi-IN", "kn_IN"]), "kn_IN");
