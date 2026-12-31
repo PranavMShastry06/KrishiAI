@@ -629,3 +629,6 @@ Published label provenance and renewal criteria. Private Field APK and treatment
 - check localized treatment and shop commands for voice collisions. Passed flutter test test/field_test.dart in mobile.
 
 - keep shop access without treatment controls on uncertain scans. Passed flutter test test/offline_test.dart in mobile.
+
+## CropSentry | docs(field): add a privacy-conscious three-report demonstration
+Checked guide labels against the English catalog and verified local links. Flutter analysis clean and 57 local tests passed with 22 opt-in skips.
