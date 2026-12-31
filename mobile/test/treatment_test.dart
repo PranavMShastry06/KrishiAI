@@ -13,6 +13,31 @@ void main() {
   };
   final rice = sample('rice', 'white_head', 'Stem borer');
   final soy = sample('soybean', 'chewing', 'Caterpillar or semilooper');
+
+  test('The review window uses inclusive local calendar dates', () async {
+    final t = await AppLocalizations.delegate.load(
+      AppLocalizations.supportedLocales.first,
+    );
+    for (final entry in {
+      DateTime(2026, 12, 30, 23, 59, 59): false,
+      DateTime(2026, 12, 31): true,
+      DateTime(2027, 3, 31, 23, 59, 59): true,
+      DateTime(2027, 4, 1): false,
+    }.entries) {
+      final plan = treatmentFor(
+        t,
+        rice,
+        entry.key,
+        confirmed: Diagnosis.yellowStemBorer,
+        localReview: true,
+      )!;
+      expect(plan.guidance, t.ipmRice);
+      expect(plan.diagnosis != null, entry.value, reason: entry.key.toString());
+      expect(plan.label != null, entry.value);
+      if (!entry.value) expect(plan.text(t), contains(t.ipmHold));
+    }
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'IPM and independent confirmation in ${locale.languageCode}',
