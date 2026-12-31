@@ -3,6 +3,24 @@ import 'package:krishi_ai/diagnostics.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  test('Malformed score sets cannot invent a winning class', () async {
+    final t = await AppLocalizations.delegate.load(
+      AppLocalizations.supportedLocales.first,
+    );
+    for (final invalid in [double.nan, double.infinity, '0.9', -1, 1.1]) {
+      final details = modelDetails(t, {
+        'status': 'uncertain',
+        'confidence': .95,
+        'diagnostics': {
+          'scores': {'chewing': invalid, 'healthy': .05},
+          'similarity': .7,
+          'min_similarity': .4,
+          'threshold': .8,
+        },
+      });
+      expect(details, isEmpty);
+    }
+  });
   test(
     'Legacy metadata does not introduce null or a dangling separator',
     () async {

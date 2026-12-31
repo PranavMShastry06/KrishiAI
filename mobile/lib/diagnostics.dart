@@ -50,14 +50,19 @@ String modelDetails(AppLocalizations t, Map report) {
     if (report['model'] is String) report['model'],
     if (report['replay'] == true) t.replayNote,
   ];
+  bool score(Object? value) =>
+      value is num && value.isFinite && value >= 0 && value <= 1;
+  bool cosine(Object? value) =>
+      value is num && value.isFinite && value >= -1 && value <= 1;
   String formatScore(num n) => report['status'] != 'completed'
       ? n.toStringAsFixed(5)
       : '${(100 * n).toStringAsFixed(2)}%';
   if (d is Map &&
       d['scores'] is Map &&
-      d['similarity'] is num &&
-      d['min_similarity'] is num &&
-      d['threshold'] is num) {
+      cosine(d['similarity']) &&
+      cosine(d['min_similarity']) &&
+      score(d['threshold']) &&
+      (d['scores'] as Map).values.every(score)) {
     final scores =
         (d['scores'] as Map).entries.where((e) => e.value is num).toList()
           ..sort((a, b) => (b.value as num).compareTo(a.value));
@@ -77,7 +82,7 @@ String modelDetails(AppLocalizations t, Map report) {
           '${symptomLabel(t, item.key)} · ${formatScore(item.value)}',
       ]);
     }
-  } else if (report['confidence'] is num) {
+  } else if (report['status'] == 'completed' && score(report['confidence'])) {
     lines.add('${t.score} · ${formatScore(report["confidence"])}');
   }
   if (lines.first.isEmpty) lines.removeAt(0);
