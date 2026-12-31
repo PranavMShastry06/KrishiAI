@@ -710,3 +710,5 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 - fix(privacy): create uploaded photos with owner-only POSIX permissions. Passed unittest discovery for test_uploads.py.
 
 - test(uploads): verify orientation correction and metadata removal. Passed unittest discovery for test_uploads.py.
+
+- test(uploads): preserve existing files on generated name collisions. Passed unittest discovery for test_uploads.py.

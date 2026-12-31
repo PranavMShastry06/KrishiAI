@@ -56,3 +56,12 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
         with Image.open(path) as stored:
             self.assertEqual(stored.size, (120, 70))
             self.assertFalse(stored.getexif())
+
+    def test_exclusive_open_does_not_remove_original(self):
+        original = self.folder / ("a" * 32 + ".jpg")
+        original.write_bytes(b"existing")
+        with patch.object(image_service, "uuid4") as generate:
+            generate.return_value.hex = "a" * 32
+            with self.assertRaises(FileExistsError):
+                image_service.save_image(self.photo())
+        self.assertEqual(original.read_bytes(), b"existing")
