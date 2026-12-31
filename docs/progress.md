@@ -643,3 +643,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(weather): prevent delayed responses displacing a newer farm forecast. Flutter passed recovery services tests (00:01 +11).
 
 - fix(shops): skip malformed provider entries without discarding nearby suppliers. Flutter passed services supplier tests (00:00 +5).
+
+- refactor(shops): share exact category filters between lookup and results. Flutter passed supplier services tests (00:01 +6).

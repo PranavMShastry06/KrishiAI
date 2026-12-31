@@ -2,6 +2,14 @@ import 'package:krishi_ai/supplier.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Every accepted category is requested with an exact tag match', () {
+    final query = supplierQuery(5, '12', '77');
+    expect(query, contains('^(${supplierCategories.join("|")})\$'));
+    for (final tag in supplierCategories) {
+      expect(isSupplier({'shop': tag}), isTrue);
+      expect(isSupplier({'shop': '${tag}_other'}), isFalse);
+    }
+  });
   test('Require specific tags and reject unrelated retail', () {
     for (final shop in [
       'farm',

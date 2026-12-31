@@ -1,3 +1,13 @@
+/// Keep the remote filter and offline eligibility check in sync.
+const supplierCategories = {
+  'agrarian',
+  'agricultural_supplies',
+  'pesticide',
+  'fertilizer',
+  'seeds',
+  'farm_supplies',
+};
+
 /// Require category evidence even if the provider returns a broad match.
 bool isSupplier(Map tags) {
   final name = (tags['name'] ?? '').toString().toLowerCase();
@@ -7,14 +17,7 @@ bool isSupplier(Map tags) {
     return false;
   }
   if (tags.containsKey('shop')) {
-    return const {
-      'agrarian',
-      'agricultural_supplies',
-      'pesticide',
-      'fertilizer',
-      'seeds',
-      'farm_supplies',
-    }.contains(tags['shop']);
+    return supplierCategories.contains(tags['shop']);
   }
   return false;
 }
@@ -22,6 +25,6 @@ bool isSupplier(Map tags) {
 String supplierQuery(int km, String lat, String lon) {
   final area = '(around:${km * 1000},$lat,$lon);';
   return '[out:json][timeout:8];('
-      'nwr["shop"~"^(agrarian|agricultural_supplies|pesticide|fertilizer|seeds|farm_supplies)\$"]$area'
+      'nwr["shop"~"^(${supplierCategories.join('|')})\$"]$area'
       ');out center 40;';
 }
