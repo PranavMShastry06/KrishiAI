@@ -606,3 +606,6 @@ Recorded 629 Android decision comparisons on +11 and local +12 validation. APK c
 
 ## CropSentry | feat(ipm): add six-language offline guidance and guarded Indian label references
 flutter test test/treatment_test.dart passed six locale suites. Cross-checked PPQS label intervals, IPM sources and restriction lists. Require independent identification and local review. No maize or tea ingredient enabled.
+
+## CropSentry | feat(field): share gated treatment guidance across scan cards, speech and PDFs
+Field 0.3.4+13 passed analysis and all 21 live scenarios after tests distinguished repeated pest text and scrolled to longer translations. Signed in-place A55 installation preserved all 33 record hashes. Verified maize PDF preview, rice confirmation defaults and uncertainty suppression.

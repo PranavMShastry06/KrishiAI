@@ -37,8 +37,9 @@ Treatment? treatmentFor(
       score is! num ||
       !score.isFinite ||
       score <= 0 ||
-      score > 1)
+      score > 1) {
     return null;
+  }
   final today = DateTime(now.year, now.month, now.day);
   final current =
       !today.isBefore(DateTime(2026, 12, 31)) &&

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'supplier.dart';
 import 'diagnostics.dart';
+import 'treatment.dart';
 import 'forecast.dart';
 import 'accounts.dart';
 import 'cloud.dart';
@@ -212,7 +213,23 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   String crop = 'rice', back = 'home';
   bool busy = false;
   String? activity;
-  Map report = {};
+  Map _report = {};
+  Map get report => _report;
+  Diagnosis? _confirmed;
+  bool _localReview = false;
+  set report(Map value) {
+    _report = value;
+    _confirmed = null;
+    _localReview = false;
+  }
+
+  Treatment? get treatment => treatmentFor(
+    t,
+    report,
+    DateTime.now(),
+    confirmed: _confirmed,
+    localReview: _localReview,
+  );
   List records = [], shops = [];
   @override
   void initState() {
@@ -550,7 +567,10 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
       go('shops');
     }
   }, label: weather ? t.weather : t.shops);
-  String get summary => describe(report);
+  String get summary => [
+    describe(report),
+    if (treatment case final plan?) plan.text(t),
+  ].join('\n\n');
   String pestName(Map report) => switch (report['pest']) {
     'Fall armyworm' => t.armyworm,
     'Stem borer' => t.borer,
@@ -754,6 +774,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     if (page == 'preview') t.voiceAnalyse: analyse,
     if (page == 'report') ...{
       t.listenResult: () => speak(narration),
+      if (treatment != null) t.treatment: () => speak(treatment!.text(t)),
       t.voiceExplain: () => speak(narration),
       t.voiceAdvice: () => speak(narration),
     },
@@ -1029,6 +1050,87 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     );
   }
 
+  Widget treatmentCard(Treatment plan) {
+    final species = report['crop'] == 'rice'
+        ? Diagnosis.yellowStemBorer
+        : Diagnosis.tobaccoCaterpillar;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.eco_outlined),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    t.treatment,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${t.probable} · ${pestName(report)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text(plan.guidance),
+            const SizedBox(height: 8),
+            if (plan.label == null) Text(t.ipmHold),
+            if (plan.diagnosis != null)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(t.ipmReview),
+                children: [
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _confirmed == species,
+                    title: Text(t.ipmConfirm),
+                    subtitle: Text(plan.diagnosis!),
+                    onChanged: (v) => setState(() {
+                      _confirmed = v == true ? species : null;
+                      _localReview = false;
+                    }),
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _localReview,
+                    title: Text(t.ipmLocal),
+                    onChanged: _confirmed == species
+                        ? (v) => setState(() => _localReview = v == true)
+                        : null,
+                  ),
+                ],
+              ),
+            if (plan.label != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(plan.label!),
+              ),
+            Text(
+              '${t.ipmSource} · $reviewed · ${plan.source}',
+              style: const TextStyle(fontSize: 13),
+            ),
+            shopAction(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget shopAction() => TextButton.icon(
+    onPressed: () => nearby(false),
+    icon: const Icon(Icons.storefront),
+    label: Text(t.findShops),
+  );
+
   Widget decisionCard() {
     final complete = report['status'] == 'completed';
     final healthy = complete && report['damage_type'] == 'healthy';
@@ -1190,11 +1292,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           alignment: WrapAlignment.center,
           spacing: 8,
           children: [
-            TextButton.icon(
-              onPressed: () => nearby(false),
-              icon: const Icon(Icons.storefront),
-              label: Text(t.findShops),
-            ),
+            if (treatment == null) shopAction(),
             TextButton.icon(
               onPressed: previewPdf,
               icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -1407,6 +1505,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
           decisionCard(),
+          if (treatment case final plan?) treatmentCard(plan),
           ExpansionTile(
             title: Text(t.details),
             children: [
