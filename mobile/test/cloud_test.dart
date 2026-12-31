@@ -5,6 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  test('Profile length uses Unicode code points before saving or syncing', () {
+    expect(validProfileName(' 🍃 '), isFalse);
+    expect(validProfileName('🌱' * 40), isTrue);
+    expect(validProfileName('🌱' * 41), isFalse);
+    expect(validProfileName('ರೈತ'), isTrue);
+  });
   test(
     'Migration can retry a corrected local profile without removing history',
     () async {

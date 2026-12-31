@@ -691,3 +691,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - feat(a11y): announce newly unlocked treatment guidance using the same text as exports. Flutter passed treatment offline tests (00:01 +16).
 
 - fix(migration): check profile eligibility before ending a local session. Flutter passed cloud session entry tests (00:05 +9).
+
+- fix(i18n): use consistent Unicode nickname limits before local and cloud saves. Flutter passed cloud entry tests (00:01 +9).

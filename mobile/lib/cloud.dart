@@ -31,13 +31,18 @@ Map<String, dynamic> profileFields(
   });
 }
 
+bool validProfileName(String name) {
+  final length = name.trim().runes.length;
+  return length >= 2 && length <= 40;
+}
+
 /// Validate before writing any downloaded values into typed device preferences.
 /// Unknown server fields are never copied to the phone.
 Map<String, dynamic> checkedProfile(Map<String, dynamic> data) {
   final nickname = data['nickname'];
   final radius = data['km'];
   if (nickname is! String ||
-      nickname.trim().runes.length < 2 ||
+      !validProfileName(nickname) ||
       nickname.runes.length > 40 ||
       !const {'en', 'kn', 'hi', 'ta', 'te', 'ml'}.contains(data['lang']) ||
       radius is! int ||

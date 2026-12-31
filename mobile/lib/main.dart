@@ -1713,7 +1713,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
             t.save,
             () => run(() async {
               if (owner > 0) {
-                if (nickname.text.trim().length < 2) {
+                if (!validProfileName(nickname.text)) {
                   fail();
                   return;
                 }
