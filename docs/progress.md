@@ -737,3 +737,6 @@ Clean analysis, 76 Flutter passes, 21 live API passes and 38 Python passes. Pres
 
 ## CropSentry | docs(api): explain private scan storage and recovery after failed saves
 Ran the documented isolated suites. Nine upload, three history and two metadata tests passed.
+
+## CropSentry | docs(qa): add weather refresh and location isolation acceptance checks
+Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existing Field release checksums and eight assets matched.

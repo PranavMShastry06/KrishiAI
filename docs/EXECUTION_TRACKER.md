@@ -274,3 +274,28 @@ not Firebase or native speech services.
    production member to simulate a failed migration.
 4. Follow the [treatment checks](TREATMENT.md) and [account recovery notes](FIREBASE.md).
    Keep confirmed-label testing on controlled fixtures.
+
+## 31 December 2026 | Weather retry and location acceptance
+
+Weather and supplier requests now share coordinate validation. The explicit
+weather retry bypasses the 15-minute fresh cache. A failed refresh can
+still use a same-location reading from today less than two hours old.
+Repeated normal visits continue to use the fresh cache.
+
+For the next authorized device build, use a test location without personal
+addresses. Check the following using a controlled provider or test double.
+
+1. Open Weather twice at the same location within 15 minutes. Expect one
+   forecast request. Tap Retry and verify a second request.
+2. Simulate a failed refresh. Confirm that the cached reading shows its
+   original timestamp and the earlier-forecast warning.
+3. Change the location and repeat the outage. Do not display the previous
+   farm's forecast. Check both manual town selection and GPS.
+4. Verify invalid GPS readings cannot reach weather or supplier providers.
+
+Source verification completed with clean Flutter analysis, 78 local Flutter
+passes, 21 separate live API passes and 52 Python passes. The local run
+skipped 22 opt-in tests including the separately run live suite. No phone
+update or screenshot run. The private +13 checksum and all eight bundled
+assets still match. See [server storage checks](SCAN_STORAGE.md) for the
+independent upload and history tests.
