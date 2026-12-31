@@ -3,6 +3,13 @@ import 'package:krishi_ai/diagnostics.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  test('Only valid confidence values use percentages', () {
+    for (final value in [null, -1, double.nan, double.infinity, 1.1]) {
+      expect(confidenceText(value), '—');
+    }
+    expect(confidenceText(.99999), '>99.9%');
+    expect(confidenceText(1), '100.0%');
+  });
   for (final locale in AppLocalizations.supportedLocales) {
     test(
       'Specific rejection messages and rejected scores in ${locale.languageCode}',
@@ -31,14 +38,15 @@ void main() {
         };
         expect(rejectionText(t, report), contains(t.replayNote));
         final details = modelDetails(t, report);
+        expect(details, isNot(contains('%')));
         expect(details, contains(t.weakScore));
         for (final token in [
           t.noMatch,
           t.other,
           t.healthy,
           t.chewing,
-          '50.00%',
-          '70.00%',
+          '0.50000',
+          '0.70000',
           '0.30000',
           '0.49000',
         ]) {

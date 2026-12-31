@@ -75,6 +75,8 @@ void main() {
         expect(find.text('Grad-CAM'), findsNothing);
         return;
       }
+      expect(find.text(t.confidenceLabel), findsOneWidget);
+      expect(find.textContaining('%'), findsOneWidget);
       if (scenario == 'soybean') {
         expect(find.textContaining(t.soyWarning), findsOneWidget);
       }
@@ -111,7 +113,7 @@ void main() {
       final audio = find.byIcon(Icons.volume_up_outlined);
       await tester.scrollUntilVisible(
         audio.hitTestable(),
-        100,
+        -100,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(audio);

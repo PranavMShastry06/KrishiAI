@@ -597,3 +597,6 @@ Passed cancellation, retry and command normalization as part of 45 local Flutter
 
 ## CropSentry | feat(results): present calibrated decisions, photo and localized voice actions in Field
 Field 0.3.3+12 uses accepted scores only. Added Android handset mic mode and language-unavailable feedback. Verified 24 light and dark result layouts with real Android outputs, 45 local and 21 live tests. No changes to thresholds or training.
+
+## CropSentry | test(results): check accepted confidence and suppress rejected percentages
+flutter analyze clean. flutter test passed 45, with 22 opt-in skips. python -m ml.flutter_check passed all 21 including six languages and all crops.
