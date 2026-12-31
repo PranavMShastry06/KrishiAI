@@ -3,6 +3,17 @@ import 'package:krishi_ai/diagnostics.dart';
 import 'package:krishi_ai/l10n/app_localizations.dart';
 
 void main() {
+  test(
+    'Legacy metadata does not introduce null or a dangling separator',
+    () async {
+      final t = await AppLocalizations.delegate.load(
+        AppLocalizations.supportedLocales.first,
+      );
+      expect(modelDetails(t, {'model': 'v1'}), 'v1');
+      expect(modelDetails(t, {'scan_id': 55}), '#55');
+      expect(modelDetails(t, {'created_at': '2026-12-31'}), '2026-12-31');
+    },
+  );
   test('Only valid confidence values use percentages', () {
     for (final value in [null, -1, double.nan, double.infinity, 1.1]) {
       expect(confidenceText(value), '—');

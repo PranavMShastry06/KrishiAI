@@ -40,7 +40,13 @@ String rejectionText(AppLocalizations t, Map report) {
 String modelDetails(AppLocalizations t, Map report) {
   final d = report['diagnostics'];
   final lines = <String>[
-    '#${report["id"] ?? report["scan_id"]} · ${report["created_at"] ?? ""}',
+    [
+      if ((report['id'] ?? report['scan_id']) != null)
+        '#${report['id'] ?? report['scan_id']}',
+      if (report['created_at'] is String &&
+          report['created_at'].trim().isNotEmpty)
+        report['created_at'],
+    ].join(' · '),
     if (report['model'] is String) report['model'],
     if (report['replay'] == true) t.replayNote,
   ];
@@ -74,5 +80,6 @@ String modelDetails(AppLocalizations t, Map report) {
   } else if (report['confidence'] is num) {
     lines.add('${t.score} · ${formatScore(report["confidence"])}');
   }
+  if (lines.first.isEmpty) lines.removeAt(0);
   return lines.join('\n');
 }

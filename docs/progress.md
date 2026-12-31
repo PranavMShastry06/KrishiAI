@@ -665,3 +665,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(auth): dismiss stale errors and reset notices when editing credentials. Flutter passed entry session tests (00:02 +2).
 
 - feat(a11y): announce login validation and recovery feedback to screen readers. Flutter passed entry session tests (00:02 +2).
+
+- fix(reports): omit missing legacy identifiers and dates from model details. Flutter passed diagnostics offline tests (00:01 +12).
