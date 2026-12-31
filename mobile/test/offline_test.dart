@@ -197,6 +197,16 @@ void main() {
         }
         expect(find.textContaining('Uncertain.'), findsOneWidget);
         expect(find.text('Grad-CAM'), findsNothing);
+        // Reach the details tile so lazy report children have been built.
+        await tester.scrollUntilVisible(
+          find.text('Advanced details'),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Recommended treatment'), findsNothing);
+        expect(find.text('Check an Indian label'), findsNothing);
+        expect(find.text('Find farm shops'), findsOneWidget);
         await tap('PDF');
         await tap('Save');
         expect(saved, isTrue);
