@@ -408,12 +408,16 @@ class _EntryState extends State<Entry> with WidgetsBindingObserver {
                         child: Text(t.forgot),
                       ),
                     ),
-                  if (resetSent) Text(t.resetSent),
+                  if (resetSent)
+                    Semantics(liveRegion: true, child: Text(t.resetSent)),
                   if (error || validation != null)
-                    Text(
-                      validation ?? (online ? t.cloudError : t.loginError),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        validation ?? (online ? t.cloudError : t.loginError),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 16),

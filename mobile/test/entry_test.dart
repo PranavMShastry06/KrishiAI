@@ -45,6 +45,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Use 10–128 characters.'), findsOneWidget);
       expect(tester.widget<TextField>(secret).obscureText, isTrue);
+      expect(
+        find.ancestor(
+          of: find.text('Use 10–128 characters.'),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.liveRegion == true,
+          ),
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(secret, 'corrected input');
       await tester.pumpAndSettle();
       expect(find.text('Use 10–128 characters.'), findsNothing);
