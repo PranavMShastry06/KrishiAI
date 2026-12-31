@@ -591,3 +591,6 @@ Checked RECORD_AUDIO and recognition service declarations. Flutter analysis clea
 
 ## CropSentry | test(voice): exercise processing before final command and microphone denial
 flutter test test/{field,services,failure}_test.dart passed 13 tests including the Crop Sentry wake phrase.
+
+## CropSentry | test(voice): cover cancel and retry plus localized result and gallery phrases
+Passed cancellation, retry and command normalization as part of 45 local Flutter tests.

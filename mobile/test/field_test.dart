@@ -31,6 +31,8 @@ void main() {
           t.maize,
           t.rice,
           t.soybean,
+          t.openGallery,
+          t.listenResult,
           t.voiceScan,
           t.voiceCamera,
           t.voicePhoto,

@@ -96,6 +96,11 @@ void main() {
         findsOneWidget,
       );
     }
+    await tester.tap(find.byIcon(Icons.stop_circle_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Processing speech…'), findsNothing);
+    await tester.tap(find.byIcon(Icons.mic_none));
+    await tester.pumpAndSettle();
     final result = jsonEncode({
       'alternates': [
         {'recognizedWords': 'Hey Crop Sentry, scan crop!', 'confidence': -1.0},
