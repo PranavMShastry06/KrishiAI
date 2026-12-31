@@ -100,3 +100,15 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error.exception.status_code, 500)
         self.assertNotIn("private", str(logs.output))
         self.assertEqual(list(self.folder.iterdir()), [])
+
+    async def test_orphaned_overlay_cannot_attach_to_new_scan(self):
+        overlay = self.folder / ("d" * 32 + ".cam.jpg")
+        overlay.write_bytes(b"previous scan")
+        with patch.object(image_service, "uuid4") as generate, \
+                patch.object(scan, "predict_image") as predict, self.assertLogs(scan.__name__):
+            generate.return_value.hex = "d" * 32
+            with self.assertRaises(HTTPException):
+                await scan.scan_crop(UploadFile(BytesIO(self.photo())), "tea", "Tamil", Mock())
+        predict.assert_not_called()
+        self.assertEqual(list(self.folder.iterdir()), [overlay])
+        self.assertEqual(overlay.read_bytes(), b"previous scan")

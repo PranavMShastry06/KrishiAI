@@ -75,8 +75,12 @@ async def scan_crop(
 
     photo = UPLOAD_DIR / filename
     overlay = photo.with_suffix(".cam.jpg")
-    preserve_overlay = overlay.is_symlink() or overlay.exists()
+    preserve_overlay = True
     try:
+        # A leftover overlay must never appear as evidence for a different scan.
+        if overlay.is_symlink() or overlay.exists():
+            raise FileExistsError("Overlay already exists")
+        preserve_overlay = False
         result = await run_in_threadpool(predict_image,
             UPLOAD_DIR / filename, crop
         )
