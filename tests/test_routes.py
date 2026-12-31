@@ -119,6 +119,6 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
         Image.new("RGB", (120, 120)).save(data, "PNG")
         with TemporaryDirectory() as tmp, patch.object(image_service, "UPLOAD_DIR", Path(tmp)), \
                 patch.object(Image.Image, "save", side_effect=OSError("disk full")):
-            with self.assertRaises(ValueError):
+            with self.assertRaises(OSError):
                 image_service.save_image(data.getvalue())
             self.assertEqual(list(Path(tmp).iterdir()), [])

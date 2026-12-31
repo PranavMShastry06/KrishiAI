@@ -65,6 +65,8 @@ async def scan_crop(
     try:
         filename = await run_in_threadpool(save_image, contents)
         del contents
+    except OSError:
+        raise HTTPException(500, "Unable to save scan") from None
     except ValueError as error:
         raise HTTPException(
             status_code=400,

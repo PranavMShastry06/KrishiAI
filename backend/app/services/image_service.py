@@ -30,20 +30,18 @@ def save_image(contents: bytes):
             image = image.convert("RGB")
             image.thumbnail((1600, 1600))
 
-            filename = f"{uuid4().hex}.jpg"
-            path = UPLOAD_DIR / filename
-
-            # Re-encode only pixels. Exclude GPS, comments and other source metadata.
-            image.info.clear()
-            output = path.open("xb")
-            try:
-                with output:
-                    image.save(output, format="JPEG", quality=95)
-            except Exception:
-                path.unlink(missing_ok=True)
-                raise
-
-        return filename
-
-    except Exception as error:
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
         raise ValueError("Invalid or unsupported image") from error
+
+    # Keep storage failures separate from invalid input. Never unlink a
+    # pre-existing file if exclusive creation failed.
+    image.info.clear()
+    path = UPLOAD_DIR / f"{uuid4().hex}.jpg"
+    output = path.open("xb")
+    try:
+        with output:
+            image.save(output, format="JPEG", quality=95)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return path.name

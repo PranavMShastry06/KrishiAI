@@ -32,3 +32,10 @@ class UploadTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             image_service.save_image(data.getvalue())
         self.assertEqual(list(self.folder.iterdir()), [])
+
+    async def test_storage_failure_hides_local_paths(self):
+        with patch.object(Path, "open", side_effect=OSError("private folder")):
+            with self.assertRaises(HTTPException) as error:
+                await scan.scan_crop(UploadFile(BytesIO(self.photo())), "tea", "Tamil", None)
+        self.assertEqual(error.exception.status_code, 500)
+        self.assertNotIn("private folder", error.exception.detail)
