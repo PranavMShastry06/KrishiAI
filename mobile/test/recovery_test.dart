@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krishi_ai/forecast.dart';
 import 'package:krishi_ai/main.dart';
@@ -84,6 +86,19 @@ void main() {
         throwsFormatException,
       );
     }
+  });
+  test('Cache follows the newest request even if it finishes first', () async {
+    final cache = ForecastCache();
+    final first = Completer<Map>();
+    final now = DateTime(2026);
+    final pending = cache.read('old', now, () => first.future);
+    await cache.read('new', now, () async => valid);
+    first.complete(valid);
+    await pending;
+    expect(
+      (await cache.read('new', now, () async => fail('new farm evicted'))).data,
+      valid,
+    );
   });
   test('No stale fallback after midnight or clock reversal', () async {
     final cache = ForecastCache();

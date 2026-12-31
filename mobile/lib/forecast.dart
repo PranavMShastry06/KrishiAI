@@ -3,11 +3,14 @@ class ForecastCache {
   DateTime? get timestamp => _last?.at;
   ({String key, DateTime at, Map data})? _last;
 
+  // A slow response must not replace the newer location or observation.
+  int _request = 0;
   Future<({Map data, bool stale})> read(
     String key,
     DateTime now,
     Future<dynamic> Function() fetch,
   ) async {
+    final request = ++_request;
     final old = _last;
     final usable =
         old != null &&
@@ -65,7 +68,9 @@ class ForecastCache {
           throw const FormatException();
         }
       }
-      _last = (key: key, at: now, data: data);
+      if (request == _request) {
+        _last = (key: key, at: now, data: data);
+      }
       return (data: data, stale: false);
     } on Exception {
       if (usable) return (data: old.data, stale: true);

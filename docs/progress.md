@@ -639,3 +639,5 @@ Ran the README commands against Field 0.3.4+13. APK and treatment notes matched 
 - fix(weather): retain last valid observations on impossible sensor values. Flutter passed recovery services tests (00:01 +9).
 
 - fix(weather): validate daily temperature ranges and rainfall before caching. Flutter passed recovery services tests (00:01 +10).
+
+- fix(weather): prevent delayed responses displacing a newer farm forecast. Flutter passed recovery services tests (00:01 +11).
