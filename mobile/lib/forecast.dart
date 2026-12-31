@@ -59,6 +59,12 @@ class ForecastCache {
           throw const FormatException();
         }
       }
+      for (int i = 0; i < 7; i++) {
+        if (daily['temperature_2m_min'][i] > daily['temperature_2m_max'][i] ||
+            daily['precipitation_sum'][i] < 0) {
+          throw const FormatException();
+        }
+      }
       _last = (key: key, at: now, data: data);
       return (data: data, stale: false);
     } on Exception {

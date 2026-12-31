@@ -69,6 +69,22 @@ void main() {
       expect(cache.timestamp, start);
     }
   });
+  test('Invalid last day rejects the entire week', () async {
+    for (final key in ['temperature_2m_max', 'precipitation_sum']) {
+      final week = List.filled(7, 1)..last = -1;
+      await expectLater(
+        ForecastCache().read(
+          'farm',
+          DateTime(2026),
+          () async => {
+            ...valid,
+            'daily': {...valid['daily'] as Map, key: week},
+          },
+        ),
+        throwsFormatException,
+      );
+    }
+  });
   test('No stale fallback after midnight or clock reversal', () async {
     final cache = ForecastCache();
     final start = DateTime(2026, 12, 30, 23, 55);
