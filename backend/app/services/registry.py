@@ -17,7 +17,15 @@ def load_crop(crop, root=Path("artifacts")):
     from ml.model import network
     torch.set_num_threads(min(2, torch.get_num_threads()))
     meta = torch.load(path, map_location="cpu", weights_only=True)
+    required = {"crop", "arch", "labels", "mapping", "state", "threshold",
+                "min_similarity", "centroids"}
+    if not isinstance(meta, dict) or not required.issubset(meta):
+        raise ValueError("Incomplete checkpoint")
     labels = meta["labels"]
+    if (not isinstance(labels, (list, tuple)) or
+            not all(isinstance(label, str) and label.strip() for label in labels) or
+            not isinstance(meta["mapping"], dict) or not isinstance(meta["state"], dict)):
+        raise ValueError("Malformed checkpoint fields")
     if (meta["crop"] != crop or len(set(labels)) != len(labels) or
             set(labels) != set(meta["mapping"]) or
             not {"healthy", "non_insect"} <= set(labels) or

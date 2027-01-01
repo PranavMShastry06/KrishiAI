@@ -1,0 +1,38 @@
+"""Isolate checkpoint validation from the actual private model weights."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+import torch
+
+from backend.app.services import registry
+
+
+class DeploymentMetadataTests(TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.path = self.root / "maize.pt"
+        self.model = torch.nn.Module()
+        self.model.classifier = torch.nn.Sequential(torch.nn.Linear(2, 3))
+        self.enterContext(patch("ml.model.network", return_value=self.model))
+        self.enterContext(patch.dict(registry.MODELS, clear=True))
+        self.meta = {
+            "crop": "maize", "arch": "efficientnet_b0",
+            "labels": ["chewing", "healthy", "non_insect"],
+            "mapping": {"chewing": "Fall armyworm", "healthy": "", "non_insect": ""},
+            "state": self.model.state_dict(), "threshold": 0.8, "min_similarity": 0.4,
+            "centroids": torch.tensor([[1., 0.], [0., 1.], [-1., 0.]]),
+        }
+
+    def rejected(self, **overrides):
+        torch.save({**self.meta, **overrides}, self.path)
+        with self.assertRaises(ValueError):
+            registry.load_crop("maize", self.root)
+        self.assertNotIn("maize", registry.MODELS)
+
+    def test_malformed_metadata(self):
+        for bad in ({"labels": [None, []]}, {"mapping": []}, {"state": False}):
+            self.rejected(**bad)
+        del self.meta["arch"]
+        self.rejected()

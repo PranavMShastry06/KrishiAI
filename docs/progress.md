@@ -770,3 +770,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(deploy): require an explicit Android activity success line. Passed unittest discovery for test_delivery.py.
 
 - fix(deploy): validate Android process evidence separately from installation. Passed unittest discovery for test_delivery.py.
+
+- fix(registry): validate checkpoint structure before constructing the network. Passed unittest discovery for test_registry*.py.
