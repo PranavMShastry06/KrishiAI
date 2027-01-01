@@ -1440,10 +1440,12 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               initialValue: historyQuery,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
-                labelText: t.history,
+                labelText: t.historySearch,
               ),
               onChanged: (value) => setState(() => historyQuery = value),
             ),
+          if (records.isNotEmpty && matches.isEmpty)
+            Semantics(liveRegion: true, child: Text(t.noHistoryMatches)),
           for (final r in matches)
             row(
               Icons.article_outlined,

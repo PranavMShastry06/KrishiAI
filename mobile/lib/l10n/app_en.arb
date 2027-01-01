@@ -163,5 +163,7 @@
   "previousShop": "Previous shop",
   "nextShop": "Next shop",
   "resetMap": "Reset map view",
-  "ipmOutdated": "Label review is out of date. Check the phone date and consult a local adviser."
+  "ipmOutdated": "Label review is out of date. Check the phone date and consult a local adviser.",
+  "historySearch": "Search saved scans",
+  "noHistoryMatches": "No scans match these filters."
 }

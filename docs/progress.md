@@ -786,3 +786,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(inference): stop invalid numeric outputs before scan persistence. Passed unittest discovery for test_rejections.py.
 
 - feat(history): combine localized symptom, pest, crop and date search terms. Flutter passed history_search offline tests (00:01 +5).
+
+- feat(history): announce empty search results in all six languages. Flutter passed history_search offline tests (00:01 +6).

@@ -1,7 +1,41 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show TextFormField;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:krishi_ai/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krishi_ai/history_search.dart';
 
 void main() {
+  testWidgets('History distinguishes no filter matches from no saved scans', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'lang': 'en'});
+    const channel = MethodChannel('krishi/field');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      channel,
+      (call) async => [
+        jsonEncode({
+          'id': 'example',
+          'crop': 'maize',
+          'created_at': '2026-12-31',
+          'status': 'uncertain',
+        }),
+      ],
+    );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(Krishi(await SharedPreferences.getInstance()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My farm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search saved scans'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'nothing');
+    await tester.pumpAndSettle();
+    expect(find.text('No scans match these filters.'), findsOneWidget);
+    expect(find.text('No records'), findsNothing);
+  });
   test('Search combines localized terms, dates and identifiers without indexing private fields', () {
     final scans = [
       {
