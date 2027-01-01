@@ -1,13 +1,12 @@
 """Check private exports without writing weights, metrics or release bundles."""
 import argparse
-import json
 from pathlib import Path
 
-from delivery import digest, verify, verify_apk, verify_manifest
+from delivery import digest, read_inventory, verify, verify_apk, verify_manifest
 
 
 def assets(apk=None):
-    hashes = json.loads(Path("docs/metrics/mobile-assets.json").read_text())
+    hashes = read_inventory(Path("docs/metrics/mobile-assets.json"))
     expected = {f"{crop}.{ext}" for crop in ("maize", "rice", "soybean", "tea")
                 for ext in ("json", "onnx")}
     root = Path("artifacts/mobile")

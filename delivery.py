@@ -62,7 +62,7 @@ def verify(folder: Path, *, field=False) -> Path:
     metadata = folder / "docs/metrics/mobile-assets.json"
     if metadata not in seen:
         raise ValueError("Model inventory missing from manifest")
-    approved = json.loads(metadata.read_text(encoding="utf8"))
+    approved = read_inventory(metadata)
     if folder.name == VERSION and "tea.onnx" not in approved:
         raise ValueError("Missing tea assets")
     verify_apk(apk, approved)
@@ -75,6 +75,21 @@ def verify(folder: Path, *, field=False) -> Path:
         apk = sibling
     print("Verified files:", len(seen), "APK:", apk)
     return apk
+
+
+def read_inventory(path: Path) -> dict[str, str]:
+    def unique(pairs):
+        values = dict(pairs)
+        if len(values) != len(pairs):
+            raise ValueError("Repeated model inventory key")
+        return values
+
+    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    if not isinstance(data, dict) or any(
+            not isinstance(value, str) or not re.fullmatch("[a-f0-9]{64}", value)
+            for value in data.values()):
+        raise ValueError("Malformed model inventory")
+    return data
 
 
 def verify_apk(apk: Path, approved: dict) -> None:

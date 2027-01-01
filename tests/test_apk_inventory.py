@@ -30,3 +30,9 @@ class InventoryTests(unittest.TestCase):
             self.package([*self.inventory, "rice.json"])
         with self.assertRaisesRegex(ValueError, "exactly one"):
             delivery.verify_apk(self.apk, self.inventory)
+
+    def test_inventory_has_unique_keys_and_sha256_strings(self):
+        for text in ['[]', '{"key":1}', '{"key":"short"}', '{"key":1,"key":2}']:
+            self.apk.write_text(text)
+            with self.assertRaises(ValueError):
+                delivery.read_inventory(self.apk)

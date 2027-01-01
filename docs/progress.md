@@ -756,3 +756,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(cli): audit release directories without a training environment. Passed unittest discovery for test_manifests.py.
 
 - fix(apk): reject missing or duplicate embedded model metadata. Passed unittest discovery for test_apk_inventory.py.
+
+- fix(models): validate inventory checksums and reject shadowed JSON keys. Passed unittest discovery for test_apk_inventory.py.
