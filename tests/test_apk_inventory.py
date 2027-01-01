@@ -36,3 +36,11 @@ class InventoryTests(unittest.TestCase):
             self.apk.write_text(text)
             with self.assertRaises(ValueError):
                 delivery.read_inventory(self.apk)
+
+    def test_training_checkpoints_do_not_ship_with_inference_graphs(self):
+        self.package(self.inventory)
+        delivery.verify_apk(self.apk, self.inventory)
+        for extra in ("models/latest.PT", "trial.pth", "run.ckpt", "net.safetensors"):
+            self.package([*self.inventory, extra])
+            with self.assertRaisesRegex(ValueError, "training checkpoint"):
+                delivery.verify_apk(self.apk, self.inventory)

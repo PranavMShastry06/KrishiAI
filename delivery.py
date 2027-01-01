@@ -105,6 +105,9 @@ def verify_apk(apk: Path, approved: dict) -> None:
         for asset in expected_names:
             if names.count("assets/" + asset) != 1:
                 raise ValueError(f"Expected exactly one embedded asset: {asset}")
+        if any(name.lower().endswith((".pt", ".pth", ".ckpt", ".safetensors"))
+               for name in names):
+            raise ValueError("Unexpected training checkpoint in APK")
         if archive.testzip():
             raise ValueError("Damaged APK")
         graphs = [name for name in archive.namelist() if name.endswith(".onnx")]
