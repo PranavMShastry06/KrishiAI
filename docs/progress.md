@@ -788,3 +788,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(history): combine localized symptom, pest, crop and date search terms. Flutter passed history_search offline tests (00:01 +5).
 
 - feat(history): announce empty search results in all six languages. Flutter passed history_search offline tests (00:01 +6).
+
+- feat(history): reset the crop filter and search together without refetching. Flutter passed history_search offline tests (00:01 +6).

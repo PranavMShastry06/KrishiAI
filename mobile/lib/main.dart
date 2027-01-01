@@ -204,6 +204,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
     nickname.dispose();
     host.dispose();
     town.dispose();
+    historySearch.dispose();
     voiceTimeout?.cancel();
     if (micActive) speech.cancel();
     super.dispose();
@@ -259,7 +260,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
 
   String forecast = '';
   final weatherCache = ForecastCache();
-  String historyQuery = '';
+  final historySearch = TextEditingController();
   bool shopLookupFailed = false;
   late Uri shopSearch;
 
@@ -426,7 +427,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
   }
 
   Future<void> history() => run(() async {
-    historyQuery = '';
+    historySearch.clear();
     filter = null;
     records = await loadRecords();
     go('history');
@@ -1414,7 +1415,7 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
         final matches = historyMatches(
           records,
           filter,
-          historyQuery,
+          historySearch.text,
           local,
           (r) => '${symptomLabel(t, r["damage_type"])} ${pestName(r)}',
         );
@@ -1437,12 +1438,22 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           if (records.isEmpty) Text(t.empty),
           if (records.isNotEmpty)
             TextFormField(
-              initialValue: historyQuery,
+              controller: historySearch,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 labelText: t.historySearch,
+                suffixIcon: historySearch.text.isEmpty && filter == null
+                    ? null
+                    : IconButton(
+                        tooltip: t.resetSearch,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(() {
+                          historySearch.clear();
+                          filter = null;
+                        }),
+                      ),
               ),
-              onChanged: (value) => setState(() => historyQuery = value),
+              onChanged: (_) => setState(() {}),
             ),
           if (records.isNotEmpty && matches.isEmpty)
             Semantics(liveRegion: true, child: Text(t.noHistoryMatches)),

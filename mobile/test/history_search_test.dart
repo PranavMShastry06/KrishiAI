@@ -35,6 +35,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No scans match these filters.'), findsOneWidget);
     expect(find.text('No records'), findsNothing);
+    await tester.tap(find.text('Rice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear search and filters'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('#example'), findsOneWidget);
+    expect(find.byTooltip('Clear search and filters'), findsNothing);
   });
   test('Search combines localized terms, dates and identifiers without indexing private fields', () {
     final scans = [
