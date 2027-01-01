@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,16 +21,28 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def verify_manifest(manifest: Path) -> set[Path]:
+    """Verify a SHA-256 inventory without assuming a particular APK layout."""
+    folder = manifest.parent
+    seen = set()
+    for number, line in enumerate(manifest.read_text(encoding="utf-8-sig").splitlines(), 1):
+        fields = line.split(maxsplit=1)
+        if len(fields) != 2 or not re.fullmatch("[0-9a-fA-F]{64}", fields[0]):
+            raise ValueError(f"Malformed checksum on line {number}")
+        expected, name = fields
+        path = folder / name
+        if not path.resolve().is_relative_to(folder.resolve()) or digest(path) != expected.lower():
+            raise ValueError(f"Integrity failure: {name}")
+        seen.add(path)
+    if not seen:
+        raise ValueError("Empty checksum manifest")
+    return seen
+
+
 def verify(folder: Path, *, field=False) -> Path:
     """Check every manifest entry, including the APK, before reading any device state."""
     apk = folder / "android/KrishiAI-debug.apk"
-    seen = set()
-    for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf8").splitlines():
-        expected, name = line.split(maxsplit=1)
-        path = folder / name
-        if not path.resolve().is_relative_to(folder.resolve()) or digest(path) != expected:
-            raise ValueError(f"Integrity failure: {name}")
-        seen.add(path)
+    seen = verify_manifest(folder / "SHA256SUMS.txt")
     if apk not in seen:
         raise ValueError("Missing APK checksum")
     metadata = folder / "docs/metrics/mobile-assets.json"

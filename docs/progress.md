@@ -740,3 +740,5 @@ Ran the documented isolated suites. Nine upload, three history and two metadata 
 
 ## CropSentry | docs(qa): add weather refresh and location isolation acceptance checks
 Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existing Field release checksums and eight assets matched.
+
+- feat(release): validate checksum syntax across Mac and Windows manifests. Passed unittest discovery for test_manifests.py.

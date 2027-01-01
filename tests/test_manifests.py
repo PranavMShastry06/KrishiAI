@@ -1,0 +1,29 @@
+"""Offline release validation using disposable files only."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import delivery
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(TemporaryDirectory()))
+        self.file = self.folder / "field notes.txt"
+        self.file.write_bytes(b"fixture")
+        self.hash = delivery.digest(self.file)
+        self.manifest = self.folder / "SHA256SUMS.txt"
+
+    def write(self, *names):
+        self.manifest.write_bytes("".join(
+            f"{self.hash}  {name}\r\n" for name in names
+        ).encode())
+
+    def test_portable_manifest(self):
+        self.write(self.file.name)
+        self.manifest.write_bytes(b"\xef\xbb\xbf" + self.manifest.read_bytes())
+        self.assertEqual(delivery.verify_manifest(self.manifest), {self.file})
+        for text in ("", "missing", "z" * 64 + "  file"):
+            self.manifest.write_text(text)
+            with self.assertRaises(ValueError):
+                delivery.verify_manifest(self.manifest)
