@@ -49,8 +49,13 @@ def load_crop(crop, root=Path("artifacts")):
     model.load_state_dict(meta.pop("state"))
     centroid = meta["centroids"]
     width = next(layer.in_features for layer in model.classifier if isinstance(layer, torch.nn.Linear))
-    if tuple(centroid.shape) != (len(labels), width) or not torch.isfinite(centroid).all():
+    if (not isinstance(centroid, torch.Tensor) or centroid.dtype != torch.float32 or
+            tuple(centroid.shape) != (len(labels), width) or not torch.isfinite(centroid).all()):
         raise ValueError("Incompatible feature centroids")
+    # Cosine comparison normalizes the input only. Reject scaled or zero reference rows.
+    norms = torch.linalg.vector_norm(centroid, dim=1)
+    if not torch.allclose(norms, torch.ones_like(norms), atol=1e-5):
+        raise ValueError("Expected unit-length reference centroids")
     MODELS[crop] = model.eval(), meta
     return True
 

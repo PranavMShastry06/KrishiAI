@@ -776,3 +776,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(registry): reject boolean and nonnumeric calibration gates. Passed unittest discovery for test_registry*.py.
 
 - fix(registry): require reviewed crop-specific damage and pest mappings. Passed unittest discovery for test_registry*.py.
+
+- fix(registry): validate cosine reference precision and unit length. Passed unittest discovery for test_registry*.py.

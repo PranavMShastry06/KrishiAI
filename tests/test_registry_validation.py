@@ -52,3 +52,9 @@ class DeploymentMetadataTests(TestCase):
         self.rejected(labels=["healthy", "non_insect"],
                       mapping={"healthy": "", "non_insect": ""})
         self.assertEqual(set(registry.DAMAGE_CAUSES), set(registry.CROPS))
+
+    def test_cosine_reference_contract(self):
+        reference = self.meta["centroids"]
+        for value in (None, reference.double(), reference[:2], reference * 2,
+                      torch.zeros_like(reference), reference * float("nan")):
+            self.rejected(centroids=value)
