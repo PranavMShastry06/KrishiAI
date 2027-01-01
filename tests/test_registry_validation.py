@@ -36,3 +36,12 @@ class DeploymentMetadataTests(TestCase):
             self.rejected(**bad)
         del self.meta["arch"]
         self.rejected()
+
+    def test_gate_types_and_boundaries(self):
+        for key in ("threshold", "min_similarity"):
+            for value in (True, False, "0.7", None, float("nan"), float("inf")):
+                self.rejected(**{key: value})
+        self.rejected(threshold=0)
+        self.rejected(min_similarity=-1.1)
+        torch.save({**self.meta, "threshold": 1, "min_similarity": -1}, self.path)
+        self.assertTrue(registry.load_crop("maize", self.root))

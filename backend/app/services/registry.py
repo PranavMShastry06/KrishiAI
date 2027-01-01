@@ -26,6 +26,9 @@ def load_crop(crop, root=Path("artifacts")):
             not all(isinstance(label, str) and label.strip() for label in labels) or
             not isinstance(meta["mapping"], dict) or not isinstance(meta["state"], dict)):
         raise ValueError("Malformed checkpoint fields")
+    # bool is a subclass of int but must never be treated as a calibrated gate.
+    if any(type(meta[key]) not in (float, int) for key in ("threshold", "min_similarity")):
+        raise ValueError("Non-numeric deployment gate")
     if (meta["crop"] != crop or len(set(labels)) != len(labels) or
             set(labels) != set(meta["mapping"]) or
             not {"healthy", "non_insect"} <= set(labels) or
