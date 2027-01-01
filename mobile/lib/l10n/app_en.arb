@@ -166,5 +166,6 @@
   "ipmOutdated": "Label review is out of date. Check the phone date and consult a local adviser.",
   "historySearch": "Search saved scans",
   "noHistoryMatches": "No scans match these filters.",
-  "resetSearch": "Clear search and filters"
+  "resetSearch": "Clear search and filters",
+  "working": "Please wait…"
 }

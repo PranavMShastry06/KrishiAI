@@ -2123,9 +2123,12 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                 padding: const EdgeInsets.all(22),
                 children: busy
                     ? [
-                        const LinearProgressIndicator(),
-                        heading(
-                          activity ?? (page == 'capture' ? t.analysis : '…'),
+                        const ExcludeSemantics(
+                          child: LinearProgressIndicator(),
+                        ),
+                        Semantics(
+                          liveRegion: true,
+                          child: heading(activity ?? t.working),
                         ),
                       ]
                     : body(),

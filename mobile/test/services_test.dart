@@ -16,6 +16,30 @@ Future<void> home(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Busy pages announce the pending action while history loads', (
+    tester,
+  ) async {
+    const field = MethodChannel('krishi/field');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final pending = Completer<List<String>>();
+    messenger.setMockMethodCallHandler(field, (call) async => pending.future);
+    addTearDown(() => messenger.setMockMethodCallHandler(field, null));
+    await home(tester);
+    await tester.tap(find.text('My farm'));
+    await tester.pump();
+    expect(
+      find.ancestor(
+        of: find.text('Scan history'),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    pending.complete([]);
+    await tester.pumpAndSettle();
+    expect(find.text('No records'), findsOneWidget);
+  });
   testWidgets('Stalled language discovery times out and ignores late results', (
     tester,
   ) async {

@@ -794,3 +794,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(a11y): expose one precise confidence reading for the result ring. Flutter passed offline diagnostics tests (00:01 +14).
 
 - feat(a11y): announce speech recognition state without reading partial transcripts. Flutter passed services failure tests (00:01 +10).
+
+- feat(a11y): announce localized task progress instead of an ellipsis. Flutter passed services offline tests (00:01 +10).
