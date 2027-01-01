@@ -24,6 +24,8 @@ def digest(path: Path) -> str:
 def verify_manifest(manifest: Path) -> set[Path]:
     """Verify a SHA-256 inventory without assuming a particular APK layout."""
     folder = manifest.parent
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError("Expected a regular checksum manifest")
     seen = set()
     for number, line in enumerate(manifest.read_text(encoding="utf-8-sig").splitlines(), 1):
         fields = line.split(maxsplit=1)
@@ -35,7 +37,15 @@ def verify_manifest(manifest: Path) -> set[Path]:
         path = folder / name
         if path in seen:
             raise ValueError(f"Duplicate checksum on line {number}")
-        if not path.resolve().is_relative_to(folder.resolve()) or digest(path) != expected.lower():
+        # Check every component, including links that currently resolve inside the bundle.
+        part = folder
+        for component in path.relative_to(folder).parts:
+            part = part / component
+            if part.is_symlink():
+                raise ValueError(f"Linked checksum entry on line {number}")
+        if not path.is_file() or not path.resolve().is_relative_to(folder.resolve()):
+            raise ValueError(f"Expected a regular bundle file on line {number}")
+        if digest(path) != expected.lower():
             raise ValueError(f"Integrity failure: {name}")
         seen.add(path)
     if not seen:

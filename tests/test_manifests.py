@@ -36,3 +36,17 @@ class ManifestTests(unittest.TestCase):
         self.write(self.file.name, "./" + self.file.name)
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             delivery.verify_manifest(self.manifest)
+
+    def test_linked_directory_and_special_entries(self):
+        for name in (".", "missing"):
+            self.write(name)
+            with self.assertRaisesRegex(ValueError, "regular"):
+                delivery.verify_manifest(self.manifest)
+        alias = self.folder / "alias"
+        try:
+            alias.symlink_to(self.folder, target_is_directory=True)
+        except OSError:
+            self.skipTest("Directory links unavailable")
+        self.write("alias/" + self.file.name)
+        with self.assertRaisesRegex(ValueError, "Linked"):
+            delivery.verify_manifest(self.manifest)
