@@ -103,3 +103,14 @@ class DeliveryTests(unittest.TestCase):
             delivery.deploy(Path("field.apk"), field=True)
         self.assertEqual(command.call_count, 2)
         output.assert_not_called()
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_ambiguous_install_output(self, command, output, which):
+        for result in ("", "Success\nFailure", "Error: install failed\nSuccess"):
+            command.reset_mock()
+            command.side_effect = ["usb device", result]
+            with self.assertRaisesRegex(RuntimeError, "Update failed"):
+                delivery.deploy(Path("field.apk"))
+            self.assertEqual(command.call_count, 2)

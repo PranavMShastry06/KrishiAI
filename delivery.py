@@ -146,7 +146,9 @@ def deploy(apk: Path, *, field=False) -> None:
     except subprocess.CalledProcessError as error:
         raise RuntimeError(f"Update failed. {(error.output or 'Install command failed').strip()} "
                            "Check signing identity and available storage. Keep the existing app.") from error
-    if "Success" not in outcome.splitlines():
+    lines = [line.strip() for line in outcome.splitlines() if line.strip()]
+    if not lines or lines[-1] != "Success" or any(
+            line.lower().startswith(("failure", "error:", "adb: failed")) for line in lines):
         raise RuntimeError(f"Update failed. {outcome.strip()} Check signing identity, free space and Android version. "
                            "Do not uninstall to resolve a signing conflict.")
     print("Installed with data preservation.")

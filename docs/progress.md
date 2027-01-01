@@ -762,3 +762,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(privacy): block accidental packaging of training checkpoints. Passed unittest discovery for test_apk_inventory.py.
 
 - fix(deploy): distinguish an install timeout from a confirmed failure. Passed unittest discovery for test_delivery.py.
+
+- fix(deploy): refuse contradictory or incomplete installer output. Passed unittest discovery for test_delivery.py.
