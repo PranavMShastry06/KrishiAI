@@ -139,6 +139,10 @@ def deploy(apk: Path, *, field=False) -> None:
 
     try:
         outcome = run("install", "-r", str(apk))
+    except subprocess.TimeoutExpired as error:
+        # ADB can time out while Android is still finalizing the transaction.
+        raise RuntimeError("Installation status unknown. Check the installed version "
+                           "before retrying. Keep the existing app.") from error
     except subprocess.CalledProcessError as error:
         raise RuntimeError(f"Update failed. {(error.output or 'Install command failed').strip()} "
                            "Check signing identity and available storage. Keep the existing app.") from error

@@ -93,3 +93,13 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(calls[1][-3:], ["install", "-r", "field.apk"])
         self.assertEqual(calls[3][-1], "in.krishi.krishi_ai.field/in.krishi.krishi_ai.MainActivity")
         self.assertEqual(calls[4][-1], "in.krishi.krishi_ai.field")
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_timeout_never_retries_or_launches(self, command, output, which):
+        command.side_effect = ["usb device", subprocess.TimeoutExpired("install", 240)]
+        with self.assertRaisesRegex(RuntimeError, "status unknown"):
+            delivery.deploy(Path("field.apk"), field=True)
+        self.assertEqual(command.call_count, 2)
+        output.assert_not_called()
