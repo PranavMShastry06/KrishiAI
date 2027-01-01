@@ -126,3 +126,12 @@ class DeliveryTests(unittest.TestCase):
                          ["reverse", "--no-rebind", "tcp:8000", "tcp:8000"])
         output.assert_any_call("USB forwarding unavailable. Use on-device mode.")
         self.assertEqual(command.call_count, 5)
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_unconfirmed_activity_skips_pid_check(self, command, output, which):
+        command.side_effect = ["usb device", "Success", "", "Status: ok-ish"]
+        with self.assertRaisesRegex(RuntimeError, "activity startup"):
+            delivery.deploy(Path("fixture.apk"))
+        self.assertEqual(command.call_count, 4)

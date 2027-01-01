@@ -160,7 +160,9 @@ def deploy(apk: Path, *, field=False) -> None:
     package = PACKAGE + ".field" if field else PACKAGE
     status = run("shell", "am", "start", "-W", "-n", package + "/" + PACKAGE + ".MainActivity")
     print(status)
-    if "Status: ok" not in status or not run("shell", "pidof", package).strip():
+    if "Status: ok" not in {line.strip() for line in status.splitlines()}:
+        raise RuntimeError("Android did not confirm activity startup.")
+    if not run("shell", "pidof", package).strip():
         raise RuntimeError("Launch could not be confirmed.")
 
 
