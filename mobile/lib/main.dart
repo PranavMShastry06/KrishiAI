@@ -1194,45 +1194,50 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                         value.isFinite &&
                         value >= 0 &&
                         value <= 1)
-                      SizedBox(
-                        width: 102,
-                        child: Column(
-                          children: [
-                            SizedBox.square(
-                              dimension: 78,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned.fill(
-                                    child: CircularProgressIndicator(
-                                      value: value.toDouble(),
-                                      strokeWidth: 6,
-                                      color: accent,
-                                      backgroundColor: accent.withValues(
-                                        alpha: .15,
+                      Semantics(
+                        excludeSemantics: true,
+                        label: t.confidenceLabel,
+                        value: confidenceText(value),
+                        child: SizedBox(
+                          width: 102,
+                          child: Column(
+                            children: [
+                              SizedBox.square(
+                                dimension: 78,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Positioned.fill(
+                                      child: CircularProgressIndicator(
+                                        value: value.toDouble(),
+                                        strokeWidth: 6,
+                                        color: accent,
+                                        backgroundColor: accent.withValues(
+                                          alpha: .15,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(6),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        confidenceText(value),
-                                        style: bold,
+                                    Padding(
+                                      padding: const EdgeInsets.all(6),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          confidenceText(value),
+                                          style: bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 9),
-                            Text(
-                              t.confidenceLabel,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          ],
+                              const SizedBox(height: 9),
+                              Text(
+                                t.confidenceLabel,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ],
+                          ),
                         ),
                       )
                     else

@@ -790,3 +790,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(history): announce empty search results in all six languages. Flutter passed history_search offline tests (00:01 +6).
 
 - feat(history): reset the crop filter and search together without refetching. Flutter passed history_search offline tests (00:01 +6).
+
+- feat(a11y): expose one precise confidence reading for the result ring. Flutter passed offline diagnostics tests (00:01 +14).

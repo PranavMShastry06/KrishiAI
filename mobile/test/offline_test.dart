@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/widgets.dart' show Scrollable, Semantics;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:krishi_ai/main.dart';
@@ -95,6 +95,18 @@ void main() {
         'PDF',
       ]) {
         await tap(label);
+        if (label == 'Analyse photo') {
+          expect(
+            find.byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  w.properties.label == 'Model confidence' &&
+                  w.properties.value == '81.0%' &&
+                  w.excludeSemantics,
+            ),
+            findsOneWidget,
+          );
+        }
       }
       for (final output in [spoken, pdf]) {
         expect(output, contains('Recommended treatment'));
