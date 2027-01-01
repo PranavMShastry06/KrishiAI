@@ -2096,8 +2096,11 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
                               Transform.scale(scale: value, child: child),
                           child: Icon(listening ? Icons.mic : Icons.hearing),
                         ),
-                        title: Text(
-                          listening ? t.listeningNow : t.processingVoice,
+                        title: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            listening ? t.listeningNow : t.processingVoice,
+                          ),
                         ),
                         subtitle: Text(
                           heard,

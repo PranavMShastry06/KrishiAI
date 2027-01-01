@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:krishi_ai/main.dart';
-import 'package:material_ui/material_ui.dart' show Icons, ListTile;
+import 'package:material_ui/material_ui.dart' show Icons, ListTile, Semantics;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> home(WidgetTester tester) async {
@@ -118,7 +118,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(status == 'listening' ? 'Listening…' : 'Processing speech…'),
+        find.ancestor(
+          of: find.text(
+            status == 'listening' ? 'Listening…' : 'Processing speech…',
+          ),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.liveRegion == true,
+          ),
+        ),
         findsOneWidget,
       );
     }
