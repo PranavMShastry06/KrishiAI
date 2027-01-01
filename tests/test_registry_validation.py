@@ -72,3 +72,9 @@ class DeploymentMetadataTests(TestCase):
                 registry.load_crop("maize", self.root)
         self.assertIs(registry.MODELS["maize"], before)
         self.assertTrue(torch.isfinite(before[0].classifier[0].bias).all())
+
+    def test_availability_cannot_mutate_model_labels(self):
+        torch.save(self.meta, self.path)
+        registry.load_crop("maize", self.root)
+        registry.availability()["maize"]["labels"].clear()
+        self.assertEqual(registry.availability()["maize"]["labels"], self.meta["labels"])

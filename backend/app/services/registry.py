@@ -75,6 +75,6 @@ def load_models(root=Path("artifacts")):
 def availability():
     snapshot = MODELS.copy()
     return {crop: ({"status": "experimental", "architecture": snapshot[crop][1]["arch"],
-                    "labels": snapshot[crop][1]["labels"],
+                    "labels": list(snapshot[crop][1]["labels"]),
                     "version": snapshot[crop][1].get("fingerprint")}
                    if crop in snapshot else {"status": "unsupported"}) for crop in CROPS}
