@@ -752,3 +752,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(migration): include versioned CropSentry Field releases in checksum audits. Passed unittest discovery for test_manifests.py.
 
 - fix(migration): recognize dual APK CropSentry releases with txt manifests. Passed unittest discovery for test_manifests.py.
+
+- feat(cli): audit release directories without a training environment. Passed unittest discovery for test_manifests.py.

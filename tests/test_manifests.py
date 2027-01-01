@@ -87,3 +87,7 @@ class ManifestTests(unittest.TestCase):
             verify_releases(self.folder)
         self.write("CropSentry-Field.apk", "CropSentry.apk")
         verify_releases(self.folder)
+
+    def test_empty_release_search_cannot_report_success(self):
+        with self.assertRaisesRegex(ValueError, "No release"):
+            verify_releases(self.folder)

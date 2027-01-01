@@ -24,9 +24,15 @@ def assets(apk=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--assets", action="store_true")
-    parser.add_argument("--apk", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--assets", action="store_true")
+    mode.add_argument("--apk", type=Path)
+    mode.add_argument("--releases", type=Path, metavar="DIRECTORY",
+                      help="Check release folders without loading models")
     args = parser.parse_args()
+    if args.releases is not None:
+        verify_releases(args.releases)
+        return
     assets(args.apk)
     if args.assets or args.apk:
         return
@@ -44,6 +50,8 @@ def main():
 def verify_releases(root: Path):
     """Audit historical demo bundles independently of model evaluation."""
     manifests = sorted([*root.glob("*/SHA256SUMS.txt"), *root.glob("CropSentry-*/SHA256SUMS")])
+    if not manifests:
+        raise ValueError("No release manifests found")
     for manifest in manifests:
         if manifest.parent.name.startswith("CropSentry-"):
             files = verify_manifest(manifest)
