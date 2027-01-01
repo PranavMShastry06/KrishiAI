@@ -162,8 +162,12 @@ def deploy(apk: Path, *, field=False) -> None:
     print(status)
     if "Status: ok" not in {line.strip() for line in status.splitlines()}:
         raise RuntimeError("Android did not confirm activity startup.")
-    if not run("shell", "pidof", package).strip():
-        raise RuntimeError("Launch could not be confirmed.")
+    try:
+        pids = run("shell", "pidof", package).split()
+    except subprocess.SubprocessError as error:
+        raise RuntimeError("Installed, but process verification failed.") from error
+    if not pids or not all(re.fullmatch(r"[1-9][0-9]*", pid) for pid in pids):
+        raise RuntimeError("Installed, but no valid app process was found.")
 
 
 if __name__ == "__main__":

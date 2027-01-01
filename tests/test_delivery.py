@@ -135,3 +135,14 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "activity startup"):
             delivery.deploy(Path("fixture.apk"))
         self.assertEqual(command.call_count, 4)
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_only_positive_numeric_process_ids_confirm_launch(self, command, output, which):
+        for result in ("", "0", "pidof unavailable", subprocess.CalledProcessError(1, "pidof")):
+            command.side_effect = ["usb device", "Success", "", "Status: ok", result]
+            with self.assertRaisesRegex(RuntimeError, "Installed, but"):
+                delivery.deploy(Path("fixture.apk"))
+        command.side_effect = ["usb device", "Success", "", "Status: ok", "123 456"]
+        delivery.deploy(Path("fixture.apk"))
