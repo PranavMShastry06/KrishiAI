@@ -58,3 +58,20 @@ class ManifestTests(unittest.TestCase):
         (legacy / self.manifest.name).touch()
         with self.assertRaisesRegex(ValueError, "Empty"):
             verify_releases(self.folder)
+
+    def test_field_requires_apk_entry_and_checks_notes(self):
+        folder = self.folder / "CropSentry-v1"
+        folder.mkdir()
+        self.manifest = folder / "SHA256SUMS"
+        notes = folder / "Notes.md"
+        notes.write_bytes(b"fixture")
+        self.write(notes.name)
+        with self.assertRaisesRegex(ValueError, "Field checksum"):
+            verify_releases(self.folder)
+        apk = folder / "CropSentry-Field.apk"
+        apk.write_bytes(b"fixture")
+        self.write(notes.name, apk.name)
+        verify_releases(self.folder)
+        notes.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Integrity"):
+            verify_releases(self.folder)

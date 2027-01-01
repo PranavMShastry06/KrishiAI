@@ -748,3 +748,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(release): require regular files without symlinked manifest components. Passed unittest discovery for test_manifests.py.
 
 - refactor(migration): reuse verified manifest reader for legacy releases. Passed unittest discovery for test_manifests.py.
+
+- feat(migration): include versioned CropSentry Field releases in checksum audits. Passed unittest discovery for test_manifests.py.
