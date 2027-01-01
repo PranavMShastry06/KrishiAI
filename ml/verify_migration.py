@@ -43,13 +43,18 @@ def main():
 
 def verify_releases(root: Path):
     """Audit historical demo bundles independently of model evaluation."""
-    for manifest in sorted(root.glob("CropSentry-*/SHA256SUMS")):
-        files = verify_manifest(manifest)
-        if manifest.parent / "CropSentry-Field.apk" not in files:
-            raise ValueError("Missing CropSentry Field checksum")
-        print("Field manifest matched:", manifest.parent)
-    for manifest in sorted(root.glob("*/SHA256SUMS.txt")):
-        if manifest.parent.name in {"KrishiAI", "KrishiAI-v0.1.0-demo.3"}:
+    manifests = sorted([*root.glob("*/SHA256SUMS.txt"), *root.glob("CropSentry-*/SHA256SUMS")])
+    for manifest in manifests:
+        if manifest.parent.name.startswith("CropSentry-"):
+            files = verify_manifest(manifest)
+            field = manifest.parent / "CropSentry-Field.apk"
+            original = manifest.parent / "CropSentry.apk"
+            if field not in files:
+                raise ValueError("Missing CropSentry Field checksum")
+            if original.exists() and original not in files:
+                raise ValueError("Missing companion APK checksum")
+            print("Field manifest matched:", manifest.parent)
+        elif manifest.parent.name in {"KrishiAI", "KrishiAI-v0.1.0-demo.3"}:
             # Legacy releases predate the embedded inventory requirement.
             verify_manifest(manifest)
             print("Legacy manifest matched:", manifest.parent)

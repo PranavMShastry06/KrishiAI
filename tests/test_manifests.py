@@ -75,3 +75,15 @@ class ManifestTests(unittest.TestCase):
         notes.write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "Integrity"):
             verify_releases(self.folder)
+
+    def test_earlier_dual_package_layout(self):
+        folder = self.folder / "CropSentry-v0.3.0-9"
+        folder.mkdir()
+        self.manifest = folder / "SHA256SUMS.txt"
+        for name in ("CropSentry-Field.apk", "CropSentry.apk"):
+            (folder / name).write_bytes(b"fixture")
+        self.write("CropSentry-Field.apk")
+        with self.assertRaisesRegex(ValueError, "companion"):
+            verify_releases(self.folder)
+        self.write("CropSentry-Field.apk", "CropSentry.apk")
+        verify_releases(self.folder)
