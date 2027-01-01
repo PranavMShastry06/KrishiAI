@@ -299,3 +299,32 @@ skipped 22 opt-in tests including the separately run live suite. No phone
 update or screenshot run. The private +13 checksum and all eight bundled
 assets still match. See [server storage checks](SCAN_STORAGE.md) for the
 independent upload and history tests.
+
+## 1 January 2027 | Release and model validation
+
+From fd827b2, this batch adds archive validation, clearer deployment
+outcomes, crop-specific checkpoint checks, localized history search and
+spoken accessibility cues. Existing release files remain unchanged.
+
+| Check | Observed result |
+|---|---|
+| Python unittest discovery | 74 passed |
+| Flutter analysis | Clean |
+| Local Flutter tests | 81 passed, 22 opt-in skips |
+| Separate live Flutter run with FastAPI | 21 passed |
+| Preserved release manifests | 14 passed |
+| Field 0.3.4+13 model inventory | Eight verified assets |
+
+Run the [Mac verification commands](MAC_SETUP.md) and
+`.venv/bin/python -m ml.verify_migration` from the prepared checkout.
+Desktop CPU decisions matched across PyTorch and ONNX on 40 maize,
+34 rice, 43 soybean and 85 tea examples. This measures agreement between
+runtimes. It does not measure field accuracy or establish Android parity
+for a new build.
+
+The deployment tests use mocked ADB responses. No new APK was installed.
+On the next authorized candidate, check TalkBack for confidence, speech
+state and waiting messages. Search an existing history using a translated
+crop name plus a date. Apply a conflicting filter, verify the empty state
+and clear both controls. A rejected entry must not match a pest term only
+present in its raw scores. Use private fixtures for these checks.

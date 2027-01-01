@@ -799,3 +799,6 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 
 ## CropSentry | docs(mac): distinguish Field release audits from legacy deployment
 Checked both read-only verification commands against preserved bundles and the Field +13 APK. Confirmed deployment target from deploy_mac.sh and delivery.py.
+
+## CropSentry | docs(qa): record four-crop runtime agreement and acceptance checks
+74 Python, 81 local Flutter and 21 live tests passed. All 202 desktop decisions agreed and 14 release manifests verified.
