@@ -796,3 +796,6 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - feat(a11y): announce speech recognition state without reading partial transcripts. Flutter passed services failure tests (00:01 +10).
 
 - feat(a11y): announce localized task progress instead of an ellipsis. Flutter passed services offline tests (00:01 +10).
+
+## CropSentry | docs(mac): distinguish Field release audits from legacy deployment
+Checked both read-only verification commands against preserved bundles and the Field +13 APK. Confirmed deployment target from deploy_mac.sh and delivery.py.

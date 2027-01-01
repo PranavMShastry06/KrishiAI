@@ -62,11 +62,36 @@ before rerunning. For a persistent local API use ./start_mac.sh and run
 
 The primary private debug APK belongs in mobile/build/app/outputs/flutter-apk/.
 Build checks enforce the tracked eight-file inventory before and after assembly.
-Keep all APKs local. Only use ./deploy_mac.sh during an explicitly authorized
-phone phase. It requires the verified demo.9 release folder and installs
-with data preservation. For an earlier Windows installation use ./deploy_mac.sh --field
-only during the phone phase. The companion APK is built first under
-artifacts/field. The two applications keep separate histories.
+### Verify preserved releases without using a phone
+
+Run these read-only commands from the repository root.
+
+```sh
+.venv/bin/python -m ml.verify_migration --releases artifacts/release
+.venv/bin/python -m ml.verify_migration --apk artifacts/release/CropSentry-v0.3.4-13/CropSentry-Field.apk
+```
+
+The first command checks discovered manifests in immediate release
+subdirectories. It recognizes historical demo layouts and both Field
+manifest names. It reports an error when there are no matching manifests.
+Check the printed folder list against the intended inventory because a
+folder with no manifest is outside the scan. Unlisted files are not
+generally covered. The second command also compares the chosen APK's
+model files with the current repository inventory. Neither check verifies
+the signing identity. Keep trusted checksums and signing records separate.
+
+### Deployment boundaries
+
+Keep APKs local. Only use ./deploy_mac.sh in an authorized phone phase.
+It delegates to delivery.py. In the checkout the configured target is
+KrishiAI-v0.2.1-demo.10. The --field option selects that bundle's sibling
+app. It does not select the latest CropSentry release. The two application
+IDs maintain separate histories.
+
+After a timeout, inspect the installed package version before any retry.
+An activity start without a confirmed process is a launch problem. Preserve
+the installation and its data. If optional USB forwarding fails, the app
+can still run offline. Existing reverse mappings are left in place.
 
 To create a new versioned package after review, run the HTTP replay,
 python -m ml.render_docs and python -m ml.package_demo in the prepared
