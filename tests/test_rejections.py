@@ -51,3 +51,20 @@ class InputRejections(TestCase):
                 self.assertEqual(actual["rejection"], "similarity")
                 self.assertIsNone(actual["confidence"])
                 self.assertIsNone(actual["pest"])
+
+    def test_nonfinite_outputs_never_become_diagnostics(self):
+        import torch
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "control.png"
+            photo = Image.new("RGB", (128, 128))
+            photo.paste("white", (0, 0, 64, 128))
+            photo.save(path)
+            fixture = (None, {"arch": "test", "centroids": torch.eye(2)})
+            with patch.dict(prediction.MODELS, {"rice": fixture}):
+                for invalid in ("logits", "features"):
+                    scores = [float("nan")] if invalid == "logits" else [1.0]
+                    pooled = torch.tensor([[float("inf") if invalid == "features" else 1., 0.]])
+                    with patch("ml.model.explain", return_value=(0, scores[0], None, pooled, scores)):
+                        with self.assertRaisesRegex(ValueError, "Non-finite"):
+                            prediction.predict_image(path, "rice")

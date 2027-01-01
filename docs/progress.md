@@ -782,3 +782,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(registry): prevent non-finite network state replacing a working crop. Passed unittest discovery for test_registry*.py.
 
 - fix(registry): isolate availability label lists from live model metadata. Passed unittest discovery for test_registry*.py.
+
+- fix(inference): stop invalid numeric outputs before scan persistence. Passed unittest discovery for test_rejections.py.

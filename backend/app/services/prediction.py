@@ -1,3 +1,5 @@
+import math
+
 from PIL import Image, ImageOps, ImageStat
 from backend.app.services.image_service import write_private_jpeg
 from backend.app.services.registry import MODELS, load_models
@@ -27,6 +29,9 @@ def predict_image(image_path, crop):
             return result
     index, score, heat, pooled, scores = explain(model, image_tensor(rgb).unsqueeze(0), diagnostics=True)
     similarity = (normalize(pooled) @ meta["centroids"].T).max().item()
+    # Fail before persisting a scan that cannot be represented as JSON.
+    if not math.isfinite(similarity) or not all(math.isfinite(x) for x in scores):
+        raise ValueError("Non-finite model output")
     # Report the scores from the same forward pass without changing nullable confidence.
     result["diagnostics"] = dict(scores=dict(zip(meta["labels"], scores, strict=True)),
                                  similarity=similarity, min_similarity=meta["min_similarity"],
