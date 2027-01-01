@@ -27,3 +27,12 @@ class ManifestTests(unittest.TestCase):
             self.manifest.write_text(text)
             with self.assertRaises(ValueError):
                 delivery.verify_manifest(self.manifest)
+
+    def test_relative_unique_paths(self):
+        for name in (str(self.file.resolve()), "../file", "C:/file", r"..\file"):
+            self.write(name)
+            with self.assertRaisesRegex(ValueError, "Non-relative"):
+                delivery.verify_manifest(self.manifest)
+        self.write(self.file.name, "./" + self.file.name)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            delivery.verify_manifest(self.manifest)

@@ -1,5 +1,5 @@
 """Verify a private demo bundle. Device operations require the explicit deploy subcommand."""
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import hashlib
 import json
 import os
@@ -30,7 +30,11 @@ def verify_manifest(manifest: Path) -> set[Path]:
         if len(fields) != 2 or not re.fullmatch("[0-9a-fA-F]{64}", fields[0]):
             raise ValueError(f"Malformed checksum on line {number}")
         expected, name = fields
+        if PureWindowsPath(name).anchor or ".." in PureWindowsPath(name).parts:
+            raise ValueError(f"Non-relative path on line {number}")
         path = folder / name
+        if path in seen:
+            raise ValueError(f"Duplicate checksum on line {number}")
         if not path.resolve().is_relative_to(folder.resolve()) or digest(path) != expected.lower():
             raise ValueError(f"Integrity failure: {name}")
         seen.add(path)
