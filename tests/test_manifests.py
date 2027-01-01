@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import delivery
+from ml.verify_migration import verify_releases
 
 
 class ManifestTests(unittest.TestCase):
@@ -50,3 +51,10 @@ class ManifestTests(unittest.TestCase):
         self.write("alias/" + self.file.name)
         with self.assertRaisesRegex(ValueError, "Linked"):
             delivery.verify_manifest(self.manifest)
+
+    def test_legacy_release_rejects_empty_inventory(self):
+        legacy = self.folder / "KrishiAI-v0.1.0-demo.3"
+        legacy.mkdir()
+        (legacy / self.manifest.name).touch()
+        with self.assertRaisesRegex(ValueError, "Empty"):
+            verify_releases(self.folder)

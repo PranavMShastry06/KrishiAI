@@ -746,3 +746,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(release): reject duplicate and nonportable bundle paths. Passed unittest discovery for test_manifests.py.
 
 - fix(release): require regular files without symlinked manifest components. Passed unittest discovery for test_manifests.py.
+
+- refactor(migration): reuse verified manifest reader for legacy releases. Passed unittest discovery for test_manifests.py.

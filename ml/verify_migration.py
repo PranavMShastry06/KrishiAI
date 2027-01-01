@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from delivery import digest, verify, verify_apk
+from delivery import digest, verify, verify_apk, verify_manifest
 
 
 def assets(apk=None):
@@ -38,14 +38,15 @@ def main():
     for crop in ("maize", "rice", "soybean", "tea"):
         result = evaluate(crop)
         print(crop, "CPU decisions matched:", result["tested"])
-    for manifest in sorted(Path("artifacts/release").glob("*/SHA256SUMS.txt")):
+    verify_releases(Path("artifacts/release"))
+
+
+def verify_releases(root: Path):
+    """Audit historical demo bundles independently of model evaluation."""
+    for manifest in sorted(root.glob("*/SHA256SUMS.txt")):
         if manifest.parent.name in {"KrishiAI", "KrishiAI-v0.1.0-demo.3"}:
             # Legacy releases predate the embedded inventory requirement.
-            for line in manifest.read_text().splitlines():
-                checksum, name = line.split(maxsplit=1)
-                path = manifest.parent / name
-                if not path.resolve().is_relative_to(manifest.parent.resolve()) or digest(path) != checksum:
-                    raise ValueError(name)
+            verify_manifest(manifest)
             print("Legacy manifest matched:", manifest.parent)
         else:
             verify(manifest.parent)
