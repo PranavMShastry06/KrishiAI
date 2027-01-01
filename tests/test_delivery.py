@@ -114,3 +114,15 @@ class DeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Update failed"):
                 delivery.deploy(Path("field.apk"))
             self.assertEqual(command.call_count, 2)
+
+    @patch("delivery.shutil.which", return_value=__file__)
+    @patch("builtins.print")
+    @patch("delivery.subprocess.check_output")
+    def test_forwarding_conflict_keeps_offline_launch(self, command, output, which):
+        command.side_effect = ["usb device", "Success", subprocess.CalledProcessError(
+            1, "reverse"), "Status: ok", "123"]
+        delivery.deploy(Path("field.apk"), field=True)
+        self.assertEqual(command.call_args_list[2].args[0][-4:],
+                         ["reverse", "--no-rebind", "tcp:8000", "tcp:8000"])
+        output.assert_any_call("USB forwarding unavailable. Use on-device mode.")
+        self.assertEqual(command.call_count, 5)

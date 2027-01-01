@@ -153,7 +153,7 @@ def deploy(apk: Path, *, field=False) -> None:
                            "Do not uninstall to resolve a signing conflict.")
     print("Installed with data preservation.")
     try:
-        run("reverse", "tcp:8000", "tcp:8000")
+        run("reverse", "--no-rebind", "tcp:8000", "tcp:8000")
         print("Optional backend forwarding configured.")
     except subprocess.SubprocessError:
         print("USB forwarding unavailable. Use on-device mode.")
