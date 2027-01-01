@@ -754,3 +754,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(migration): recognize dual APK CropSentry releases with txt manifests. Passed unittest discovery for test_manifests.py.
 
 - feat(cli): audit release directories without a training environment. Passed unittest discovery for test_manifests.py.
+
+- fix(apk): reject missing or duplicate embedded model metadata. Passed unittest discovery for test_apk_inventory.py.

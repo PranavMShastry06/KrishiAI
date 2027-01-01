@@ -86,6 +86,10 @@ def verify_apk(apk: Path, approved: dict) -> None:
     if set(approved) != expected_names:
         raise ValueError("Unexpected model inventory")
     with zipfile.ZipFile(apk) as archive:
+        names = archive.namelist()
+        for asset in expected_names:
+            if names.count("assets/" + asset) != 1:
+                raise ValueError(f"Expected exactly one embedded asset: {asset}")
         if archive.testzip():
             raise ValueError("Damaged APK")
         graphs = [name for name in archive.namelist() if name.endswith(".onnx")]
