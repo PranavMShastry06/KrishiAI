@@ -45,3 +45,10 @@ class DeploymentMetadataTests(TestCase):
         self.rejected(min_similarity=-1.1)
         torch.save({**self.meta, "threshold": 1, "min_similarity": -1}, self.path)
         self.assertTrue(registry.load_crop("maize", self.root))
+
+    def test_pest_identity_and_control_classes(self):
+        for label in self.meta["mapping"]:
+            self.rejected(mapping={**self.meta["mapping"], label: "Stem borer"})
+        self.rejected(labels=["healthy", "non_insect"],
+                      mapping={"healthy": "", "non_insect": ""})
+        self.assertEqual(set(registry.DAMAGE_CAUSES), set(registry.CROPS))

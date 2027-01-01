@@ -5,6 +5,14 @@ import logging
 CROPS = ("maize", "rice", "soybean", "tea")
 MODELS = {}
 
+# A valid tensor shape alone cannot establish crop or pest compatibility.
+DAMAGE_CAUSES = {
+    "maize": {"chewing": "Fall armyworm"},
+    "rice": {"dead_heart": "Stem borer", "white_head": "Stem borer"},
+    "soybean": {"chewing": "Caterpillar or semilooper"},
+    "tea": {"punctures": "Tea mosquito bug"},
+}
+
 
 def load_crop(crop, root=Path("artifacts")):
     if crop not in CROPS:
@@ -34,9 +42,9 @@ def load_crop(crop, root=Path("artifacts")):
             not {"healthy", "non_insect"} <= set(labels) or
             not 0 < meta["threshold"] <= 1 or not -1 <= meta["min_similarity"] <= 1):
         raise ValueError("Invalid deployment metadata")
-    for label in labels:
-        if bool(meta["mapping"][label]) == (label in {"healthy", "non_insect"}):
-            raise ValueError("Invalid pest attribution")
+    expected = {"healthy": "", "non_insect": "", **DAMAGE_CAUSES[crop]}
+    if meta["mapping"] != expected:
+        raise ValueError("Invalid crop and pest attribution")
     model = network(meta["arch"], len(labels))
     model.load_state_dict(meta.pop("state"))
     centroid = meta["centroids"]
