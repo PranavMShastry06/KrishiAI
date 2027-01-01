@@ -58,3 +58,17 @@ class DeploymentMetadataTests(TestCase):
         for value in (None, reference.double(), reference[:2], reference * 2,
                       torch.zeros_like(reference), reference * float("nan")):
             self.rejected(centroids=value)
+
+    def test_failed_refresh_keeps_live_network(self):
+        torch.save(self.meta, self.path)
+        self.assertTrue(registry.load_crop("maize", self.root))
+        before = registry.MODELS["maize"]
+        invalid = {k: v.clone() for k, v in self.meta["state"].items()}
+        invalid["classifier.0.bias"][0] = float("inf")
+        torch.save({**self.meta, "state": invalid}, self.path)
+        import copy
+        with patch("ml.model.network", return_value=copy.deepcopy(self.model)):
+            with self.assertRaisesRegex(ValueError, "Non-finite"):
+                registry.load_crop("maize", self.root)
+        self.assertIs(registry.MODELS["maize"], before)
+        self.assertTrue(torch.isfinite(before[0].classifier[0].bias).all())

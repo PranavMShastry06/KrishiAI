@@ -47,6 +47,10 @@ def load_crop(crop, root=Path("artifacts")):
         raise ValueError("Invalid crop and pest attribution")
     model = network(meta["arch"], len(labels))
     model.load_state_dict(meta.pop("state"))
+    # Verify deployed values after dtype conversion, including BatchNorm buffers.
+    for value in model.state_dict().values():
+        if value.is_floating_point() and not torch.isfinite(value).all():
+            raise ValueError("Non-finite checkpoint state")
     centroid = meta["centroids"]
     width = next(layer.in_features for layer in model.classifier if isinstance(layer, torch.nn.Linear))
     if (not isinstance(centroid, torch.Tensor) or centroid.dtype != torch.float32 or

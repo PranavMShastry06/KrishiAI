@@ -778,3 +778,5 @@ Verified the source with 78 local Flutter, 21 live and 52 Python passes. Existin
 - fix(registry): require reviewed crop-specific damage and pest mappings. Passed unittest discovery for test_registry*.py.
 
 - fix(registry): validate cosine reference precision and unit length. Passed unittest discovery for test_registry*.py.
+
+- fix(registry): prevent non-finite network state replacing a working crop. Passed unittest discovery for test_registry*.py.
