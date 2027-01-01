@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'supplier.dart';
 import 'diagnostics.dart';
+import 'history_search.dart';
 import 'treatment.dart';
 import 'forecast.dart';
 import 'accounts.dart';
@@ -1410,6 +1411,13 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
           row(Icons.arrow_back, t.backLabel, previous),
         ];
       case 'history':
+        final matches = historyMatches(
+          records,
+          filter,
+          historyQuery,
+          local,
+          (r) => '${symptomLabel(t, r["damage_type"])} ${pestName(r)}',
+        );
         return [
           heading(t.history),
           Text(offline ? t.onDevice : base),
@@ -1436,17 +1444,13 @@ class _KrishiState extends State<Krishi> with WidgetsBindingObserver {
               ),
               onChanged: (value) => setState(() => historyQuery = value),
             ),
-          for (final r in records)
-            if ((filter == null || filter == r['crop']) &&
-                "${local(r['crop'])} #${r['id']} ${r['created_at']}"
-                    .toLowerCase()
-                    .contains(historyQuery.trim().toLowerCase()))
-              row(
-                Icons.article_outlined,
-                "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
-                () => openSaved(r, 'history'),
-                thumbnail: offline ? r['photo'] : null,
-              ),
+          for (final r in matches)
+            row(
+              Icons.article_outlined,
+              "${local(r['crop'])}  ·  #${r['id']}\n${r['created_at'].toString().split('T').first}",
+              () => openSaved(r, 'history'),
+              thumbnail: offline ? r['photo'] : null,
+            ),
         ];
       case 'compare':
         return [
